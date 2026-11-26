@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- 离线表达模板：占位符由 generate-guide.mjs 填充，正文仍由 Markdown 维护。 -->
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CredLedger · 项目与审阅指南</title>
+<style>
+/* 使用系统明暗色；布局用弹性网格和可滚动表格，避免长路径撑破移动视口。 */
+:root{color-scheme:light dark;font-family:system-ui,"Microsoft YaHei",sans-serif;line-height:1.75;--line:color-mix(in srgb,CanvasText 22%,Canvas);--tint:color-mix(in srgb,CanvasText 5%,Canvas)}
+*{box-sizing:border-box}body{max-width:1200px;margin:auto;padding:1.5rem}nav{display:flex;flex-wrap:wrap;gap:.5rem 1rem;background:Canvas;padding:.8rem 0;border-block:1px solid var(--line)}
+a{color:LinkText;text-underline-offset:.2em}a:focus-visible,summary:focus-visible{outline:3px solid LinkText;outline-offset:4px}section{margin:2.5rem 0}section,h1,h2,h3{scroll-margin-top:1rem}h1,h2,h3{line-height:1.35}td,th{border:1px solid var(--line);padding:.5rem;vertical-align:top;text-align:left}th{background:var(--tint)}table{border-collapse:collapse;display:block;overflow:auto;max-width:100%}pre{overflow:auto;background:var(--tint);padding:1rem}code{font-family:Consolas,monospace}img{max-width:100%}.source,blockquote{border-left:3px solid var(--line);padding-left:1rem;font-size:.9rem}header p{max-width:80ch}summary{cursor:pointer;font-weight:650;padding:.7rem 0;font-size:1.15rem}details{border-top:1px solid var(--line)}.routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem;margin:1.8rem 0}.route{border:1px solid var(--line);padding:1rem;background:var(--tint)}.route p{margin-bottom:0}.eyebrow{font-size:.8rem;letter-spacing:.12em}.section-toc{display:flex;flex-wrap:wrap;gap:.3rem 1rem;margin:1rem 0}.section-toc a{font-size:.9rem}.review-group table{font-size:.85rem;margin-bottom:1.5rem}.review-group td:first-child{overflow-wrap:anywhere}.snapshot{overflow-wrap:anywhere}.note{color:GrayText;font-size:.9rem}.skip{display:inline-block;margin-bottom:1rem}@media print{details{display:block}details>*{display:block!important}.routes,nav,.section-toc{display:none}body{max-width:none;padding:0}}
+</style>
+<a class="skip" href="#reading-sources">跳到阅读正文</a>
+<header><p class="eyebrow">CREDLEDGER / LEARN · TRACE · REVIEW</p><h1>先看全貌，再理解与审阅</h1><p>先了解范围、主逻辑、重点和工作量，再讨论并确认；正式审阅从文档背景走到代码入口。本页只编排权威来源与当前文件快照；生成成功、摘要一致和测试通过都不等于人工审阅完成。</p><p>{{STATISTICS}}</p></header>
+<div class="routes" aria-label="开始阅读">
+<div class="route"><a href="#reading-sources"><strong>01 · 总览、工作量与讨论</strong></a><p>先读审阅前总览与工时假设，讨论清楚后确认开始；现有逐文件讲解作为预读。</p></div>
+<div class="route"><a href="#review-files"><strong>02 · 理解设计与文件范围</strong></a><p>按真实目录展开完整产品清单。代码、JSONL 和图标资源都列出；逐个打开，再关联调用者和测试。</p></div>
+<div class="route"><a href="#review-baseline"><strong>03 · 确认后正式审阅</strong></a><p>用摘要识别当前快照。人工结论留在审阅记录中；修复后核对变化，双方确认后再建立独立提交历史。</p></div>
+</div>
+<!-- details 由来源配置决定初始展开；清单从实际文件生成，不在模板中手写人工完成状态。 -->
+<main>
+<div id="reading-sources"><nav aria-label="来源目录">{{NAVIGATION}} <a href="#review-files">逐文件清单</a></nav></div>
+{{CONTENT}}
+<section id="review-files"><h2>逐文件审阅清单 · {{REVIEW_COUNT}} 文件</h2><p>清单从实际 <code>src/</code> 扫描，排除上游 <code>src/vendor</code> 和导航 <code>INDEX_*.md</code>。按真实流水线分支归组；契约和资源单独归入 assets。每行链接到实际文件，职责与下一跳链接到所属索引。这里没有自动勾选的“已审阅”。</p><p class="note">行数是物理行；二进制资源不虚构行数。摘要显示前 12 位，完整值及计量方式见 <a href="manifest.json">manifest.json</a>。测试、工具和构建由AI检查，不属于必要人工审阅；人工聚焦产品实现、设计契约及说明，按需查看验证结果。</p>{{REVIEW}}</section>
+<section id="review-baseline"><h2>审阅基线与独立历史</h2><p class="snapshot">产品清单快照 SHA256：<code>{{REVIEW_SNAPSHOT}}</code></p><p>manifest 格式 v2 在原来源／代码／JSONL 摘要之外增加完整产品清单。文本以 LF 归一化后计算摘要，避免跨设备换行转换制造虚假变更；二进制按原字节计算。快照只证明文件集合与内容关系，不包含人工结论，也不证明安全性或功能正确。</p><p>先完成优化，再一起逐文件审阅和修正，以确认后的快照建立具有独立提交历史的新仓库。旧开发历史保留用于追溯；新仓库从确认快照开始，减少发布前回读旧提交的压力。当前阶段不创建新仓库、不清理旧历史、不发布。</p><pre><code>node scripts/dev/generate-guide.mjs
+node scripts/dev/generate-guide.mjs --check
+node scripts/checks/structure-check.mjs</code></pre><p class="note">第一条生成页面和 manifest；后两条只检查。实际执行日期、退出码与未验证范围以 <code>docs/log/STATUS.md</code> 和同一执行回执为准，可从上方来源目录进入。</p></section>
+</main>
+</html>

@@ -1,0 +1,104 @@
+{
+  "schema": "credledger/fleet-public/v0",
+  "generated_at": "2026-11-17T00:00:00Z",
+  "source": "credledger-synthetic-v1",
+  "devices": [
+    {
+      "id": "device-fixture-offline",
+      "name": "Synthetic device without an address",
+      "os": "linux",
+      "role": "synthetic",
+      "tailnet_ip": "",
+      "capabilities": []
+    },
+    {
+      "id": "device-fixture-source",
+      "name": "Synthetic source",
+      "os": "windows",
+      "role": "synthetic",
+      "tailnet_ip": "100.127.255.255",
+      "capabilities": [
+        "aidm.source.v1"
+      ]
+    },
+    {
+      "id": "device-fixture-worker",
+      "name": "Synthetic worker display name",
+      "os": "windows",
+      "role": "synthetic",
+      "tailnet_ip": "100.64.0.10",
+      "capabilities": [
+        "aidm.worker.v1",
+        "compute"
+      ]
+    }
+  ],
+  "ai_identities": [
+    {
+      "id": "ai-aidm-chat",
+      "models": [
+        "synthetic-model"
+      ],
+      "capabilities": [
+        "chat"
+      ],
+      "allowed_devices": [
+        "device-fixture-source",
+        "device-fixture-worker"
+      ]
+    },
+    {
+      "id": "ai-aidm-kb",
+      "models": [
+        "synthetic-model"
+      ],
+      "capabilities": [
+        "kb"
+      ],
+      "allowed_devices": [
+        "device-fixture-source",
+        "device-fixture-worker"
+      ]
+    },
+    {
+      "id": "ai-aidm-shadow",
+      "models": [
+        "synthetic-model"
+      ],
+      "capabilities": [
+        "shadow"
+      ],
+      "allowed_devices": [
+        "device-fixture-source",
+        "device-fixture-worker"
+      ]
+    },
+    {
+      "id": "ai-aidm-workflow",
+      "models": [
+        "synthetic-model"
+      ],
+      "capabilities": [
+        "workflow"
+      ],
+      "allowed_devices": [
+        "device-fixture-source",
+        "device-fixture-worker"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "id": "service-fixture",
+      "name": "Synthetic service",
+      "kind": "gateway",
+      "base_url": "https://gateway.example.invalid/cred/aidm-chat/v1"
+    },
+    {
+      "id": "service-unavailable",
+      "name": "",
+      "kind": "",
+      "base_url": ""
+    }
+  ]
+}

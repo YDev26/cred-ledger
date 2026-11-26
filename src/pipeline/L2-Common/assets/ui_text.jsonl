@@ -1,0 +1,766 @@
+{"id":"ui.open_credential_management","label":{"zh-CN":"打开凭证管理","en-US":"Open credential management"}}
+{"id":"ui.ai_workspace_title","label":{"zh-CN":"AI 开发空间","en-US":"AI Workspace"}}
+{"id":"ui.ai_workspace_intro","label":{"zh-CN":"为当前凭证工作区管理独立开发空间。选择配置后预览系统准备，并分别控制 VS Code 窗口与 ACL 账号。","en-US":"Manage development spaces for this credential workspace. Preview setup, then control the VS Code window and ACL account separately."}}
+{"id":"ui.ai_workspace_name","label":{"zh-CN":"名称","en-US":"Name"}}
+{"id":"ui.ai_workspace_project","label":{"zh-CN":"项目","en-US":"Project"}}
+{"id":"ui.ai_workspace_account_name","label":{"zh-CN":"账号","en-US":"Account"}}
+{"id":"ui.ai_workspace_client","label":{"zh-CN":"客户端","en-US":"Client"}}
+{"id":"ui.ai_workspace_setup_state","label":{"zh-CN":"配置状态","en-US":"Setup status"}}
+{"id":"ui.ai_workspace_no_configs","label":{"zh-CN":"暂无配置。点击“新建配置”开始。","en-US":"No configurations yet. Select New configuration to begin."}}
+{"id":"ui.ai_workspace_new","label":{"zh-CN":"新建配置","en-US":"New configuration"}}
+{"id":"ui.ai_workspace_edit","label":{"zh-CN":"编辑","en-US":"Edit"}}
+{"id":"ui.ai_workspace_more","label":{"zh-CN":"更多","en-US":"More"}}
+{"id":"ui.ai_workspace_delete","label":{"zh-CN":"删除配置","en-US":"Delete configuration"}}
+{"id":"ui.ai_workspace_preview","label":{"zh-CN":"预览系统配置","en-US":"Preview setup"}}
+{"id":"ui.ai_workspace_apply","label":{"zh-CN":"应用系统配置","en-US":"Apply setup"}}
+{"id":"ui.ai_workspace_open_window","label":{"zh-CN":"打开 VS Code","en-US":"Open VS Code"}}
+{"id":"ui.ai_workspace_close_window","label":{"zh-CN":"关闭 VS Code","en-US":"Close VS Code"}}
+{"id":"ui.ai_workspace_sign_in","label":{"zh-CN":"启用 ACL 账号","en-US":"Enable ACL account"}}
+{"id":"ui.ai_workspace_sign_out","label":{"zh-CN":"注销 ACL 账号","en-US":"Sign out ACL account"}}
+{"id":"ui.ai_workspace_refresh","label":{"zh-CN":"刷新状态","en-US":"Refresh status"}}
+{"id":"ui.ai_workspace_error","label":{"zh-CN":"操作失败","en-US":"Operation failed"}}
+{"id":"ui.ai_workspace_plan_ready","label":{"zh-CN":"预览已完成，可明确应用。","en-US":"Preview complete. You can apply setup."}}
+{"id":"ui.ai_workspace_applied","label":{"zh-CN":"系统配置已应用。","en-US":"System setup applied."}}
+{"id":"ui.ai_workspace_delete_blocked","label":{"zh-CN":"只有确认窗口关闭且账号已注销后才能删除已应用配置。","en-US":"Close the window and sign out the account before deleting an applied configuration."}}
+{"id":"ui.ai_workspace_delete_confirm","label":{"zh-CN":"只从配置列表移除记录，保留历史；账号、ACL、项目和客户端资料不删除。继续？","en-US":"Remove the configuration from the active list and keep its history. The account, ACL, project and client data remain. Continue?"}}
+{"id":"ui.ai_workspace_needs_account","label":{"zh-CN":"需要先启用 ACL 账号。继续启用并打开 VS Code？","en-US":"The ACL account must be enabled first. Enable it and open VS Code?"}}
+{"id":"ui.ai_workspace_signout_confirm","label":{"zh-CN":"将正常关闭此账号的全部窗口并注销账号；账号、ACL 和资料保留。编辑器保存提示可取消注销。继续？","en-US":"All windows for this account will close normally, then the account will sign out. The account, ACL and data remain. An editor save prompt can cancel sign out. Continue?"}}
+{"id":"ui.add_custom_field","label":{"zh-CN":"添加字段","en-US":"Add field"}}
+{"id":"ui.git_configuration_ready","label":{"zh-CN":"配置完整（未检查应用）","en-US":"Configured (application not checked)"}}
+{"id":"ui.git_configuration_draft","label":{"zh-CN":"配置待补齐","en-US":"Incomplete configuration"}}
+{"id":"ui.git_configuration_history","label":{"zh-CN":"历史配置","en-US":"Historical configuration"}}
+{"id":"ui.select_reference","label":{"zh-CN":"选择","en-US":"Choose"}}
+{"id":"ui.custom_field_key","label":{"zh-CN":"字段键名","en-US":"Field key"}}
+{"id":"ui.custom_field_type","label":{"zh-CN":"JSON 类型","en-US":"JSON type"}}
+{"id":"ui.custom_field_value","label":{"zh-CN":"字段值","en-US":"Field value"}}
+{"id":"ui.exit_credential_management","label":{"zh-CN":"退出凭证管理","en-US":"Exit credential management"}}
+{"id":"ui.open_credential_proxy","label":{"zh-CN":"打开本地中转","en-US":"Open Local API Relay"}}
+{"id":"ui.stop_proxies","label":{"zh-CN":"停止本地中转","en-US":"Stop local relays"}}
+{"id":"ui.stop_and_exit_proxies","label":{"zh-CN":"停止并退出本地中转","en-US":"Stop and exit local relays"}}
+{"id":"ui.credledger_credential_management","label":{"zh-CN":"CredLedger · 凭证管理","en-US":"CredLedger · Credential management"}}
+{"id":"ui.credledger_credential_proxy_local_state","label":{"zh-CN":"CredLedger · 本地 API 中转","en-US":"CredLedger · Local API Relay"}}
+{"id":"ui.open_folder","label":{"zh-CN":"打开凭证夹  →","en-US":"Open Folder  →"}}
+{"id":"ui.git_helper","label":{"zh-CN":"Git 助手","en-US":"Git Helper"}}
+{"id":"ui.permissions_management","label":{"zh-CN":"权限管理","en-US":"Permissions Management"}}
+{"id":"ui.credential_proxy","label":{"zh-CN":"本地 API 中转","en-US":"Local API Relay"}}
+{"id":"ui.folder","label":{"zh-CN":"凭证夹(Folder)…","en-US":"Folder…"}}
+{"id":"ui.credential_proxy_config_path_is_invalid_no_instance_was_started_select_a","label":{"zh-CN":"凭证代理配置路径无效；未启动任何实例，请重新选择配置","en-US":"Credential Proxy config path is invalid; no instance was started. Select a configuration again."}}
+{"id":"ui.credential_proxy_stopped_unexpectedly_check_the_selected_instance_and_ba","label":{"zh-CN":"凭证代理意外停止；请检查所选实例及后端诊断","en-US":"Credential Proxy stopped unexpectedly; check the selected instance and backend diagnostics"}}
+{"id":"ui.credential_proxy_start_failed_check_configuration_and_instance_state","label":{"zh-CN":"凭证代理启动失败；请检查配置及实例状态","en-US":"Credential Proxy start failed; check configuration and instance state"}}
+{"id":"ui.proxy_tray_failed_attempting_to_stop_newly_started_instances_check_crede","label":{"zh-CN":"代理托盘创建失败；正在尝试停止新启动实例，请检查代理页","en-US":"Proxy tray failed; attempting to stop newly started instances. Check Credential Proxy."}}
+{"id":"ui.credential_folder_validation_failed_page_unchanged","label":{"zh-CN":"凭证夹校验失败；页面未切换","en-US":"Credential folder validation failed; page unchanged"}}
+{"id":"ui.folder_legacy_format","label":{"zh-CN":"原因：这个目录使用旧版 ui-contract.jsonl，与当前版本不兼容。原文件未修改。","en-US":"Why: this folder uses the older ui-contract.jsonl format, which is incompatible with this version. Your files have not been changed."},"separator":"\r\n"}
+{"id":"ui.folder_contract_missing","label":{"zh-CN":"原因：无法读取 folder-contract.jsonl，或有数据文件未在其中声明。","en-US":"Why: folder-contract.jsonl could not be read, or a data file has no declaration in it."},"separator":"\r\n"}
+{"id":"ui.folder_contract_invalid","label":{"zh-CN":"原因：目录声明为空或格式无效。","en-US":"Why: the folder declaration is empty or invalid."},"separator":"\r\n"}
+{"id":"ui.folder_data_invalid","label":{"zh-CN":"原因：有数据文件缺失、无法读取或格式无效。","en-US":"Why: a data file is missing, unreadable, or invalid."},"separator":"\r\n"}
+{"id":"ui.folder_unavailable","label":{"zh-CN":"原因：所选目录不存在或无法访问。","en-US":"Why: the selected folder does not exist or cannot be accessed."},"separator":"\r\n"}
+{"id":"ui.folder_open_help","label":{"zh-CN":"下一步：选择包含 creds 和 RunWorkspaces 的外层工作区；也可选择直接包含 folder-contract.jsonl 的旧凭证夹。体验虚构数据请在首页打开“初始化向导”，再选择“体验示例”。","en-US":"Next: select the outer workspace containing creds and RunWorkspaces, or a legacy credential folder containing folder-contract.jsonl directly. For fictional data, open Setup wizard on Home and select Try demo."},"separator":"\r\n"}
+{"id":"ui.try_demo","label":{"zh-CN":"体验示例（虚构数据）","en-US":"Try demo (fictional data)"}}
+{"id":"ui.demo_open_failed","label":{"zh-CN":"发生了什么：无法准备体验数据。\r\nWhat happened: demo data could not be prepared.\r\n\r\n原因：安装包可能缺少示例，或个人目录不可写。\r\nWhy: bundled examples may be missing, or your personal data folder may be unwritable.\r\n\r\n下一步：使用包含示例的完整安装包，并确认用户数据目录可写。已有文件未覆盖。","en-US":"Next: use the complete installer with examples and check write access to your user data folder. Existing files were not overwritten."},"separator":"\r\n"}
+{"id":"ui.home","label":{"zh-CN":"首页","en-US":"Home"}}
+{"id":"ui.no_folder_association_held_instances_can_still_be_viewed_or_stopped","label":{"zh-CN":"未关联凭证夹；仍可查看或停止已持有实例","en-US":"No folder association; held instances can still be viewed or stopped"}}
+{"id":"ui.credledger_reading_in_background","label":{"zh-CN":"凭证管理器 · 正在后台读取…","en-US":"CredLedger · Reading in background…"}}
+{"id":"ui.tray_restore_failed_check_runtime_state_on_the_proxy_page","label":{"zh-CN":"托盘恢复失败；运行状态请在代理页检查","en-US":"Tray restore failed; check runtime state on the proxy page"}}
+{"id":"ui.back","label":{"zh-CN":"返回","en-US":"Back"}}
+{"id":"ui.change_folder","label":{"zh-CN":"切换凭证夹…","en-US":"Change folder…"}}
+{"id":"ui.credentials","label":{"zh-CN":"凭证管理","en-US":"Credentials"}}
+{"id":"ui.minimize_to_management_tray","label":{"zh-CN":"最小化到管理托盘","en-US":"Minimize to management tray"}}
+{"id":"ui.user_configuration_error_original_retained_open_user_settings","label":{"zh-CN":"用户配置错误；原文件保留，请打开用户设置","en-US":"User configuration error; original retained. Open User Settings."}}
+{"id":"ui.credential_proxy_runtime_summary","label":{"zh-CN":"凭证代理 · 运行摘要","en-US":"Credential Proxy · Runtime summary"}}
+{"id":"ui.management_tray_failed_window_remains_open","label":{"zh-CN":"管理托盘创建失败；窗口保持打开","en-US":"Management tray failed; window remains open"}}
+{"id":"ui.stop_managed_proxies_in_flight_requests_follow_existing_backend_terminat","label":{"zh-CN":"停止受管代理？在途请求按后端原有规则终止，不保证撤销上游请求。","en-US":"Stop managed proxies? In-flight requests follow existing backend termination rules; upstream cancellation is not guaranteed."}}
+{"id":"ui.clipboard_may_contain_sensitive_data_and_could_not_be_cleared_or_was_cha","label":{"zh-CN":"剪贴板中的内容可能包含敏感值，但已被其他程序修改或无法清空。\n仍要继续？(Clipboard may contain sensitive data and could not be cleared. Continue?)","en-US":"Clipboard may contain sensitive data and could not be cleared or was changed by another program. Continue?"}}
+{"id":"ui.clipboard","label":{"zh-CN":"剪贴板(Clipboard)","en-US":"Clipboard"}}
+{"id":"ui.credledger","label":{"zh-CN":"凭证管理器 (CredLedger)","en-US":"CredLedger"}}
+{"id":"ui.unsafe_folder","label":{"zh-CN":"文件夹不安全(Unsafe Folder):\n\n","en-US":"Unsafe folder:\n\n"}}
+{"id":"ui.unsafe_folder_7a0571ef","label":{"zh-CN":"文件夹不安全(Unsafe Folder)","en-US":"Unsafe folder"}}
+{"id":"ui.cannot_create_the_application_window","label":{"zh-CN":"无法创建应用窗口(Cannot create application window).","en-US":"Cannot create the application window."}}
+{"id":"ui.only_adds_http_request_and_the_selected_credential_no_grant_is_issued_is","label":{"zh-CN":"只添加 http.request 和所选凭证；不会签发 grant。保存后仍需签发 grant，broker 才会允许调用。","en-US":"Only adds http.request and the selected credential; no grant is issued. Issue a grant after saving to enable broker calls."}}
+{"id":"ui.api_status","label":{"zh-CN":"API 状态(API)","en-US":"API status"}}
+{"id":"ui.save","label":{"zh-CN":"保存(Save)","en-US":"Save"}}
+{"id":"ui.cancel","label":{"zh-CN":"取消(Cancel)","en-US":"Cancel"}}
+{"id":"ui.device","label":{"zh-CN":"  ·  设备: ","en-US":"  ·  Device: "}}
+{"id":"ui.run","label":{"zh-CN":"  ·  运行: ","en-US":"  ·  Run: "}}
+{"id":"ui.no_active_ai_credential","label":{"zh-CN":"没有 active AI 凭证。(No active AI credential.)","en-US":"No active AI credential."}}
+{"id":"ui.this_binding_has_no_credential_restriction_saving_narrows_access_to_the_","label":{"zh-CN":"当前 binding 未限制凭证；保存后会收窄为所选凭证。(This narrows access to the selected credential.)","en-US":"This binding has no credential restriction; saving narrows access to the selected credential."}}
+{"id":"ui.select_a_credential_first","label":{"zh-CN":"请先选择一个凭证。(Select a credential.)","en-US":"Select a credential first."}}
+{"id":"ui.no_valid_service_api_exists_the_binding_can_be_saved_but_broker_calls_wi","label":{"zh-CN":"该服务还没有有效的 service.api。binding 可以保存，但 broker 调用会失败；继续？(No valid service.api; the binding is saved but calls will fail.)","en-US":"No valid service.api exists. The binding can be saved, but broker calls will fail. Continue?"}}
+{"id":"ui.api_not_configured","label":{"zh-CN":"API 未配置(API not configured)","en-US":"API not configured"}}
+{"id":"ui.this_binding_has_no_credential_restriction_saving_limits_http_request_to","label":{"zh-CN":"当前 binding 未限制凭证。保存后 http.request 只允许所选凭证；继续？(This will narrow HTTP access to the selected credential.)","en-US":"This binding has no credential restriction. Saving limits http.request to the selected credential. Continue?"}}
+{"id":"ui.narrow_access","label":{"zh-CN":"收窄权限(Narrow access)","en-US":"Narrow access"}}
+{"id":"ui.authorize_http_credential","label":{"zh-CN":"授权 HTTP 凭证(Authorize HTTP)","en-US":"Authorize HTTP credential"}}
+{"id":"ui.reading_in_background","label":{"zh-CN":"正在后台读取…","en-US":"Reading in background…"}}
+{"id":"ui.cannot_start_background_read","label":{"zh-CN":"无法启动后台读取","en-US":"Cannot start background read"}}
+{"id":"ui.select_audit_rotation_files_up_to_16_no_automatic_scan","label":{"zh-CN":"选择审计 / 轮转文件（最多 16 个）；不自动扫描。","en-US":"Select audit / rotation files (up to 16); no automatic scan."}}
+{"id":"ui.files","label":{"zh-CN":" 个文件 · ","en-US":" files · "}}
+{"id":"ui.audit_unavailable_choose_a_file","label":{"zh-CN":"审计不可读；请选择文件。(Audit unavailable.)","en-US":"Audit unavailable; choose a file."}}
+{"id":"ui.page","label":{"zh-CN":"第 ","en-US":"Page "}}
+{"id":"ui.pages_newest_first","label":{"zh-CN":" 页 · 最新在前 · ","en-US":" pages · Newest first · "}}
+{"id":"ui.items_invalid_rows_skipped","label":{"zh-CN":" 项 · 跳过无效行 ","en-US":" items · Invalid rows skipped: "}}
+{"id":"ui.bounded_read_last_4_mib_per_file_latest_20000_matches","label":{"zh-CN":" · 有界读取：每文件最近 4 MiB / 最新 20000 条匹配项","en-US":" · Bounded read: last 4 MiB per file / latest 20000 matches"}}
+{"id":"ui.exact_fields_use_and_metadata_only","label":{"zh-CN":" · 精确字段按 AND 筛选；仅元数据","en-US":" · Exact fields use AND; metadata only"}}
+{"id":"ui.export_redacted_metadata_jsonl_for_this_page","label":{"zh-CN":"导出当前页脱敏元数据 JSONL","en-US":"Export redacted metadata JSONL for this page"}}
+{"id":"ui.export_target_is_unreadable_or_too_large_not_saved","label":{"zh-CN":"导出目标不可读或过大，未保存。","en-US":"Export target is unreadable or too large; not saved."}}
+{"id":"ui.export_current_page","label":{"zh-CN":"导出当前页 ","en-US":"Export current page: "}}
+{"id":"ui.metadata_rows_to","label":{"zh-CN":" 条元数据到：\n","en-US":" metadata rows to:\n"}}
+{"id":"ui.only_time_client_resource_service_action_result_model_grant_request_http","label":{"zh-CN":"\n仅时间、客户端、资源、服务、动作、结果、模型、grant、request、HTTP、字节、耗时。已有文件将先备份。确认保存？","en-US":"\nOnly time, client, resource, service, action, result, model, grant, request, HTTP, bytes, and duration. Existing files are backed up first. Save?"}}
+{"id":"ui.redacted_export_preview","label":{"zh-CN":"脱敏导出预览","en-US":"Redacted export preview"}}
+{"id":"ui.redacted_metadata_for_this_page_exported_an_existing_target_was_backed_u","label":{"zh-CN":"脱敏元数据已导出（当前页）；已有目标已备份。","en-US":"Redacted metadata for this page exported; an existing target was backed up."}}
+{"id":"ui.cannot_overwrite_a_selected_audit_source_or_its_alias_choose_another_exp","label":{"zh-CN":"不能覆盖所选审计源文件或其别名；请选择新的导出目标。","en-US":"Cannot overwrite a selected audit source or its alias. Choose another export target."}}
+{"id":"ui.unsaved","label":{"zh-CN":"未保存 · ","en-US":"Unsaved · "}}
+{"id":"ui.client_resource_service_model_request_id","label":{"zh-CN":"客户端 / 资源 / 服务 / 模型 / 请求标识","en-US":"Client / resource / service / model / request ID"}}
+{"id":"ui.client_exact","label":{"zh-CN":"客户端（精确）","en-US":"Client (exact)"}}
+{"id":"ui.resource_exact","label":{"zh-CN":"资源（精确）","en-US":"Resource (exact)"}}
+{"id":"ui.service_exact","label":{"zh-CN":"服务（精确）","en-US":"Service (exact)"}}
+{"id":"ui.model_exact","label":{"zh-CN":"模型（精确）","en-US":"Model (exact)"}}
+{"id":"ui.all_results","label":{"zh-CN":"全部结果","en-US":"All results"}}
+{"id":"ui.success_ok","label":{"zh-CN":"成功(ok)","en-US":"Success (ok)"}}
+{"id":"ui.denied","label":{"zh-CN":"拒绝(denied)","en-US":"Denied"}}
+{"id":"ui.error","label":{"zh-CN":"错误(error)","en-US":"Error"}}
+{"id":"ui.time_local","label":{"zh-CN":"时间(本地)","en-US":"Time (local)"}}
+{"id":"ui.client","label":{"zh-CN":"客户端","en-US":"Client"}}
+{"id":"ui.resource","label":{"zh-CN":"资源","en-US":"Resource"}}
+{"id":"ui.service","label":{"zh-CN":"服务","en-US":"Service"}}
+{"id":"ui.action","label":{"zh-CN":"动作","en-US":"Action"}}
+{"id":"ui.result","label":{"zh-CN":"结果","en-US":"Result"}}
+{"id":"ui.model","label":{"zh-CN":"模型","en-US":"Model"}}
+{"id":"ui.bytes","label":{"zh-CN":"字节","en-US":"Bytes"}}
+{"id":"ui.duration_ms","label":{"zh-CN":"耗时 ms","en-US":"Duration ms"}}
+{"id":"ui.choose_multiple_files","label":{"zh-CN":"选择多个文件…","en-US":"Choose multiple files…"}}
+{"id":"ui.filter_refresh","label":{"zh-CN":"筛选 / 刷新","en-US":"Filter / refresh"}}
+{"id":"ui.export_redacted_page","label":{"zh-CN":"脱敏导出本页…","en-US":"Export redacted page…"}}
+{"id":"ui.previous_page","label":{"zh-CN":"上一页","en-US":"Previous page"}}
+{"id":"ui.next_page","label":{"zh-CN":"下一页","en-US":"Next page"}}
+{"id":"ui.close","label":{"zh-CN":"关闭","en-US":"Close"}}
+{"id":"ui.select_audit_and_rotation_files_ctrl_select_up_to_16","label":{"zh-CN":"选择审计及轮转文件（Ctrl 多选，最多 16 个）","en-US":"Select audit and rotation files (Ctrl-select, up to 16)"}}
+{"id":"ui.request_audit","label":{"zh-CN":"请求审计(Request audit)","en-US":"Request audit"}}
+{"id":"ui.undo_the_last_metadata_edit_collection","label":{"zh-CN":"撤销最近一次元数据编辑？\n集合：","en-US":"Undo the last metadata edit?\nCollection: "}}
+{"id":"ui.record","label":{"zh-CN":"\n记录：","en-US":"\nRecord: "}}
+{"id":"ui.fields","label":{"zh-CN":"\n字段：","en-US":"\nFields: "}}
+{"id":"ui.appends_a_new_revision_secrets_and_permission_fields_keep_their_current_","label":{"zh-CN":"\n将追加新修订；秘密和权限字段保留当前值。","en-US":"\nAppends a new revision; secrets and permission fields keep their current values."}}
+{"id":"ui.undo_metadata_edit","label":{"zh-CN":"撤销元数据编辑","en-US":"Undo metadata edit"}}
+{"id":"ui.this_collection_is_read_only_here_use_the_permissions_tool","label":{"zh-CN":"该集合只读(Grants are read-only here).\n请从工具区打开权限管理。(Use the Permissions tool.)","en-US":"This collection is read-only here.\nUse the Permissions tool."}}
+{"id":"ui.read_only_collection","label":{"zh-CN":"只读集合(Read-only collection)","en-US":"Read-only collection"}}
+{"id":"ui.select_a_row_first","label":{"zh-CN":"先选择一条记录。(Select a row first.)","en-US":"Select a row first."}}
+{"id":"ui.edit","label":{"zh-CN":"编辑(Edit)","en-US":"Edit"}}
+{"id":"ui.restore_the_deleted_row_before_editing","label":{"zh-CN":"已删除的行请先恢复再编辑。(Restore the deleted row before editing.)","en-US":"Restore the deleted row before editing."}}
+{"id":"ui.delete","label":{"zh-CN":"删除(Delete)","en-US":"Delete"}}
+{"id":"ui.the_row_is_already_deleted","label":{"zh-CN":"该行已经是删除状态。(Row is already deleted.)","en-US":"The row is already deleted."}}
+{"id":"ui.append_a_delete_tombstone_old_rows_stay_in_jsonl_history","label":{"zh-CN":"追加删除墓碑行？旧行会保留在 JSONL 历史中。(Append a delete tombstone? Old rows stay in history.)","en-US":"Append a delete tombstone? Old rows stay in JSONL history."}}
+{"id":"ui.the_record_is_not_archived_or_deleted","label":{"zh-CN":"当前记录不是已归档/已删除状态。(Record is not archived or deleted.)","en-US":"The record is not archived or deleted."}}
+{"id":"ui.restore","label":{"zh-CN":"恢复(Restore)","en-US":"Restore"}}
+{"id":"ui.this_record_has_no_network_information_to_display","label":{"zh-CN":"当前记录没有可展示的 network 信息。","en-US":"This record has no network information to display."}}
+{"id":"ui.network","label":{"zh-CN":"网络(Network)","en-US":"Network"}}
+{"id":"ui.explicit_ssh_host_copied_ready_to_paste","label":{"zh-CN":"已复制显式 SSH host；可粘贴使用","en-US":"Explicit SSH host copied; ready to paste"}}
+{"id":"ui.cannot_copy_ssh_host","label":{"zh-CN":"无法复制 SSH host","en-US":"Cannot copy SSH host"}}
+{"id":"ui.opened_in_browser","label":{"zh-CN":"已交给浏览器(Opened in browser)","en-US":"Opened in browser"}}
+{"id":"ui.cannot_open_resource_check_the_default_browser","label":{"zh-CN":"无法打开资源，请检查默认浏览器(Cannot open resource; check default browser)","en-US":"Cannot open resource; check the default browser"}}
+{"id":"ui.private_key","label":{"zh-CN":"私钥内容(Private Key)","en-US":"Private key"}}
+{"id":"ui.private_key_read_only","label":{"zh-CN":"私钥内容(Private Key) - 只读(Read Only)","en-US":"Private key - read-only"}}
+{"id":"ui.hide","label":{"zh-CN":"隐藏(Hide)","en-US":"Hide"}}
+{"id":"ui.show","label":{"zh-CN":"显示(Show)","en-US":"Show"}}
+{"id":"ui.copy","label":{"zh-CN":"复制(Copy)","en-US":"Copy"}}
+{"id":"ui.copied_field","label":{"zh-CN":"已复制字段(Copied) ","en-US":"Copied field "}}
+{"id":"ui.copy_field","label":{"zh-CN":"复制字段(Copy field) \"","en-US":"Copy field \""}}
+{"id":"ui.to_the_system_clipboard_it_clears_automatically_after_the_countdown","label":{"zh-CN":"\" 到系统剪贴板？(Copy to clipboard?)\n剪贴板会在倒计时结束后自动清除。(It clears automatically after the countdown.)","en-US":"\" to the system clipboard?\nIt clears automatically after the countdown."}}
+{"id":"ui.seconds_until_auto_clear","label":{"zh-CN":" 秒后清除(auto-clear)","en-US":" seconds until auto-clear"}}
+{"id":"ui.credential_manager","label":{"zh-CN":"凭证管理器","en-US":"Credential manager"}}
+{"id":"ui.tools","label":{"zh-CN":"工具(Tools)","en-US":"Tools"}}
+{"id":"ui.collections","label":{"zh-CN":"集合(Collections)","en-US":"Collections"}}
+{"id":"ui.active_records","label":{"zh-CN":"当前记录(Active records)","en-US":"Active records"}}
+{"id":"ui.revisions","label":{"zh-CN":"修订记录(Revisions)","en-US":"Revisions"}}
+{"id":"ui.collections_aca8b2a1","label":{"zh-CN":"数据集合","en-US":"Collections"}}
+{"id":"ui.select_a_collection_to_explore_its_records","label":{"zh-CN":"选择集合以查看记录(Select a collection to explore its records)","en-US":"Select a collection to explore its records"}}
+{"id":"ui.record_details","label":{"zh-CN":"记录详情(Record details)","en-US":"Record details"}}
+{"id":"ui.select_a_record_to_view_details","label":{"zh-CN":"选择记录以查看详情","en-US":"Select a record to view details"}}
+{"id":"ui.select_folder","label":{"zh-CN":"选择目录(Select Folder)","en-US":"Select folder"}}
+{"id":"ui.choose_credential_folder_ui_contract_jsonl_required","label":{"zh-CN":"选择凭证夹(Cred Folder)（必须包含 folder-contract.jsonl）","en-US":"Choose credential folder (folder-contract.jsonl required)"}}
+{"id":"ui.reload_failed_current_view_retained","label":{"zh-CN":"刷新失败，保留当前视图：","en-US":"Reload failed; current view retained: "}}
+{"id":"ui.undo_metadata_edit_f4100b9e","label":{"zh-CN":"撤销元数据编辑…","en-US":"Undo metadata edit…"}}
+{"id":"ui.clipboard_cleared","label":{"zh-CN":"剪贴板已清除(Clipboard cleared)","en-US":"Clipboard cleared"}}
+{"id":"ui.clipboard_changed_or_unavailable_not_cleared","label":{"zh-CN":"剪贴板已被修改或无法打开，未清除(Clipboard changed or unavailable; not cleared)","en-US":"Clipboard changed or unavailable; not cleared"}}
+{"id":"ui.empty","label":{"zh-CN":"（空）(empty)","en-US":"(empty)"}}
+{"id":"ui.unreadable","label":{"zh-CN":"（无法读取）(unreadable)","en-US":"(unreadable)"}}
+{"id":"ui.selected","label":{"zh-CN":"选中：","en-US":"Selected: "}}
+{"id":"ui.deleted","label":{"zh-CN":"  [已删除(Deleted)]","en-US":"  [Deleted]"}}
+{"id":"ui.records","label":{"zh-CN":"记录","en-US":"Records   "}}
+{"id":"ui.no_selection","label":{"zh-CN":"未选中记录(No selection)","en-US":"No selection"}}
+{"id":"ui.no_matches","label":{"zh-CN":"没有匹配的记录(No matches)","en-US":"No matches"}}
+{"id":"ui.website_ssh_host_actions","label":{"zh-CN":"官网 / SSH host 动作…","en-US":"Website / SSH host actions…"}}
+{"id":"ui.view_network","label":{"zh-CN":"网络(View)","en-US":"View network"}}
+{"id":"ui.view_reference","label":{"zh-CN":"查看","en-US":"View"}}
+{"id":"ui.edit_draft_hint","label":{"zh-CN":"编辑草稿：增删改将在保存后统一生效，取消则放弃。","en-US":"Draft: Save applies all changes; Cancel discards them."}}
+{"id":"ui.readonly_record_hint","label":{"zh-CN":"只读关联记录；返回继续原编辑草稿。","en-US":"Read-only related record; Back returns to the draft."}}
+{"id":"ui.double_click_or_press_enter_to_open_a_collection","label":{"zh-CN":"双击或按 Enter 打开集合。","en-US":"Double-click or press Enter to open a collection."}}
+{"id":"ui.warnings","label":{"zh-CN":"警告(Warnings):\r\n","en-US":"Warnings:\r\n"}}
+{"id":"ui.warnings_see_details_below","label":{"zh-CN":" 个警告(Warnings) · 请查看下方详情(See details below).","en-US":" warnings · See details below."}}
+{"id":"ui.workspace_overview","label":{"zh-CN":"工作区概览","en-US":"Workspace overview"}}
+{"id":"ui.overview","label":{"zh-CN":"概览(Overview)","en-US":"Overview"}}
+{"id":"ui.back_to_welcome","label":{"zh-CN":"返回欢迎(Back)","en-US":"Back to welcome"}}
+{"id":"ui.records_3ca862f4","label":{"zh-CN":"记录(Records)","en-US":"Records"}}
+{"id":"ui.add","label":{"zh-CN":"新增(Add)","en-US":"Add"}}
+{"id":"ui.more","label":{"zh-CN":"更多","en-US":"More ▾"}}
+{"id":"ui.warnings_34de4bfb","label":{"zh-CN":"警告(Warnings)","en-US":"Warnings"}}
+{"id":"ui.file","label":{"zh-CN":"文件(File)","en-US":"File"}}
+{"id":"ui.label","label":{"zh-CN":"名称(Label)","en-US":"Label"}}
+{"id":"ui.active","label":{"zh-CN":"当前(Active)","en-US":"Active"}}
+{"id":"ui.history","label":{"zh-CN":"历史(History)","en-US":"History"}}
+{"id":"ui.search_records","label":{"zh-CN":"搜索记录…","en-US":"Search records…"}}
+{"id":"ui.clipboard_clears_in","label":{"zh-CN":"剪贴板将在(Clipboard clears in) ","en-US":"Clipboard clears in "}}
+{"id":"ui.seconds","label":{"zh-CN":" 秒(s)","en-US":" seconds"}}
+{"id":"ui.no_records_yet_use_add_to_create_a_record","label":{"zh-CN":"暂无记录(No records yet).\n使用新增按钮创建记录(Add a record to get started).","en-US":"No records yet.\nUse Add to create a record."}}
+{"id":"ui.no_matching_records_try_another_search","label":{"zh-CN":"没有匹配的记录(No matching records).\n请尝试其他关键词(Try another search).","en-US":"No matching records.\nTry another search."}}
+{"id":"ui.manage_this_binding_s_permissions","label":{"zh-CN":"管理此绑定的权限(Permissions)…","en-US":"Manage this binding's permissions…"}}
+{"id":"ui.configure_api","label":{"zh-CN":"配置 API(Configure API)","en-US":"Configure API"}}
+{"id":"ui.show_deleted","label":{"zh-CN":"显示已删除(Show Deleted)","en-US":"Show deleted"}}
+{"id":"ui.reload","label":{"zh-CN":"重载(Reload)","en-US":"Reload"}}
+{"id":"ui.raw_text","label":{"zh-CN":"原始文本(Raw Text)","en-US":"Raw Text"}}
+{"id":"ui.cannot_create_the_credential_folder_view","label":{"zh-CN":"无法创建凭证夹视图。(Cannot create the credential folder view.)","en-US":"Cannot create the credential folder view."}}
+{"id":"ui.credential_workspace","label":{"zh-CN":"凭证工作区(Credential workspace)","en-US":"Credential workspace"}}
+{"id":"ui.workspace_folder_unassociated_choose_explicitly","label":{"zh-CN":"未关联工作区凭证夹；请明确选择","en-US":"Workspace folder unassociated; choose explicitly"}}
+{"id":"ui.configured_source_matches_workspace","label":{"zh-CN":"配置来源与工作区一致","en-US":"Configured source matches workspace"}}
+{"id":"ui.configured_source_differs_or_a_relative_source_is_unresolved_configurati","label":{"zh-CN":"配置来源与当前夹不同或相对路径未确认；未改写配置","en-US":"Configured source differs or a relative source is unresolved; configuration unchanged"}}
+{"id":"ui.config_saved_manual_restart_pending","label":{"zh-CN":" · 配置已保存，待手动重启","en-US":" · Config saved; manual restart pending"}}
+{"id":"ui.instance_started_in_this_session","label":{"zh-CN":" · 本会话启动的实例","en-US":" · Instance started in this session"}}
+{"id":"ui.adopted_instance_active_config_contents_unverified","label":{"zh-CN":" · 接管实例；生效配置内容未核实","en-US":" · Adopted instance; active config contents unverified"}}
+{"id":"ui.state_pending","label":{"zh-CN":"状态待确认","en-US":"State pending"}}
+{"id":"ui.last_confirmed","label":{"zh-CN":" · 最后确认 ","en-US":" · Last confirmed "}}
+{"id":"ui.retained_state","label":{"zh-CN":" · 保留状态 ","en-US":" · Retained state "}}
+{"id":"ui.saving_does_not_apply_or_restart_running_instances_retain_their_startup_","label":{"zh-CN":"配置保存不自动应用或重启。运行实例保留启动时配置；修改后请手动停止、重启。本地 ON 不证明上游可用。","en-US":"Saving does not apply or restart. Running instances retain their startup configuration; stop and restart manually after edits. Local ON does not prove upstream availability."}}
+{"id":"ui.no_config_file_selected","label":{"zh-CN":"未选择配置文件","en-US":"No config file selected"}}
+{"id":"ui.choose_a_credential_proxy_configuration","label":{"zh-CN":"尚未选择凭证代理配置。","en-US":"Choose a Credential Proxy configuration."}}
+{"id":"ui.configuration_loaded_refresh_running_status","label":{"zh-CN":" · 配置已载入，运行状态待刷新","en-US":" · Configuration loaded; refresh running status"}}
+{"id":"ui.no_routes_configured_complete_configuration_first","label":{"zh-CN":"没有路由；请先完成配置。(No routes configured.)","en-US":"No routes configured; complete configuration first."}}
+{"id":"ui.folder_or_required_route_fields_are_missing_task_controls_are_disabled","label":{"zh-CN":"配置缺少凭证夹或路由必需字段；暂不能控制运行实例。","en-US":"Folder or required route fields are missing; instance controls are unavailable."}}
+{"id":"ui.refresh_to_inspect_the_task_the_count_includes_matching_unrevoked_grants","label":{"zh-CN":"刷新以检查受管进程。grant 数量只统计匹配的未撤销记录，可能包含过期记录；每次请求仍检查身份、绑定、有效期、模型和修订。","en-US":"Refresh to inspect the managed process. The count includes matching unrevoked grants, which may have expired; each request still checks identity, binding, validity, model and revision."}}
+{"id":"ui.configuration_missing_or_invalid_local_address_valid_port_and_routes_are","label":{"zh-CN":"配置缺失或无效：需要本机地址、有效端口与路由列表。(Invalid configuration.)","en-US":"Configuration missing or invalid: local address, valid port, and routes are required."}}
+{"id":"ui.raw_parsing_errors_and_configuration_are_not_displayed","label":{"zh-CN":"未显示原始解析错误或配置内容。(No raw configuration is displayed.)","en-US":"Raw parsing errors and configuration are not displayed."}}
+{"id":"ui.automatic_triggers_present","label":{"zh-CN":" · 有自动触发器","en-US":" · Automatic triggers present"}}
+{"id":"ui.start_on_demand","label":{"zh-CN":" · 按需启动","en-US":" · Start on demand"}}
+{"id":"ui.last_task_result","label":{"zh-CN":"最近控制结果：","en-US":"Last control result: "}}
+{"id":"ui.see_route_bindings_check_grants_models_in_permissions_port_readiness_onl","label":{"zh-CN":"。绑定见路由表；grant 和模型有效性请在权限管理检查。端口就绪只说明本机进程正在监听。","en-US":". See route bindings; check grants and models in Permissions. Port readiness only confirms a local listener."}}
+{"id":"ui.choose_credential_proxy_config","label":{"zh-CN":"选择凭证代理配置(Choose Credential Proxy config)","en-US":"Choose Credential Proxy config"}}
+{"id":"ui.choose_config","label":{"zh-CN":"选择配置(Choose config)…","en-US":"Choose config…"}}
+{"id":"ui.log_diagnostics","label":{"zh-CN":"日志诊断","en-US":"Log diagnostics"}}
+{"id":"ui.edit_config","label":{"zh-CN":"编辑配置…","en-US":"Edit config…"}}
+{"id":"ui.first_setup_new","label":{"zh-CN":"首次配置 / 新建…","en-US":"First setup / new…"}}
+{"id":"ui.recent_request_health","label":{"zh-CN":"最近请求健康","en-US":"Recent request health"}}
+{"id":"ui.request_audit_be8888c7","label":{"zh-CN":"请求审计…","en-US":"Request audit…"}}
+{"id":"ui.no_readable_recent_audit_authorization_health_is_unknown_configure_audit","label":{"zh-CN":"没有可读的最近请求审计；授权健康未知。请配置 audit 并发起真实请求后检查。","en-US":"No readable recent audit; authorization health is unknown. Configure audit and make a real request before checking."}}
+{"id":"ui.latest_request","label":{"zh-CN":"最近请求 ","en-US":"Latest request "}}
+{"id":"ui.historical_observation_only_current_access_is_not_proven","label":{"zh-CN":"。仅为历史观察，不证明当前权限仍有效。","en-US":". Historical observation only; current access is not proven."}}
+{"id":"ui.stop_the_verified_gateway_task_in_flight_requests_will_be_interrupted","label":{"zh-CN":"停止已核实归属的中转进程？正在进行的请求会中断。","en-US":"Stop the verified relay process? In-flight requests will be interrupted."}}
+{"id":"ui.stop_credential_proxy","label":{"zh-CN":"停止凭证代理(Stop Credential Proxy)","en-US":"Stop Credential Proxy"}}
+{"id":"ui.task_scheduler_credledger_gateway_history_default_redacted_log_d_secure_","label":{"zh-CN":"当前代理按所选 JSONL 独立管理。\n运行日志位于 %LOCALAPPDATA%/CredLedger/proxy/<配置路径摘要>/；CLI 指定 RuntimeRoot 时使用该目录。\n当前窗口不载入原始代理配置或日志；旧 4010 计划任务属于独立历史部署。","en-US":"The selected JSONL has its own managed proxy instance.\nRuntime logs: %LOCALAPPDATA%/CredLedger/proxy/<config-path-hash>/, or the explicit CLI RuntimeRoot.\nThis window does not load raw configuration or logs. The old 4010 scheduled task is a separate deployment."}}
+{"id":"ui.credential_proxy_diagnostics","label":{"zh-CN":"凭证代理诊断(Credential Proxy diagnostics)","en-US":"Credential Proxy diagnostics"}}
+{"id":"ui.credential_proxy_e2938e70","label":{"zh-CN":"凭证代理(Credential Proxy)","en-US":"Credential Proxy"}}
+{"id":"ui.credential_proxy_status_and_controls","label":{"zh-CN":"凭证代理 · 状态与控制","en-US":"Credential Proxy · Status and controls"}}
+{"id":"ui.check_config","label":{"zh-CN":"请检查配置：","en-US":"Check config: "}}
+{"id":"ui.input_preserved","label":{"zh-CN":"。输入已保留。","en-US":". Input preserved."}}
+{"id":"ui.route_applied_to_draft_not_saved_to_disk","label":{"zh-CN":"路由已应用到草稿。尚未写入文件。(Draft only; Save to persist.)","en-US":"Route applied to draft; not saved to disk."}}
+{"id":"ui.target_exists_select_it_in_credential_proxy_to_edit_first_unread_files_w","label":{"zh-CN":"目标已存在；请先在凭证代理选择它再编辑。不会覆盖未读取的文件。","en-US":"Target exists; select it in Credential Proxy to edit first. Unread files will not be overwritten."}}
+{"id":"ui.invalid_configuration","label":{"zh-CN":"配置无效：","en-US":"Invalid configuration: "}}
+{"id":"ui.specify_an_absolute_file_path_to_save","label":{"zh-CN":"请指定保存文件的完整路径。(Absolute target required.)","en-US":"Specify an absolute file path to save."}}
+{"id":"ui.save_to","label":{"zh-CN":"保存到：\n","en-US":"Save to:\n"}}
+{"id":"ui.existing_files_are_backed_up_and_replaced_atomically_restart_the_running","label":{"zh-CN":"\n已有文件会备份并原子替换。正在运行的凭证代理需手动重启后生效。继续？","en-US":"\nExisting files are backed up and replaced atomically. Restart the running Credential Proxy manually to apply. Continue?"}}
+{"id":"ui.save_config","label":{"zh-CN":"保存配置(Save config)","en-US":"Save config"}}
+{"id":"ui.save_failed","label":{"zh-CN":"保存失败：","en-US":"Save failed: "}}
+{"id":"ui.original_config_preserved","label":{"zh-CN":"；原配置保留。","en-US":"; original config preserved."}}
+{"id":"ui.saved_to","label":{"zh-CN":"已保存到：","en-US":"Saved to: "}}
+{"id":"ui.backup","label":{"zh-CN":"\n备份：","en-US":"\nBackup: "}}
+{"id":"ui.edit_the_draft_leave_secret_inputs_empty_to_retain_their_values_apply_th","label":{"zh-CN":"编辑草稿；秘密输入留空保留原值。保存前需应用当前路由。关闭时可保存、放弃或取消。","en-US":"Edit the draft; leave secret inputs empty to retain their values. Apply the current route before saving. Save, discard or cancel when closing."}}
+{"id":"ui.save_location","label":{"zh-CN":"保存位置…","en-US":"Save location…"}}
+{"id":"ui.new_route","label":{"zh-CN":"新增路由","en-US":"New route"}}
+{"id":"ui.delete_route","label":{"zh-CN":"删除路由","en-US":"Delete route"}}
+{"id":"ui.apply_current_route","label":{"zh-CN":"应用当前路由","en-US":"Apply current route"}}
+{"id":"ui.choose_config_save_location","label":{"zh-CN":"选择配置保存位置","en-US":"Choose config save location"}}
+{"id":"ui.remove_this_route_from_the_draft_takes_effect_only_after_saving","label":{"zh-CN":"从草稿删除当前路由？保存后才生效。","en-US":"Remove this route from the draft? Takes effect only after saving."}}
+{"id":"ui.configuration_cannot_be_parsed_it_will_not_be_overwritten_create_a_new_c","label":{"zh-CN":"配置无法解析；不会覆盖。请从新建开始并另存文件。","en-US":"Configuration cannot be parsed; it will not be overwritten. Create a new configuration and save elsewhere."}}
+{"id":"ui.configuration_error","label":{"zh-CN":"配置错误","en-US":"Configuration error"}}
+{"id":"ui.credential_proxy_configuration","label":{"zh-CN":"凭证代理配置(Credential Proxy configuration)","en-US":"Credential Proxy configuration"}}
+{"id":"ui.invalid_scope","label":{"zh-CN":"权限范围无效：","en-US":"Invalid scope: "}}
+{"id":"ui.models_comma_separated","label":{"zh-CN":"模型（逗号分隔）：","en-US":"Models (comma-separated):"}}
+{"id":"ui.all_models_allowed_unrestricted_enter_concrete_models_to_narrow","label":{"zh-CN":"允许所有模型（未限制）；可填写具体模型以收窄。","en-US":"All models allowed (unrestricted); enter concrete models to narrow."}}
+{"id":"ui.restricted_models_a_finite_ceiling_cannot_be_cleared","label":{"zh-CN":"受限模型；有限允许范围不可清空。","en-US":"Restricted models; a finite ceiling cannot be cleared."}}
+{"id":"ui.invalid_selection_a_finite_model_scope_cannot_be_cleared_or_expanded","label":{"zh-CN":"选择无效：有限模型范围不可清空或扩大。","en-US":"Invalid selection: a finite model scope cannot be cleared or expanded."}}
+{"id":"ui.all_models_allowed_unrestricted","label":{"zh-CN":"允许所有模型（未限制）","en-US":"All models allowed (unrestricted)"}}
+{"id":"ui.restricted_models","label":{"zh-CN":"受限模型：","en-US":"Restricted models: "}}
+{"id":"ui.restore_selected","label":{"zh-CN":"恢复选中(Restore Selected)","en-US":"Restore selected"}}
+{"id":"ui.close_05751c61","label":{"zh-CN":"关闭(Close)","en-US":"Close"}}
+{"id":"ui.restore_the_selected_revision_as_current_this_appends_a_restore_event","label":{"zh-CN":"将选中历史内容保存为当前版本？此操作会追加新修订，保留现有历史。","en-US":"Save the selected historical content as the current version? This appends a new revision and preserves existing history."}}
+{"id":"ui.confirm_restore","label":{"zh-CN":"确认恢复(Restore)","en-US":"Confirm restore"}}
+{"id":"ui.revision_history","label":{"zh-CN":"修订历史(History)","en-US":"Revision history"}}
+{"id":"ui.new_grant_choose_who_receives_access_the_issuer_approves_the_grant_the_s","label":{"zh-CN":"新建授权：先选择授权主体。签发人负责批准，授权主体获得权限；两者是不同身份。","en-US":"New grant: choose who receives access. The issuer approves the grant; the subject receives access. These are separate identities."}}
+{"id":"ui.ai_subject_binding_run_device","label":{"zh-CN":"AI 主体（binding / Run / device）","en-US":"AI subject (binding / Run / device)"}}
+{"id":"ui.human_subject_identity_node","label":{"zh-CN":"Human 主体（人类身份 / 节点）","en-US":"Human subject (identity / node)"}}
+{"id":"ui.choose_a_subject_type_the_previous_choice_is_never_reused_automatically_","label":{"zh-CN":"请选择主体类型；不会默认沿用上一次选择。继续后使用该类型的独立校验，最终确认前不会签发。","en-US":"Choose a subject type; the previous choice is never reused automatically. Each type uses its own validation. No grant is issued before final confirmation."}}
+{"id":"ui.continue","label":{"zh-CN":"继续","en-US":"Continue"}}
+{"id":"ui.cancel_1924c5f9","label":{"zh-CN":"取消","en-US":"Cancel"}}
+{"id":"ui.new_grant_choose_subject","label":{"zh-CN":"新建授权 — 选择主体","en-US":"New grant — choose subject"}}
+{"id":"ui.endpoints_recorded_values_not_a_live_probe","label":{"zh-CN":" 端点 · 记录值，非实时探测(Recorded values; not a live probe)","en-US":" endpoints · Recorded values; not a live probe"}}
+{"id":"ui.select_an_endpoint_first","label":{"zh-CN":"请先选择一个 endpoint(Select an endpoint)","en-US":"Select an endpoint first"}}
+{"id":"ui.copied_all","label":{"zh-CN":"已复制全部(Copied all)","en-US":"Copied all"}}
+{"id":"ui.copied","label":{"zh-CN":"已复制(Copied)","en-US":"Copied"}}
+{"id":"ui.select_an_http_s_url","label":{"zh-CN":"请选择 HTTP(S) URL(Select an HTTP(S) URL)","en-US":"Select an HTTP(S) URL"}}
+{"id":"ui.open_failed_copy_url","label":{"zh-CN":"打开失败；可复制 URL(Open failed; copy URL)","en-US":"Open failed; copy URL"}}
+{"id":"ui.hostname_empty","label":{"zh-CN":"Hostname（空）","en-US":"Hostname (empty)"}}
+{"id":"ui.copy_hostname","label":{"zh-CN":"复制 hostname","en-US":"Copy hostname"}}
+{"id":"ui.copy_domains","label":{"zh-CN":"复制 domains","en-US":"Copy domains"}}
+{"id":"ui.source","label":{"zh-CN":"来源(Source): ","en-US":"Source: "}}
+{"id":"ui.observed","label":{"zh-CN":"   观测(Observed): ","en-US":"   Observed: "}}
+{"id":"ui.search_endpoints","label":{"zh-CN":"搜索端点(Search endpoints)","en-US":"Search endpoints"}}
+{"id":"ui.all_fields","label":{"zh-CN":"全部字段(All fields)","en-US":"All fields"}}
+{"id":"ui.all_kinds","label":{"zh-CN":"全部类型(All kinds)","en-US":"All kinds"}}
+{"id":"ui.collapse","label":{"zh-CN":"收起详情(Collapse)","en-US":"Collapse"}}
+{"id":"ui.copy_all","label":{"zh-CN":"复制全部(Copy All)","en-US":"Copy all"}}
+{"id":"ui.open_url","label":{"zh-CN":"打开 URL(Open URL)","en-US":"Open URL"}}
+{"id":"ui.open_link","label":{"zh-CN":"打开","en-US":"Open"}}
+{"id":"ui.expand","label":{"zh-CN":"展开详情(Expand)","en-US":"Expand"}}
+{"id":"ui.subject_type","label":{"zh-CN":"授权主体类型：","en-US":"Subject type: "}}
+{"id":"ui.human_issuer","label":{"zh-CN":"\n由 human 签发人 ","en-US":"\nHuman issuer "}}
+{"id":"ui.grants_access_to_subject","label":{"zh-CN":" 为主体 ","en-US":" grants access to subject "}}
+{"id":"ui.expires_local","label":{"zh-CN":"\n到期(本地)：","en-US":"\nExpires (local): "}}
+{"id":"ui.active_b185de06","label":{"zh-CN":"有效 ","en-US":"Active "}}
+{"id":"ui.history_b120cae9","label":{"zh-CN":" · 历史 ","en-US":" · History "}}
+{"id":"ui.pending","label":{"zh-CN":" · 待生效 ","en-US":" · Pending "}}
+{"id":"ui.expiring_soon","label":{"zh-CN":" · 即将到期 ","en-US":" · Expiring soon "}}
+{"id":"ui.no_credential_folder_selected","label":{"zh-CN":"尚未选择凭证夹","en-US":"No credential folder selected"}}
+{"id":"ui.folder_99756a20","label":{"zh-CN":"凭证夹：","en-US":"Folder: "}}
+{"id":"ui.choose_a_credential_folder_to_view_subjects_and_grants_no_default_direct","label":{"zh-CN":"选择凭证夹后查看主体与授权；不会读取默认目录。","en-US":"Choose a credential folder to view subjects and grants. No default directory is read."}}
+{"id":"ui.not_issued_adjust_scope_or_review_route_requirements","label":{"zh-CN":"\n未签发；请调整范围或检查 route 要求。","en-US":"\nNot issued; adjust scope or review route requirements."}}
+{"id":"ui.continuing_acknowledges_this_route_check_status","label":{"zh-CN":"\n继续即确认上述 route 检查状态。\n","en-US":"\nContinuing acknowledges this route-check status.\n"}}
+{"id":"ui.ai_route_check_not_applicable_to_a_human_subject","label":{"zh-CN":"\nAI route 检查：不适用于 Human 主体。","en-US":"\nAI route check: not applicable to a Human subject."}}
+{"id":"ui.grant_access_to_human_the_ai_draft_was_cleared_review_the_human_subject_","label":{"zh-CN":"授权给 Human：已清空 AI 草案；请在人类主体表单中检查并继续。最终确认前不写入。","en-US":"Grant access to Human: the AI draft was cleared. Review the Human subject form and continue. Nothing is written before final confirmation."}}
+{"id":"ui.grant_access_to_ai_explicitly_choose_a_binding_candidate_then_check_acti","label":{"zh-CN":"授权给 AI：请明确选择 binding / 候选，再检查动作、Run、设备与 route。签发人是独立的 human 身份。","en-US":"Grant access to AI: explicitly choose a binding / candidate, then check actions, Run, device and route. The issuer is a separate human identity."}}
+{"id":"ui.new_authorization_options","label":{"zh-CN":"新建授权选项","en-US":"New authorization options"}}
+{"id":"ui.edit_permissions_and_issuance_options","label":{"zh-CN":"编辑权限与签发选项","en-US":"Edit permissions and issuance options"}}
+{"id":"ui.choose_folder","label":{"zh-CN":"选择凭证夹…","en-US":"Choose folder…"}}
+{"id":"ui.edit_issuance_options","label":{"zh-CN":"编辑／签发选项…","en-US":"Edit / issuance options…"}}
+{"id":"ui.active_grants","label":{"zh-CN":"有效授权","en-US":"Active grants"}}
+{"id":"ui.history_revoked_expired","label":{"zh-CN":"历史（撤销/过期）","en-US":"History (revoked/expired)"}}
+{"id":"ui.pending_c946b8ca","label":{"zh-CN":"尚未生效","en-US":"Pending"}}
+{"id":"ui.all_grants","label":{"zh-CN":"全部","en-US":"All grants"}}
+{"id":"ui.collapse_concepts_this_page","label":{"zh-CN":"收起说明（仅本页）","en-US":"Collapse concepts (this page)"}}
+{"id":"ui.new_grant","label":{"zh-CN":"新建授权…","en-US":"New grant…"}}
+{"id":"ui.allowed_actions","label":{"zh-CN":"选择允许动作…","en-US":"Allowed actions…"}}
+{"id":"ui.route_requirements_metadata_only","label":{"zh-CN":"Route 要求…（仅元数据）","en-US":"Route requirements… (metadata only)"}}
+{"id":"ui.narrow_models","label":{"zh-CN":"收窄选中模型…","en-US":"Narrow models…"}}
+{"id":"ui.human_grant","label":{"zh-CN":"人工主体签发…","en-US":"Human grant…"}}
+{"id":"ui.use_the_explicit_issue_renew_or_link_action_to_validate_and_confirm_the_","label":{"zh-CN":"请使用明确的签发／续期／关联动作完成校验和确认；草案已保留。","en-US":"Use the explicit issue, renew or link action to validate and confirm. The draft is retained."}}
+{"id":"ui.the_selected_grant_has_left_this_group_check_history_or_all_grants","label":{"zh-CN":"所选授权已移出此分组；请切换历史/全部查看。","en-US":"The selected grant has left this group; check History or All grants."}}
+{"id":"ui.no_grants_in_this_group_filtering_does_not_read_files_or_change_permissi","label":{"zh-CN":"此分组没有授权；切换筛选不会读取文件或改变权限。","en-US":"No grants in this group; filtering does not read files or change permissions."}}
+{"id":"ui.unrestricted","label":{"zh-CN":"未限制(Unrestricted)","en-US":"Unrestricted"}}
+{"id":"ui.restricted","label":{"zh-CN":"受限: ","en-US":"Restricted: "}}
+{"id":"ui.planned_permission","label":{"zh-CN":"待签发摘要：","en-US":"Planned permission: "}}
+{"id":"ui.explicit_selection","label":{"zh-CN":"\n当前明确选择：\n","en-US":"\nExplicit selection:\n"}}
+{"id":"ui.binding_expiry_limit","label":{"zh-CN":"\n绑定到期上限：","en-US":"\nBinding expiry limit: "}}
+{"id":"ui.select_a_planned_permission_and_check_binding_run_device_operations_no_c","label":{"zh-CN":"请选择待签发权限并核对 binding / run / device / operations；尚未选择候选。","en-US":"Select a planned permission and check binding / run / device / operations; no candidate is selected."}}
+{"id":"ui.revoked","label":{"zh-CN":"已撤销(Revoked)","en-US":"Revoked"}}
+{"id":"ui.expired","label":{"zh-CN":"已过期(Expired)","en-US":"Expired"}}
+{"id":"ui.pending_cd1dacf4","label":{"zh-CN":"尚未生效(Pending)","en-US":"Pending"}}
+{"id":"ui.expiring_soon_72h","label":{"zh-CN":"即将过期(≤72h)","en-US":"Expiring soon (≤72h)"}}
+{"id":"ui.active_402c0317","label":{"zh-CN":"有效(Active)","en-US":"Active"}}
+{"id":"ui.selected_grant_check_its_status_for_current_availability","label":{"zh-CN":"所选授权摘要（是否可用请结合状态）：","en-US":"Selected grant (check its status for current availability): "}}
+{"id":"ui.authority_epoch_must_be_an_integer","label":{"zh-CN":"机构版本必须是整数。(Authority epoch must be an integer.)","en-US":"Authority epoch must be an integer."}}
+{"id":"ui.set_the_issuing_human_identity","label":{"zh-CN":"请填写签发人身份。(Set the issuing human identity.)","en-US":"Set the issuing human identity."}}
+{"id":"ui.no_planned_permissions_check_active_ai_identities_bindings_devices_resou","label":{"zh-CN":"暂无可签发权限：检查有效 AI 身份、绑定、设备、资源、操作与到期时间。(Check active bindings and resources.)","en-US":"No planned permissions: check active AI identities, bindings, devices, resources, operations, and expiry."}}
+{"id":"ui.grants_unavailable_or_unreadable_writes_disabled","label":{"zh-CN":"权限文件无效或不可读；写入已禁用。(Grants unavailable; writes disabled.)","en-US":"Grants unavailable or unreadable; writes disabled."}}
+{"id":"ui.saved_to_grant_history_grant_id","label":{"zh-CN":"已保存，权限事件已记入 grants 历史。grant_id=","en-US":"Saved to grant history. grant_id="}}
+{"id":"ui.refresh_and_retry_the_original_grant_was_not_overwritten","label":{"zh-CN":"。请刷新后重试；原授权未被覆盖。","en-US":". Refresh and retry; the original grant was not overwritten."}}
+{"id":"ui.binding_limit","label":{"zh-CN":" · 绑定上限：","en-US":" · Binding limit: "}}
+{"id":"ui.select_a_planned_permission_before_choosing_allowed_actions","label":{"zh-CN":"请先选择待签发权限，再选择允许动作。","en-US":"Select a planned permission before choosing allowed actions."}}
+{"id":"ui.invalid_validity_custom_hours_days_must_be_a_positive_integer_and_the_bi","label":{"zh-CN":"有效期无效：自定义小时/天必须为正整数，且绑定尚未过期。","en-US":"Invalid validity: custom hours/days must be a positive integer, and the binding must not be expired."}}
+{"id":"ui.new_expiry_must_exceed_the_current_grant_s_expiry_and_stay_within_the_ac","label":{"zh-CN":"新到期时间必须晚于当前权限，且不超过有效绑定；请调整时长或先更新绑定。(Check expiry.)","en-US":"New expiry must exceed the current grant's expiry and stay within the active binding limit. Adjust the duration or update the binding first."}}
+{"id":"ui.an_active_permission_with_the_same_scope_already_exists_select_it_to_ren","label":{"zh-CN":"已存在相同范围的有效权限；请选中它进行续期。(Permission already active.)","en-US":"An active permission with the same scope already exists; select it to renew."}}
+{"id":"ui.id_generation_failed_no_write","label":{"zh-CN":"无法生成事件标识；未写入。(ID generation failed.)","en-US":"ID generation failed; no write."}}
+{"id":"ui.binding_expiry_limit_f98d79c9","label":{"zh-CN":"\n绑定到期上限: ","en-US":"\nBinding expiry limit: "}}
+{"id":"ui.create_a_new_grant_with_the_same_permissions_the_original_keeps_its_expi","label":{"zh-CN":"\n创建相同权限的新 grant；原 grant 保留原有效期。确认续期？","en-US":"\nCreate a new grant with the same permissions; the original keeps its expiry. Renew?"}}
+{"id":"ui.issue_this_permission","label":{"zh-CN":"\n确认签发此权限？","en-US":"\nIssue this permission?"}}
+{"id":"ui.confirm_renewal","label":{"zh-CN":"确认续期(Renew)","en-US":"Confirm renewal"}}
+{"id":"ui.confirm_issue","label":{"zh-CN":"确认签发(Issue)","en-US":"Confirm issue"}}
+{"id":"ui.binding_or_resource_changed_not_issued_refresh_and_check_again","label":{"zh-CN":"绑定或资源已变化；未签发。请刷新重新检查。(Binding changed; refresh.)","en-US":"Binding or resource changed; not issued. Refresh and check again."}}
+{"id":"ui.issue","label":{"zh-CN":"\n确认签发？","en-US":"\nIssue?"}}
+{"id":"ui.confirm_human_permission","label":{"zh-CN":"人工签发确认","en-US":"Confirm human permission"}}
+{"id":"ui.catalog_changed_or_authorization_is_invalid","label":{"zh-CN":"目录已变化或授权无效：","en-US":"Catalog changed or authorization is invalid: "}}
+{"id":"ui.please_refresh","label":{"zh-CN":"。请刷新。","en-US":". Please refresh."}}
+{"id":"ui.an_equivalent_active_human_grant_already_exists","label":{"zh-CN":"已存在相同的有效人工授权：","en-US":"An equivalent active Human grant already exists: "}}
+{"id":"ui.select_and_revoke_the_old_grant_first_or_avoid_issuing_a_duplicate","label":{"zh-CN":"；请先选中并撤销旧 grant，或不要重复签发。","en-US":"; select and revoke the old grant first, or avoid issuing a duplicate."}}
+{"id":"ui.the_current_binding_no_longer_allows_this_grant_revoke_it_and_plan_again","label":{"zh-CN":"当前绑定已不再允许此授权；请撤销并重新规划。","en-US":"The current binding no longer allows this grant; revoke it and plan again."}}
+{"id":"ui.the_grant_and_binding_have_no_models_in_common_revoke_the_old_grant","label":{"zh-CN":"当前 grant 与绑定没有共同允许的模型；请撤销旧授权。","en-US":"The grant and binding have no models in common; revoke the old grant."}}
+{"id":"ui.models_were_not_narrowed_no_write","label":{"zh-CN":"模型限制没有收窄；未写入。","en-US":"Models were not narrowed; no write."}}
+{"id":"ui.narrow_to","label":{"zh-CN":"收窄为：","en-US":"Narrow to: "}}
+{"id":"ui.revoke_the_selected_grant_and_create_a_narrower_one_with_the_same_expiry","label":{"zh-CN":"\n选中的 grant 将撤销并创建受限 grant；到期时间保持不变。其他 grant 独立有效。确认？","en-US":"\nRevoke the selected grant and create a narrower one with the same expiry. Other grants remain independent. Continue?"}}
+{"id":"ui.narrow_models_ba61c232","label":{"zh-CN":"收窄模型","en-US":"Narrow models"}}
+{"id":"ui.binding_scope_or_expiry_changed_no_write_refresh","label":{"zh-CN":"绑定范围或到期时间已变化；未写入，请刷新。","en-US":"Binding scope or expiry changed; no write. Refresh."}}
+{"id":"ui.revoke_this_grant_this_action_cannot_be_undone","label":{"zh-CN":"\n撤销此 grant？此操作不能撤回。(Revoke this permission?)","en-US":"\nRevoke this grant? This action cannot be undone."}}
+{"id":"ui.revoke","label":{"zh-CN":"撤销(Revoke)","en-US":"Revoke"}}
+{"id":"ui.http_resource_linked_select_the_planned_permission_and_confirm_issuing_a","label":{"zh-CN":"HTTP 资源已关联。选择待签发权限并确认签发，之后才会生效。(Issue a grant to activate.)","en-US":"HTTP resource linked. Select the planned permission and confirm issuing a grant to activate."}}
+{"id":"ui.permission_concepts_f1","label":{"zh-CN":"权限概念说明 (F1)","en-US":"Permission concepts (F1)"}}
+{"id":"ui.http_binding","label":{"zh-CN":"HTTP 绑定","en-US":"HTTP binding"}}
+{"id":"ui.planned_permission_3141e577","label":{"zh-CN":"待签发权限","en-US":"Planned permission"}}
+{"id":"ui.duration","label":{"zh-CN":"有效时长","en-US":"Duration"}}
+{"id":"ui.authority_version","label":{"zh-CN":"机构 / 版本","en-US":"Authority / version"}}
+{"id":"ui.issuer","label":{"zh-CN":"签发人","en-US":"Issuer"}}
+{"id":"ui.link_http_credential","label":{"zh-CN":"关联 HTTP 凭证…","en-US":"Link HTTP credential…"}}
+{"id":"ui.audit","label":{"zh-CN":"审计(Audit)","en-US":"Audit"}}
+{"id":"ui.resource_identifies_the_object_action_defines_what_is_allowed_operation_","label":{"zh-CN":"资源决定授权对象；动作决定能做什么；操作（如 http.request）决定具体调用；模型决定可用模型名单。先明确选择，再核对 Run 和设备。","en-US":"Resource identifies the object; action defines what is allowed; operation defines the concrete call; models define the allow-list. Select explicitly, then check Run and device."}}
+{"id":"ui.selecting_a_binding_selects_its_matching_planned_permission_both_must_ag","label":{"zh-CN":"选择绑定后，自动选中对应待签发候选；二者必须一致。","en-US":"Selecting a binding selects its matching planned permission; both must agree."}}
+{"id":"ui.models_are_a_call_time_allow_list_narrowing_must_stay_within_the_current","label":{"zh-CN":"模型是调用时的白名单。收窄只允许选择当前授权与绑定范围的子集。","en-US":"Models are a call-time allow-list. Narrowing must stay within the current grant and binding."}}
+{"id":"ui.after_selecting_a_candidate_choose_actions_operations_and_models_within_","label":{"zh-CN":"选择待签发候选后，勾选允许动作/操作/模型；只能缩小候选范围，不能扩大绑定权限。","en-US":"After selecting a candidate, choose actions, operations and models within its scope; binding permissions cannot be expanded."}}
+{"id":"ui.human_issuance_creates_a_human_subject_grant_for_codex_select_an_ai_cand","label":{"zh-CN":"人工主体签发创建 human subject grant，不是 ai-codex 的绑定授权；Codex 应选择 AI 待签发候选。撤销请回权限列表选中 grant。","en-US":"Human issuance creates a human subject grant. For Codex, select an AI candidate. To revoke a grant, select it in the permission list."}}
+{"id":"ui.select_a_grant_in_the_list_before_revoking_it_the_human_issuance_editor_","label":{"zh-CN":"先在上方列表选中一条 grant，再点撤销；人工主体签发子窗口没有撤销按钮。","en-US":"Select a grant in the list before revoking it; the Human issuance editor has no revoke button."}}
+{"id":"ui.issue_event","label":{"zh-CN":"签发事件: ","en-US":"Issue event: "}}
+{"id":"ui.issued_by","label":{"zh-CN":"\n签发人: ","en-US":"\nIssued by: "}}
+{"id":"ui.issued_at","label":{"zh-CN":"\n签发时间: ","en-US":"\nIssued at: "}}
+{"id":"ui.grant","label":{"zh-CN":"\n授权: ","en-US":"\nGrant: "}}
+{"id":"ui.revocation_event","label":{"zh-CN":"\n撤销事件: ","en-US":"\nRevocation event: "}}
+{"id":"ui.revoked_by","label":{"zh-CN":"\n撤销人: ","en-US":"\nRevoked by: "}}
+{"id":"ui.revoked_at","label":{"zh-CN":"\n撤销时间: ","en-US":"\nRevoked at: "}}
+{"id":"ui.grant_audit","label":{"zh-CN":"权限事件审计(Grant audit)","en-US":"Grant audit"}}
+{"id":"ui.open_a_credential_folder_first","label":{"zh-CN":"请先打开凭证夹。(Open a credential folder first.)","en-US":"Open a credential folder first."}}
+{"id":"ui.permissions","label":{"zh-CN":"权限管理(Permissions)","en-US":"Permissions"}}
+{"id":"ui.15_minutes","label":{"zh-CN":"15 分钟","en-US":"15 minutes"}}
+{"id":"ui.1_hour","label":{"zh-CN":"1 小时","en-US":"1 hour"}}
+{"id":"ui.4_hours","label":{"zh-CN":"4 小时","en-US":"4 hours"}}
+{"id":"ui.8_hours","label":{"zh-CN":"8 小时","en-US":"8 hours"}}
+{"id":"ui.12_hours","label":{"zh-CN":"12 小时","en-US":"12 hours"}}
+{"id":"ui.1_day","label":{"zh-CN":"1 天","en-US":"1 day"}}
+{"id":"ui.3_days","label":{"zh-CN":"3 天","en-US":"3 days"}}
+{"id":"ui.7_days","label":{"zh-CN":"7 天","en-US":"7 days"}}
+{"id":"ui.14_days","label":{"zh-CN":"14 天","en-US":"14 days"}}
+{"id":"ui.30_days","label":{"zh-CN":"30 天","en-US":"30 days"}}
+{"id":"ui.90_days","label":{"zh-CN":"90 天","en-US":"90 days"}}
+{"id":"ui.1_year_365_days","label":{"zh-CN":"1 年（365 天）","en-US":"1 year (365 days)"}}
+{"id":"ui.permanent_binding_limit_applies","label":{"zh-CN":"永久（受绑定上限约束）","en-US":"Permanent (binding limit applies)"}}
+{"id":"ui.custom_hours","label":{"zh-CN":"自定义小时","en-US":"Custom hours"}}
+{"id":"ui.custom_days","label":{"zh-CN":"自定义天","en-US":"Custom days"}}
+{"id":"ui.permanent_timestamp_limit_year_3000","label":{"zh-CN":"永久（时间上限为 3000 年）","en-US":"Permanent (timestamp limit: year 3000)"}}
+{"id":"ui.permanent_requests_still_respect_the_binding_expiry_limit_and_are_record","label":{"zh-CN":"永久请求仍受当前绑定到期上限约束；此次请求将记入授权事件历史。\n确认请求永久有效期？","en-US":"Permanent requests still respect the binding expiry limit and are recorded in grant history.\nRequest permanent validity?"}}
+{"id":"ui.permanent_requests_use_the_existing_timestamp_limit_of_year_3000_and_are","label":{"zh-CN":"永久请求使用现有时间字段可支持的 3000 年上限；此次请求将记入授权事件历史。\n确认请求永久有效期？","en-US":"Permanent requests use the existing timestamp limit of year 3000 and are recorded in grant history.\nRequest permanent validity?"}}
+{"id":"ui.confirm_permanent_validity","label":{"zh-CN":"永久有效期二次确认","en-US":"Confirm permanent validity"}}
+{"id":"ui.all_models_allowed_unrestricted_add_concrete_models_below_to_narrow_the_","label":{"zh-CN":"允许所有模型（未限制）\n可在下方追加具体模型以收窄范围。","en-US":"All models allowed (unrestricted)\nAdd concrete models below to narrow the scope."}}
+{"id":"ui.invalid_selection_a_finite_allowed_scope_requires_a_non_empty_subset","label":{"zh-CN":"选择无效：有限允许范围必须选择非空子集。","en-US":"Invalid selection: a finite allowed scope requires a non-empty subset."}}
+{"id":"ui.current_unrestricted_blank_allows_all_models","label":{"zh-CN":"当前：未限制 (Unrestricted)；空白表示允许所有模型。","en-US":"Current: unrestricted; blank allows all models."}}
+{"id":"ui.current_restricted","label":{"zh-CN":"当前：受限 (Restricted) · ","en-US":"Current: restricted · "}}
+{"id":"ui.draft_summary_not_issued_select_a_human_subject_node_and_resource","label":{"zh-CN":"草案摘要（尚未签发）：请选择人类主体、节点和资源。","en-US":"Draft summary (not issued): select a Human subject, node and resource."}}
+{"id":"ui.draft_not_issued_check_operation_ids_and_models_use_comma_separated_ids_","label":{"zh-CN":"草案摘要（尚未签发）：请检查操作标识和模型名单；标识以逗号分隔，不支持通配符。","en-US":"Draft (not issued): check operation IDs and models. Use comma-separated IDs; wildcards are unsupported."}}
+{"id":"ui.draft_not_issued_validation_and_confirmation_required","label":{"zh-CN":"草案摘要（尚未签发，检查并确认后才生效）：","en-US":"Draft (not issued; validation and confirmation required): "}}
+{"id":"ui.any","label":{"zh-CN":"未限定","en-US":"Any"}}
+{"id":"ui.model_names_must_be_unique_and_comma_separated_wildcards_are_unsupported","label":{"zh-CN":"模型名称需唯一，以逗号分隔；不支持通配符。","en-US":"Model names must be unique and comma-separated; wildcards are unsupported."}}
+{"id":"ui.models_must_be_a_subset_of_the_allowed_scope_a_finite_list_cannot_be_emp","label":{"zh-CN":"模型只能取允许范围的子集；有限名单不能清空。","en-US":"Models must be a subset of the allowed scope; a finite list cannot be empty."}}
+{"id":"ui.select_an_active_human_identity_execution_node_and_resource","label":{"zh-CN":"请选择有效的人类身份、执行节点和资源。","en-US":"Select an active human identity, execution node, and resource."}}
+{"id":"ui.invalid_operation_id_enter_a_concrete_operation_such_as_http_request","label":{"zh-CN":"操作标识无效；请填写具体操作，如 http.request。","en-US":"Invalid operation ID; enter a concrete operation such as http.request."}}
+{"id":"ui.invalid_validity_custom_hours_days_must_be_a_positive_integer","label":{"zh-CN":"有效期无效：自定义小时/天必须为正整数。","en-US":"Invalid validity: custom hours/days must be a positive integer."}}
+{"id":"ui.check_form","label":{"zh-CN":"请检查表单：","en-US":"Check form: "}}
+{"id":"ui.human_subject","label":{"zh-CN":"人类主体","en-US":"Human subject"}}
+{"id":"ui.execution_node","label":{"zh-CN":"执行节点","en-US":"Execution node"}}
+{"id":"ui.run_optional","label":{"zh-CN":"运行 Run（可空）","en-US":"Run (optional)"}}
+{"id":"ui.resource_type","label":{"zh-CN":"资源类型","en-US":"Resource type"}}
+{"id":"ui.allowed_action","label":{"zh-CN":"允许动作","en-US":"Allowed action"}}
+{"id":"ui.operation_ids_comma_separated","label":{"zh-CN":"操作标识（逗号）","en-US":"Operation IDs (comma-separated)"}}
+{"id":"ui.advanced_model_text_commas","label":{"zh-CN":"模型高级文本（逗号）","en-US":"Advanced model text (commas)"}}
+{"id":"ui.validity","label":{"zh-CN":"有效期","en-US":"Validity"}}
+{"id":"ui.allowed_models_check_models_to_issue","label":{"zh-CN":"模型允许范围（勾选要签发的模型）","en-US":"Allowed models (check models to issue)"}}
+{"id":"ui.select_all","label":{"zh-CN":"全选","en-US":"Select all"}}
+{"id":"ui.select_none","label":{"zh-CN":"全不选","en-US":"Select none"}}
+{"id":"ui.add_model","label":{"zh-CN":"追加模型","en-US":"Add model"}}
+{"id":"ui.credential","label":{"zh-CN":"凭证 Credential","en-US":"Credential"}}
+{"id":"ui.read_metadata","label":{"zh-CN":"查看资料 Read metadata","en-US":"Read metadata"}}
+{"id":"ui.use_credential","label":{"zh-CN":"使用凭证 Use","en-US":"Use credential"}}
+{"id":"ui.execute_through_proxy","label":{"zh-CN":"代理执行 Proxy","en-US":"Execute through proxy"}}
+{"id":"ui.allowed_scope","label":{"zh-CN":"允许范围：","en-US":"Allowed scope: "}}
+{"id":"ui.unrestricted_blank_retains_this_setting","label":{"zh-CN":"未限制；空白保留未限制。","en-US":"Unrestricted; blank retains this setting."}}
+{"id":"ui.blank_cannot_remove_restrictions","label":{"zh-CN":"。空白不能解除限制。","en-US":". Blank cannot remove restrictions."}}
+{"id":"ui.select_active_catalog_objects_only_blank_models_means_unrestricted_blank","label":{"zh-CN":"仅选择有效目录对象。模型空白表示未限制；Run 空白表示不限定运行。保存前还需确认。\n签发人：","en-US":"Select active catalog objects only. Blank models means unrestricted; blank Run means any run. Confirmation is still required.\nIssuer: "}}
+{"id":"ui.apply_selection","label":{"zh-CN":"应用选择","en-US":"Apply selection"}}
+{"id":"ui.check_and_continue","label":{"zh-CN":"检查并继续","en-US":"Check and continue"}}
+{"id":"ui.resource_the_object_this_permission_applies_to_resource_type_determines_","label":{"zh-CN":"资源 Resource：这次权限作用于哪个对象。资源类型决定可选目录。","en-US":"Resource: the object this permission applies to. Resource type determines the catalog."}}
+{"id":"ui.action_what_is_allowed_proxy_exec_means_credledger_executes_the_request","label":{"zh-CN":"动作 Action：允许做什么。proxy_exec（代理执行）表示由 CredLedger 代执行请求。","en-US":"Action: what is allowed. proxy_exec means CredLedger executes the request."}}
+{"id":"ui.operation_enter_concrete_ids_such_as_http_request_separated_by_commas_do","label":{"zh-CN":"操作 Operation：填写具体操作标识，如 http.request（HTTP 请求），以逗号分隔；这里不填写 URL。查看资料不使用此字段。","en-US":"Operation: enter concrete IDs such as http.request, separated by commas; do not enter a URL. Metadata reads ignore this field."}}
+{"id":"ui.model_a_comma_separated_allow_list_a_finite_scope_requires_a_non_empty_s","label":{"zh-CN":"模型 Model：模型白名单，以逗号分隔。有限允许范围必须取非空子集；未限制范围可留空。","en-US":"Model: a comma-separated allow-list. A finite scope requires a non-empty subset; an unrestricted scope may be blank."}}
+{"id":"ui.select_the_models_to_allow_select_none_cannot_remove_a_finite_list_restr","label":{"zh-CN":"勾选要允许的模型。全不选不会解除有限名单限制；仍须通过检查并确认。","en-US":"Select the models to allow. Select none cannot remove a finite-list restriction; validation and confirmation still apply."}}
+{"id":"ui.added_models_must_be_unique_and_within_the_allowed_scope","label":{"zh-CN":"追加模型必须在允许范围内，且名称唯一。","en-US":"Added models must be unique and within the allowed scope."}}
+{"id":"ui.model_restrictions","label":{"zh-CN":"模型限制(Models)","en-US":"Model restrictions"}}
+{"id":"ui.human_permission","label":{"zh-CN":"人工主体签发(Human permission)","en-US":"Human permission"}}
+{"id":"ui.read_approved_metadata","label":{"zh-CN":"查看获准资料","en-US":"read approved metadata"}}
+{"id":"ui.use_credential_e9db9783","label":{"zh-CN":"使用凭证","en-US":"use credential"}}
+{"id":"ui.execute_through_credledger","label":{"zh-CN":"由 CredLedger 代执行","en-US":"execute through CredLedger"}}
+{"id":"ui.read_secret","label":{"zh-CN":"读取秘密","en-US":"read secret"}}
+{"id":"ui.modify_resource","label":{"zh-CN":"修改资源","en-US":"modify resource"}}
+{"id":"ui.manage_grants","label":{"zh-CN":"管理授权","en-US":"manage grants"}}
+{"id":"ui.metadata_access_does_not_call_an_operation_or_model","label":{"zh-CN":"查看资料无需调用操作或模型。","en-US":" Metadata access does not call an operation or model."}}
+{"id":"ui.no_operation_scope_is_listed_check_the_grant_details","label":{"zh-CN":"未列出操作范围；请核对授权详情。","en-US":" No operation scope is listed; check the grant details."}}
+{"id":"ui.close_help","label":{"zh-CN":"关闭说明","en-US":"Close help"}}
+{"id":"ui.resource_which_credential_device_app_or_game_receives_access_action_what","label":{"zh-CN":"资源 Resource：当前可授权的资源类型是凭证 credential。设备、身份和应用绑定描述使用关系，不是额外资源类型。\r\n动作 Action：允许做什么；proxy_exec 表示由 CredLedger 代执行请求。\r\n操作 Operation：具体允许的调用；http.request 是操作标识，不是 URL。\r\n模型 Model：调用时的模型白名单；有限名单只能缩小，不能清空为不限。\r\n\r\n签发前核对主体、绑定、Run、设备、凭证、操作、模型和到期时间。每次请求仍检查当前授权和资源策略。","en-US":"Resource: credential is the supported resource type. Devices, identities and application bindings describe usage relationships, not additional resource types.\r\nAction: what is allowed; proxy_exec means CredLedger executes the request.\r\nOperation: the concrete call; http.request is an operation ID, not a URL.\r\nModel: the call-time allow-list; a finite list can be narrowed but cannot be cleared to remove the limit.\r\n\r\nBefore issuing, check subject, binding, Run, device, credential, operations, models and expiry. Every request still checks current authorization and resource policy."}}
+{"id":"ui.credential_6f499036","label":{"zh-CN":"凭证","en-US":"Credential"}}
+{"id":"ui.allow","label":{"zh-CN":"允许 ","en-US":"Allow "}}
+{"id":"ui.on","label":{"zh-CN":" 对","en-US":" on "}}
+{"id":"ui.operations","label":{"zh-CN":"操作：","en-US":"Operations: "}}
+{"id":"ui.http_request_http_request","label":{"zh-CN":"HTTP 请求（http.request）","en-US":"HTTP request (http.request)"}}
+{"id":"ui.models","label":{"zh-CN":"。模型：","en-US":". Models: "}}
+{"id":"ui.unrestricted_55726374","label":{"zh-CN":"未限制","en-US":"Unrestricted"}}
+{"id":"ui.permission_concepts","label":{"zh-CN":"权限概念说明","en-US":"Permission concepts"}}
+{"id":"ui.contains_plaintext_secrets_read_only_with_local_copy_cleared_when_closed","label":{"zh-CN":"含明文秘密；仅只读显示，关闭后清除本地副本。","en-US":"Contains plaintext secrets; read-only, with local copy cleared when closed."}}
+{"id":"ui.cannot_read_the_current_file","label":{"zh-CN":"无法读取当前文件。(Cannot read the current file.)","en-US":"Cannot read the current file."}}
+{"id":"ui.raw_jsonl","label":{"zh-CN":"原始文本(Raw JSONL)","en-US":"Raw JSONL"}}
+{"id":"ui.raw_jsonl_contains_plaintext_secrets","label":{"zh-CN":"原始文本(Raw JSONL)（含明文秘密） - ","en-US":"Raw JSONL (contains plaintext secrets) - "}}
+{"id":"ui.contains_plaintext_secrets_displays_all_raw_jsonl_in_the_current_file_re","label":{"zh-CN":"含明文秘密；只读显示当前文件全部原始 JSONL。","en-US":"Contains plaintext secrets; displays all raw JSONL in the current file, read-only."}}
+{"id":"ui.contains_a_plaintext_private_key_the_local_copy_is_cleared_when_closed","label":{"zh-CN":"含明文私钥；关闭窗口后清除本地副本。","en-US":"Contains a plaintext private key; the local copy is cleared when closed."}}
+{"id":"ui.paste","label":{"zh-CN":"粘贴(Paste)","en-US":"Paste"}}
+{"id":"ui.generate","label":{"zh-CN":"生成(Generate)","en-US":"Generate"}}
+{"id":"ui.generate_failed","label":{"zh-CN":"生成失败(Generate Failed)","en-US":"Generate failed"}}
+{"id":"ui.edit_record","label":{"zh-CN":"编辑记录(Edit Record)","en-US":"Edit record"}}
+{"id":"ui.add_record","label":{"zh-CN":"新增记录(Add Record)","en-US":"Add record"}}
+{"id":"ui.ai_route_check_not_applicable_to_a_human_subject_eb47a75c","label":{"zh-CN":"AI route 检查：不适用于 Human 主体。","en-US":"AI route check: not applicable to a Human subject."}}
+{"id":"ui.route_unverified_requirements_or_target_models_are_incomplete_issuance_d","label":{"zh-CN":"未验证 route：未填写完整要求，或受限 grant 尚未指定目标模型。签发不证明 route 可用。","en-US":"Route unverified: requirements or target models are incomplete. Issuance does not prove route availability."}}
+{"id":"ui.scope_fits","label":{"zh-CN":"范围可用于 ","en-US":"Scope fits "}}
+{"id":"ui.user_supplied_requirements_expiry_binding_revision_model_and_runtime_che","label":{"zh-CN":"（人工提供的要求；到期、绑定、revision、模型和运行状态仍由每次请求检查）。","en-US":" (user-supplied requirements; expiry, binding, revision, model and runtime checks still apply per request)."}}
+{"id":"ui.scope_does_not_fit_route","label":{"zh-CN":"不满足 route ","en-US":"Scope does not fit route "}}
+{"id":"ui.missing_mismatched","label":{"zh-CN":"；缺少/不匹配：","en-US":"; missing/mismatched: "}}
+{"id":"ui.enter_route_metadata_only_never_paste_config_tokens_or_placeholders_requ","label":{"zh-CN":"仅填写 route 元数据；不粘贴配置、token 或 placeholder。固定要求：proxy_exec + http.request。仅本次窗口使用，不保存文件。清空所有字段可取消检查。","en-US":"Enter route metadata only; never paste config, tokens or placeholders. Requires proxy_exec + http.request. Kept in this window only. Clear every field to remove the check."}}
+{"id":"ui.apply_requirements","label":{"zh-CN":"应用要求","en-US":"Apply requirements"}}
+{"id":"ui.invalid_requirements_use_complete_ids_cred_name_and_concrete_model_ident","label":{"zh-CN":"要求无效：填写完整 ID、/cred/name 和具体模型标识；不要填写 URL/query 或配置内容。","en-US":"Invalid requirements: use complete IDs, /cred/name and concrete model identifiers; no URL/query or configuration content."}}
+{"id":"ui.route_scope_requirements_manual_metadata","label":{"zh-CN":"Route 范围要求（人工元数据）","en-US":"Route scope requirements (manual metadata)"}}
+{"id":"ui.service_04b81e2b","label":{"zh-CN":"服务: ","en-US":"Service: "}}
+{"id":"ui.endpoint","label":{"zh-CN":"端点","en-US":"Endpoint"}}
+{"id":"ui.authentication","label":{"zh-CN":"认证","en-US":"Authentication"}}
+{"id":"ui.query_parameters","label":{"zh-CN":"Query 参数","en-US":"Query parameters"}}
+{"id":"ui.path_prefix","label":{"zh-CN":"路径前缀","en-US":"Path prefix"}}
+{"id":"ui.headers","label":{"zh-CN":"请求头","en-US":"Headers"}}
+{"id":"ui.limits_timeout","label":{"zh-CN":"上限/超时","en-US":"Limits / timeout"}}
+{"id":"ui.request_bytes","label":{"zh-CN":"请求字节","en-US":"Request bytes"}}
+{"id":"ui.response_bytes","label":{"zh-CN":"响应字节","en-US":"Response bytes"}}
+{"id":"ui.timeout_seconds","label":{"zh-CN":"超时秒","en-US":"Timeout seconds"}}
+{"id":"ui.only_service_api_changes_no_secret_is_read_or_written_it_executes_on_the","label":{"zh-CN":"只改 service.api；不会读/写 secret。它在 broker 所在机器执行；broker 当前不走代理，需要代理的 provider 先不要配置。私网、loopback、代理均不支持。","en-US":"Only service.api changes; no secret is read or written. It executes on the broker machine. The broker does not currently use a proxy; do not configure providers requiring one. Private networks, loopback, and proxies are unsupported."}}
+{"id":"ui.openai_compatible_preset","label":{"zh-CN":"OpenAI 兼容预设","en-US":"OpenAI-compatible preset"}}
+{"id":"ui.validate","label":{"zh-CN":"校验(Validate)","en-US":"Validate"}}
+{"id":"ui.this_service_has_no_https_endpoint_cannot_configure_api","label":{"zh-CN":"该 service 没有 HTTPS endpoint；不能配置 API。","en-US":"This service has no HTTPS endpoint; cannot configure API."}}
+{"id":"ui.please_correct","label":{"zh-CN":"请修正(Please correct): ","en-US":"Please correct: "}}
+{"id":"ui.valid_configuration_validation_sends_no_network_request_save_to_apply","label":{"zh-CN":"校验通过(Valid)。仅校验配置，未发送网络请求；保存后生效。","en-US":"Valid configuration. Validation sends no network request; save to apply."}}
+{"id":"ui.running","label":{"zh-CN":"运行中(Running)","en-US":"Running"}}
+{"id":"ui.stopped","label":{"zh-CN":"已停止(Stopped)","en-US":"Stopped"}}
+{"id":"ui.port_conflict_the_listener_does_not_match_this_configuration","label":{"zh-CN":"端口冲突：监听进程与所选配置不匹配。","en-US":"Port conflict: the listener does not match this configuration."}}
+{"id":"ui.task_missing_or_mismatched_player_must_install_the_matching_task","label":{"zh-CN":"运行配置缺失或不匹配；请检查所选配置及运行组件。","en-US":"Runtime configuration is missing or mismatched. Check the selected configuration and runtime components."}}
+{"id":"ui.the_task_s_node_executable_does_not_exist","label":{"zh-CN":"运行配置引用的 Node 程序不存在。","en-US":"The configured Node executable does not exist."}}
+{"id":"ui.start_failed_check_node_config_and_task_logs","label":{"zh-CN":"启动失败；请检查 Node、配置和运行日志。","en-US":"Start failed; check Node, configuration and runtime logs."}}
+{"id":"ui.stop_requested_but_the_port_is_still_listening","label":{"zh-CN":"已请求停止，但端口仍在监听。","en-US":"Stop requested, but the port is still listening."}}
+{"id":"ui.stop_failed_check_task_permissions","label":{"zh-CN":"停止失败；请检查进程归属和当前用户权限。","en-US":"Stop failed; check process ownership and current-user permissions."}}
+{"id":"ui.checking_task_and_port","label":{"zh-CN":"正在检查受管进程与端口…","en-US":"Checking the managed process and port…"}}
+{"id":"ui.task_inspection_timed_out","label":{"zh-CN":"运行状态检查超时。","en-US":"Runtime inspection timed out."}}
+{"id":"ui.choose_a_credential_proxy_config_first","label":{"zh-CN":"请先选择凭证代理配置。","en-US":"Choose a Credential Proxy config first."}}
+{"id":"ui.status_unknown_or_inspection_failed_refresh","label":{"zh-CN":"状态未知或检查失败；请刷新。","en-US":"Status unknown or inspection failed; refresh."}}
+{"id":"ui.http_s_credentials_choose_repo_scope_then_preview","label":{"zh-CN":" 个 HTTP(S) 凭证；选择仓库/scope 后点“预览”。","en-US":" HTTP(S) credentials; choose repo/scope, then Preview."}}
+{"id":"ui.no_usable_http_s_credential","label":{"zh-CN":"凭证夹里没有可用 HTTP(S) 凭证。","en-US":"No usable HTTP(S) credential."}}
+{"id":"ui.point_this_url_s_git_helper_at_the_selected_credential_only_affects","label":{"zh-CN":"把此 URL 的 Git helper 指向所选凭证？仅影响：\n","en-US":"Point this URL's Git helper at the selected credential? Only affects:\n"}}
+{"id":"ui.a_different_helper_exists_overwrite_it","label":{"zh-CN":"已存在不同的 URL helper 配置；覆盖它？","en-US":"A different helper exists; overwrite it?"}}
+{"id":"ui.url_helper_installed","label":{"zh-CN":"已安装 URL helper。\n","en-US":"URL helper installed.\n"}}
+{"id":"ui.select_or_preview_the_url_to_remove_first","label":{"zh-CN":"请先选择或预览要移除的 URL。","en-US":"Select or preview the URL to remove first."}}
+{"id":"ui.remove_this_url_s_credential_folder_helper_and_use_system_helpers","label":{"zh-CN":"移除此 URL 的凭证夹 helper？该 URL 将回到系统 helper：\n","en-US":"Remove this URL's credential-folder helper and use system helpers:\n"}}
+{"id":"ui.url_helper_removed","label":{"zh-CN":"已移除 URL helper。","en-US":"URL helper removed."}}
+{"id":"ui.current_user_global_scope","label":{"zh-CN":"当前用户全局范围","en-US":"Current user global scope"}}
+{"id":"ui.global","label":{"zh-CN":"全局","en-US":"Global"}}
+{"id":"ui.repository","label":{"zh-CN":"仓库","en-US":"Repository"}}
+{"id":"ui.no_repository_selected_edit_session_options_first","label":{"zh-CN":"尚未选择仓库；请先编辑会话选项。","en-US":"No repository selected; edit session options first."}}
+{"id":"ui.edit_git_options","label":{"zh-CN":"编辑 Git 选项","en-US":"Edit Git options"}}
+{"id":"ui.save_session_options","label":{"zh-CN":"保存会话选项","en-US":"Save session options"}}
+{"id":"ui.scope","label":{"zh-CN":"范围","en-US":"Scope"}}
+{"id":"ui.session_options_saved_helper_has_not_been_applied_or_installed","label":{"zh-CN":"会话选项已保存；尚未应用或安装 helper。","en-US":"Session options saved; helper has not been applied or installed."}}
+{"id":"ui.select_a_credential_folder","label":{"zh-CN":"请选择凭证夹路径。(Select a credential folder.)","en-US":"Select a credential folder."}}
+{"id":"ui.loaded","label":{"zh-CN":"已加载(Loaded) ","en-US":"Loaded "}}
+{"id":"ui.install_git_helper","label":{"zh-CN":"安装(Install) Git helper","en-US":"Install Git helper"}}
+{"id":"ui.overwrite","label":{"zh-CN":"覆盖(Overwrite)","en-US":"Overwrite"}}
+{"id":"ui.select_a_repository","label":{"zh-CN":"请选择仓库目录。(Select a repository.)","en-US":"Select a repository."}}
+{"id":"ui.remove_git_helper","label":{"zh-CN":"移除(Remove) Git helper","en-US":"Remove Git helper"}}
+{"id":"ui.git_helper_6e1fbec5","label":{"zh-CN":"Git 助手(Git Helper)","en-US":"Git Helper"}}
+{"id":"ui.choose_a_scope_and_preview_before_applying","label":{"zh-CN":"选择位置，预览后配置(Choose a scope and preview before applying).","en-US":"Choose a scope and preview before applying."}}
+{"id":"ui.browse","label":{"zh-CN":"浏览(Browse)","en-US":"Browse"}}
+{"id":"ui.load_keys","label":{"zh-CN":"加载(Load Keys)","en-US":"Load Keys"}}
+{"id":"ui.this_repository","label":{"zh-CN":"当前仓库(This Repo)","en-US":"This repository"}}
+{"id":"ui.global_9ed4d745","label":{"zh-CN":"全局(Global)","en-US":"Global"}}
+{"id":"ui.choose_a_repository_and_credential_folder_then_load_keys","label":{"zh-CN":"先选仓库和凭证夹，再点加载。\r\nChoose a repository and credential folder, then Load Keys.","en-US":"Choose a repository and credential folder, then Load Keys."}}
+{"id":"ui.select_git_repository","label":{"zh-CN":"选择 Git 仓库目录(Select Repository)","en-US":"Select Git repository"}}
+{"id":"ui.choose_credential_folder_contains_ui_contract_jsonl","label":{"zh-CN":"选择凭证夹(Cred Folder)（含 folder-contract.jsonl）","en-US":"Choose credential folder (contains folder-contract.jsonl)"}}
+{"id":"ui.state_pending_retaining_the_last_confirmed_state_and_checking_again","label":{"zh-CN":"状态待确认；保留最后确认状态并重查","en-US":"State pending; retaining the last confirmed state and checking again"}}
+{"id":"ui.starting_stopping_checking","label":{"zh-CN":"正在启动／停止／检查…","en-US":"Starting / stopping / checking…"}}
+{"id":"ui.on_managed_instances","label":{"zh-CN":"ON · 受管实例 ","en-US":"ON · Managed instances "}}
+{"id":"ui.replace_this_secret_from_the_clipboard_changes_are_written_only_when_you","label":{"zh-CN":"从剪贴板替换此秘密字段？保存记录后才会写入。\nReplace this secret from the clipboard? Changes are written only when you save.","en-US":"Replace this secret from the clipboard? Changes are written only when you save."}}
+{"id":"ui.paste_secret","label":{"zh-CN":"粘贴秘密(Paste secret)","en-US":"Paste secret"}}
+{"id":"ui.clipboard_text_is_unavailable_empty_or_too_large","label":{"zh-CN":"剪贴板没有可读取的文本或文本过长。\nClipboard text is unavailable, empty or too large.","en-US":"Clipboard text is unavailable, empty, or too large."}}
+{"id":"ui.select_at_most_16_files_this_selection_was_not_applied_reduce_the_number","label":{"zh-CN":"一次最多选择 16 个文件。此次选择未应用，请减少文件数量后重试。","en-US":"Select at most 16 files. This selection was not applied; reduce the number and retry."}}
+{"id":"ui.too_many_files_selected","label":{"zh-CN":"选择文件过多","en-US":"Too many files selected"}}
+{"id":"ui.expanded","label":{"zh-CN":"展开","en-US":"Expanded"}}
+{"id":"ui.collapsed","label":{"zh-CN":"收起","en-US":"Collapsed"}}
+{"id":"ui.user_snapshot_this_session","label":{"zh-CN":"用户快照／本次会话","en-US":"User snapshot / this session"}}
+{"id":"ui.packaged_defaults_this_session","label":{"zh-CN":"打包默认值／本次会话","en-US":"Packaged defaults / this session"}}
+{"id":"ui.current","label":{"zh-CN":"当前值：","en-US":"Current: "}}
+{"id":"ui.default","label":{"zh-CN":"默认值：","en-US":"Default: "}}
+{"id":"ui.type","label":{"zh-CN":"类型：","en-US":"Type: "}}
+{"id":"ui.range","label":{"zh-CN":"范围：","en-US":"Range: "}}
+{"id":"ui.logical_pixels","label":{"zh-CN":" 逻辑像素","en-US":" logical pixels"}}
+{"id":"ui.applies_to_new_permission_pages_f1_affects_only_the_current_page","label":{"zh-CN":"用于新开的权限页；F1 只影响本页","en-US":"Applies to new permission pages; F1 affects only the current page"}}
+{"id":"ui.source_93783d60","label":{"zh-CN":"来源：","en-US":"Source: "}}
+{"id":"ui.user_session","label":{"zh-CN":"用户／会话","en-US":"User / session"}}
+{"id":"ui.default_session","label":{"zh-CN":"默认／会话","en-US":"Default / session"}}
+{"id":"ui.invalid_configuration_retained_use_session_defaults_or_explicitly_repair","label":{"zh-CN":"配置错误，原文件保留；可使用本次默认或明确修复：","en-US":"Invalid configuration retained; use session defaults or explicitly repair: "}}
+{"id":"ui.edit_preference","label":{"zh-CN":"编辑用户偏好","en-US":"Edit preference"}}
+{"id":"ui.saved_concepts_preference_applies_to_new_permission_pages","label":{"zh-CN":"已保存；权限说明偏好在新开权限页时使用","en-US":"Saved; concepts preference applies to new permission pages"}}
+{"id":"ui.preference","label":{"zh-CN":"偏好","en-US":"Preference"}}
+{"id":"ui.current_value","label":{"zh-CN":"当前值","en-US":"Current value"}}
+{"id":"ui.source_6631ba48","label":{"zh-CN":"来源","en-US":"Source"}}
+{"id":"ui.using_session_defaults_no_file_written","label":{"zh-CN":"本次使用默认值；未写文件","en-US":"Using session defaults; no file written"}}
+{"id":"ui.open_explicit_repair_editor_saving_still_checks_external_changes","label":{"zh-CN":"进入明确修复编辑？保存时仍检查外部变化。","en-US":"Open explicit repair editor? Saving still checks external changes."}}
+{"id":"ui.open_credential_proxy_current_state","label":{"zh-CN":"切换本地中转，当前状态 ","en-US":"Toggle Local API Relay, current state "}}
+{"id":"ui.open_credential_proxy_using_its_title_or_status_capsule_services_are_unc","label":{"zh-CN":"点击标题打开凭证代理；使用开关启动或停止代理。","en-US":"Open Credential Proxy using its title; use the switch to start or stop proxies."}}
+{"id":"ui.operation_pending_or_status_unknown_open_credential_proxy_for_details","label":{"zh-CN":"正在处理，开关暂不可用；点击标题查看凭证代理详情。","en-US":"Operation pending; the switch is unavailable. Use the title to view Credential Proxy details."}}
+{"id":"ui.proxy_toggle_on","label":{"zh-CN":"已开启","en-US":"ON"}}
+{"id":"ui.proxy_toggle_off","label":{"zh-CN":"已关闭","en-US":"OFF"}}
+{"id":"ui.proxy_toggle_pending","label":{"zh-CN":"处理中","en-US":"Pending"}}
+{"id":"ui.local_jsonl_files_are_not_encrypted_a_valid_ui_contract_jsonl_is_require","label":{"zh-CN":"本地 JSONL 文件，未加密。凭证夹须包含有效的 folder-contract.jsonl。","en-US":"Local JSONL files are not encrypted. A valid folder-contract.jsonl is required."}}
+{"id":"ui.local_credential_management","label":{"zh-CN":"本地凭证管理","en-US":"Local credential management"}}
+{"id":"ui.01_browse_collections","label":{"zh-CN":"01  文件分组","en-US":"01  Browse collections"}}
+{"id":"ui.02_masked_by_default","label":{"zh-CN":"02  掩码查看","en-US":"02  Masked by default"}}
+{"id":"ui.03_revision_history","label":{"zh-CN":"03  修订可追溯","en-US":"03  Revision history"}}
+{"id":"ui.get_started","label":{"zh-CN":"开始使用","en-US":"Get started"}}
+{"id":"ui.choose_a_folder_each_time_paths_are_not_remembered","label":{"zh-CN":"手动选择凭证夹 · 路径不记忆","en-US":"Choose a folder each time; paths are not remembered."}}
+{"id":"ui.exit","label":{"zh-CN":"退出(Exit)","en-US":"Exit"}}
+{"id":"ui.credledger_get_started","label":{"zh-CN":"凭证管理器(CredLedger) - 开始使用(Get started)","en-US":"CredLedger - Get started"}}
+{"id":"ui.let_applications_call_services_within_their_granted_permissions_without_","label":{"zh-CN":"允许应用在授权范围内调用服务，无需向其提供真实密钥","en-US":"Let applications call services within their granted permissions without receiving the actual keys."},"separator":"\n"}
+{"id":"ui.your_credentials_in_one_place","label":{"zh-CN":"凭证，尽在掌握。","en-US":"Your credentials. In one place."},"separator":"\n"}
+{"id":"ui.credential_manager_160fad69","label":{"zh-CN":"凭证管理器","en-US":"Credential Manager"}}
+{"id":"ui.unsaved_changes_save_before_leaving_yes_save_no_discard_cancel_stay","label":{"zh-CN":"有未保存的改动。保存后离开？\n是：保存；否：放弃；取消：留在原处。","en-US":"Unsaved changes. Save before leaving?\nYes: save; No: discard; Cancel: stay."}}
+{"id":"ui.unsaved_draft","label":{"zh-CN":"未保存的草稿","en-US":"Unsaved draft"}}
+{"id":"ui.english","label":{"zh-CN":"中文","en-US":"English"}}
+{"id":"ui.toggle_permission_concepts_help","label":{"zh-CN":"展开或收起资源、动作、操作与模型说明。仅影响当前页；下次默认在用户设置中保存；按 F1 可重新展开。","en-US":"Expand or collapse explanations of resources, actions, operations and models for this page. Save the next default in User Settings; press F1 to expand again."}}
+{"id":"ui.yes","label":{"zh-CN":"是","en-US":"Yes"}}
+{"id":"ui.no","label":{"zh-CN":"否","en-US":"No"}}
+{"id":"ui.permissions_unassigned","label":{"zh-CN":"未关联","en-US":"Unassigned"}}
+{"id":"ui.permissions_unscoped","label":{"zh-CN":"未指定设备","en-US":"Unscoped"}}
+{"id":"ui.permissions_invalid","label":{"zh-CN":"事件链无效","en-US":"Invalid event chain"}}
+{"id":"ui.permissions_show_history","label":{"zh-CN":"显示历史","en-US":"Show history"}}
+{"id":"ui.proxy_not_observed","label":{"zh-CN":"未查询","en-US":"Not checked"}}
+{"id":"ui.proxy_unknown","label":{"zh-CN":"状态未知","en-US":"Unknown"}}
+{"id":"ui.proxy_starting","label":{"zh-CN":"启动中","en-US":"Starting"}}
+{"id":"ui.proxy_stopping","label":{"zh-CN":"停止中","en-US":"Stopping"}}
+{"id":"ui.proxy_running","label":{"zh-CN":"运行中","en-US":"Running"}}
+{"id":"ui.proxy_stopped","label":{"zh-CN":"已停止","en-US":"Stopped"}}
+{"id":"ui.proxy_restart_pending","label":{"zh-CN":"运行中，待重启","en-US":"Running, restart pending"}}
+{"id":"ui.proxy_configuration_incomplete","label":{"zh-CN":"配置不完整或已改变，请编辑并刷新后再启动。","en-US":"Configuration is incomplete or changed. Edit and refresh before starting."}}
+{"id":"ui.git_scope_all","label":{"zh-CN":"全部范围","en-US":"All scopes"}}
+{"id":"ui.git_undo","label":{"zh-CN":"撤销","en-US":"Undo"}}
+{"id":"ui.git_user_global","label":{"zh-CN":"用户全局","en-US":"User global"}}
+{"id":"ui.git_single_repository","label":{"zh-CN":"单仓库","en-US":"Single repository"}}
+{"id":"ui.git_invalid_scope","label":{"zh-CN":"范围无效","en-US":"Invalid scope"}}
+{"id":"ui.choose_type","label":{"zh-CN":"选择类型","en-US":"Choose type"}}
+{"id":"ui.proxy_startup_configured","label":{"zh-CN":"开机启动设置已应用","en-US":"Startup settings applied"}}
+{"id":"ui.proxy_startup_failed","label":{"zh-CN":"开机启动设置应用失败；JSONL 已保存，请检查配置和本用户启动目录。","en-US":"Startup setup failed; JSONL was saved. Check the configuration and your Startup folder."}}
+{"id":"ui.setup_wizard","label":{"zh-CN":"初始化向导","en-US":"Setup wizard"}}
+{"id":"ui.quick_guide","label":{"zh-CN":"快速指南","en-US":"Quick guide"}}
+{"id":"ui.setup_no_folder","label":{"zh-CN":"请先创建或选择自己的有效凭证夹。","en-US":"Create or select your valid credential folder first."}}
+{"id":"ui.setup_use_existing","label":{"zh-CN":"使用已有目录","en-US":"Use existing folder"}}
+{"id":"ui.setup_choose_empty","label":{"zh-CN":"选择空目录以创建凭证夹","en-US":"Choose an empty credential folder"}}
+{"id":"ui.setup_folder_failed","label":{"zh-CN":"目录未创建或无法打开：","en-US":"Folder creation or opening failed: "}}
+{"id":"ui.setup_workspaces_failed","label":{"zh-CN":"关联工作区准备失败：","en-US":"Associated workspace preparation failed: "}}
+{"id":"ui.setup_isolation","label":{"zh-CN":"可选隔离与客户端配置","en-US":"Optional isolation and client setup"}}
+{"id":"ui.setup_isolation_changes","label":{"zh-CN":"先预览配置，再明确应用。图形界面会请求管理员权限并显示原生确认框；命令行 Apply 才要求输入 APPLY。应用可能更改账号、文件权限及新客户端资料。","en-US":"Preview the configuration before applying. The GUI requests administrator access and shows a native confirmation dialog; command-line Apply requires typing APPLY. Applying may change the account, file permissions and new client data."}}
+{"id":"ui.setup_apply_isolation","label":{"zh-CN":"预览隔离计划","en-US":"Preview isolation plan"}}
+{"id":"ui.setup_apply_launched","label":{"zh-CN":"配置操作已启动；请在当前窗口检查实际回执。","en-US":"Setup started. Check the actual result in this window."}}
+{"id":"ui.setup_apply_failed","label":{"zh-CN":"配置操作未启动；请检查当前错误说明。","en-US":"Setup did not start. Check the current error details."}}
+{"id":"ui.onboarding_title","label":{"zh-CN":"欢迎使用 CredLedger · 首次使用向导","en-US":"Welcome to CredLedger · First launch"},"separator":"\r\n"}
+{"id":"ui.onboarding_choice_create","label":{"zh-CN":"1. 直接创建 / Create","en-US":"1. 直接创建 / Create"},"separator":"\r\n"}
+{"id":"ui.onboarding_choice_demo","label":{"zh-CN":"2. 体验演示 / Demo","en-US":"2. 体验演示 / Demo"},"separator":"\r\n"}
+{"id":"ui.onboarding_choice_skip","label":{"zh-CN":"3. 跳过向导 / Skip","en-US":"3. 跳过向导 / Skip"},"separator":"\r\n"}
+{"id":"ui.onboarding_step_location","label":{"zh-CN":"1. 保存位置 / Location","en-US":"1. 保存位置 / Location"},"separator":"\r\n"}
+{"id":"ui.onboarding_step_preview","label":{"zh-CN":"2. 确认内容 / Review","en-US":"2. 确认内容 / Review"},"separator":"\r\n"}
+{"id":"ui.onboarding_step_create","label":{"zh-CN":"3. 创建使用 / Create","en-US":"3. 创建使用 / Create"},"separator":"\r\n"}
+{"id":"ui.onboarding_create_intro","label":{"zh-CN":"推荐：直接创建自己的空白凭证夹。\r\n随后会依次说明保存位置、生成内容和如何添加第一条记录。每一步都可以返回查看；成功创建前不会记为完成。","en-US":"Recommended: create your own empty credential folder.\r\nThe next steps explain where files go, what is generated and how to add your first record. You can review previous steps; the guide stays unfinished until creation succeeds."},"separator":"\r\n"}
+{"id":"ui.onboarding_demo_intro","label":{"zh-CN":"体验程序时使用应用管理的独立虚构工作区，不向你的个人工作区添加第三个目录。可以浏览、编辑并查看修订；示例不能用于真实登录。体验后点击“继续个人配置”回到同一个向导。仅体验不会完成教学。","en-US":"Try the app in an application-managed fictional workspace, without adding a third directory to your personal workspace. Browse, edit and inspect revisions; sample credentials cannot authenticate. Continue personal setup returns to this same guide. Demo exploration alone does not complete onboarding."},"separator":"\r\n"}
+{"id":"ui.onboarding_skip_intro","label":{"zh-CN":"点击下方“跳过教学”会记录你的明确选择，之后点击核心功能不会再自动弹出教学。尚未选择工作区时，只需通过普通文件夹选择器指定已有工作区或空目录。关闭本窗口不是跳过。","en-US":"Skip guide records your explicit choice and stops automatic tutorial prompts on core features. If no workspace is selected, the normal folder picker will select an existing workspace or an empty folder. Closing this window does not count as skipping."},"separator":"\r\n"}
+{"id":"ui.onboarding_location","label":{"zh-CN":"第 1 步：确认工作区保存位置。\r\n选择一个外层目录，程序只在里面创建一次 creds 和 RunWorkspaces。creds 保存凭证，RunWorkspaces 保存对应配置。尚未选择位置时，点击“下一步”选择文件夹；以后启动时选择同一个外层工作区即可。请备份整个工作区。","en-US":"Step 1: confirm the workspace location.\r\nSelect an outer folder. The program creates creds and RunWorkspaces inside it once. creds stores credentials; RunWorkspaces stores their configurations. If no location is shown, click Next to select a folder. Select the same outer workspace on later launches. Back up the entire workspace."},"separator":"\r\n"}
+{"id":"ui.onboarding_preview","label":{"zh-CN":"第 2 步：确认将生成的内容。\r\ncreds 中会创建 folder-contract.jsonl 和 15 个空凭证集合。RunWorkspaces 中是权限、代理和 Git 配置。程序目录中的 templates 仅供生成空白配置及体验虚构数据，不是个人工作数据。","en-US":"Step 2: review what will be generated.\r\nThe creds folder receives folder-contract.jsonl and 15 empty credential collections. RunWorkspaces contains permission, proxy and Git configurations. The program templates only supply blank configurations and fictional demo material; they are not personal working data."},"separator":"\r\n"}
+{"id":"ui.onboarding_after","label":{"zh-CN":"第 3 步：创建后开始填写。\r\n点击“创建工作区”后会打开所选功能。进入凭证管理后，先在左侧选一个集合，再点击“新建”；按字段提示填写后保存。建议先添加服务，再添加关联账号、设备及凭证。选中已有行可查看详情或编辑，保存会保留修订。\r\n\r\n需要授权或代理时再切换相应功能；创建不会自动授权或启动代理。首页“初始化向导”可随时重新查看说明。","en-US":"Step 3: start filling your workspace.\r\nCreate workspace opens the feature you selected. In credential management, choose a collection on the left, click New, fill the fields and save. Start with services, then linked accounts, devices and credentials. Select an existing row to inspect or edit it; saves retain revisions.\r\n\r\nSwitch to permissions or proxy when needed. Creation does not grant access or start a proxy. Reopen Setup wizard on Home to review these instructions."},"separator":"\r\n"}
+{"id":"ui.onboarding_location_label","label":{"zh-CN":"所选工作区（creds 与 RunWorkspaces 会建在这里）：","en-US":"Selected workspace (creds and RunWorkspaces are created here):"},"separator":"\r\n"}
+{"id":"ui.onboarding_pending","label":{"zh-CN":"向导尚未完成；关闭后，下次点击核心功能会继续提示。","en-US":"Guide unfinished; closing keeps the prompt for your next core-feature click."},"separator":"\r\n"}
+{"id":"ui.onboarding_create","label":{"zh-CN":"开始创建（默认推荐）","en-US":"Start creating (recommended)"},"separator":"\r\n"}
+{"id":"ui.onboarding_demo","label":{"zh-CN":"打开演示体验","en-US":"Open demo"},"separator":"\r\n"}
+{"id":"ui.onboarding_skip","label":{"zh-CN":"跳过向导","en-US":"Skip guide"},"separator":"\r\n"}
+{"id":"ui.onboarding_next","label":{"zh-CN":"下一步","en-US":"Next"},"separator":"\r\n"}
+{"id":"ui.onboarding_create_now","label":{"zh-CN":"创建工作区","en-US":"Create workspace"},"separator":"\r\n"}
+{"id":"ui.onboarding_change_folder","label":{"zh-CN":"更换位置","en-US":"Change location"},"separator":"\r\n"}
+{"id":"ui.onboarding_later","label":{"zh-CN":"关闭，稍后继续","en-US":"Close and continue later"},"separator":"\r\n"}
+{"id":"ui.onboarding_demo_tips","label":{"zh-CN":"虚构示例工作区：浏览、编辑与修订均独立保存，不影响个人数据。体验后继续个人配置。","en-US":"Fictional demo workspace: browsing, edits and revisions stay separate from personal data. Continue personal setup when ready."},"separator":"\r\n"}
+{"id":"ui.onboarding_creation_failed","label":{"zh-CN":"发生了什么：配置创建失败，向导尚未完成。\r\nWhat happened: setup creation failed; the guide is unfinished.\r\n\r\n原因：目标目录可能非空、不可写，或模板不可用。\r\nWhy: the target may be nonempty or unwritable, or templates may be unavailable.\r\n\r\n下一步：点击“更换位置”选择空目录，再按步骤重试。原有文件保持保留。","en-US":"Next: choose an empty folder using Change location and follow the steps again. Existing files are preserved."},"separator":"\r\n"}
+{"id":"ui.onboarding_record_failed","label":{"zh-CN":"发生了什么：向导完成状态未保存，下次启动会再次显示。\r\nWhat happened: guide completion was not saved; it will appear next launch.\r\n\r\n原因：个人设置目录可能不可写或正被其他程序占用。\r\nWhy: the settings directory may be unwritable or busy.\r\n\r\n下一步：检查下方路径的写入权限并重试；已创建的数据仍在原处。","en-US":"Next: check write access to the path below and retry. Any created data remains in place."},"separator":"\r\n"}
+{"id":"ui.onboarding_setup_failed","label":{"zh-CN":"发生了什么：关联工作区未准备完成，向导尚未完成。\r\nWhat happened: companion workspace setup failed; the guide is unfinished.\r\n\r\n原因：目标可能不可写、被占用，或安装模板缺失。\r\nWhy: the target may be unwritable or busy, or installed templates may be missing.\r\n\r\n下一步：检查目录权限或重新安装，随后从首页继续向导。","en-US":"Next: check folder access or reinstall, then continue the guide from Home."},"separator":"\r\n"}
+{"id":"ui.folder_open_failed_detail","label":{"zh-CN":"发生了什么：凭证夹无法打开，当前页面保持不变。","en-US":"What happened: the credential folder could not open; the current page is unchanged."},"separator":"\r\n"}
+{"id":"ui.folder_is_template","label":{"zh-CN":"原因：这个目录是程序模板，不能作为个人工作数据打开。体验虚构数据请使用首页“体验示例”，创建配置请使用创建向导。","en-US":"Why: this directory contains program templates and cannot be opened as personal working data. Use Try demo on Home for fictional data, or the setup guide for your own configuration."},"separator":"\r\n"}
+{"id":"ui.workspace_choose_title","label":{"zh-CN":"选择凭证工作区","en-US":"Choose credential workspace"},"separator":"\r\n"}
+{"id":"ui.workspace_choose_intro","label":{"zh-CN":"先创建或打开一个凭证工作区。\r\n选择工作区的外层文件夹：creds 保存凭证，RunWorkspaces 保存对应的权限、代理和 Git 配置。每次启动选择本次使用的工作区，可以放在任意可写位置，不绑定固定盘符或文件夹名。已有直接包含凭证契约的旧文件夹也可打开。","en-US":"Create or open a credential workspace.\r\nChoose the outer workspace folder: creds contains credentials; RunWorkspaces contains their permission, proxy and Git configurations. Choose the workspace each launch. It can be in any writable location; no drive or folder name is required. Existing folders with a credential contract directly inside are also accepted."},"separator":"\r\n"}
+{"id":"ui.workspace_create","label":{"zh-CN":"创建新工作区","en-US":"Create new workspace"},"separator":"\r\n"}
+{"id":"ui.workspace_open","label":{"zh-CN":"打开已有凭证工作区","en-US":"Open existing credential workspace"},"separator":"\r\n"}
+{"id":"ui.workspace_create_help","label":{"zh-CN":"发生了什么：这个位置不能新建工作区。\r\nWhat happened: a new workspace cannot be created here.\r\n\r\n原因：可能已含文件、是程序模板或不可访问。\r\nWhy: it may already contain files, be a program template, or be inaccessible.\r\n\r\n下一步：重新选择一个空文件夹；已生成的功能或演示子目录可以继续使用。","en-US":"Next: choose an empty folder. Existing program-generated feature or demo subfolders can be continued."},"separator":"\r\n"}
+{"id":"ui.workspace_open_help","label":{"zh-CN":"发生了什么：所选工作区无法打开。\r\nWhat happened: the selected workspace could not open.\r\n\r\n原因：需要包含有效 folder-contract.jsonl 和相应凭证数据；程序模板不能直接打开。\r\nWhy: a valid folder-contract.jsonl and its credential data are required; program templates cannot open as working data.\r\n\r\n下一步：选择直接包含该契约的凭证夹，或创建新工作区。","en-US":"Next: choose the credential folder containing that contract, or create a new workspace."},"separator":"\r\n"}
+{"id":"ui.change_workspace","label":{"zh-CN":"切换工作区…","en-US":"Change workspace…"}}
+{"id":"ui.single_guide_choice_existing","label":{"zh-CN":"2. 打开已有工作区 / Open existing","en-US":"2. 打开已有工作区 / Open existing"},"separator":"\r\n"}
+{"id":"ui.single_guide_choice_demo","label":{"zh-CN":"3. 体验示例 / Try demo","en-US":"3. 体验示例 / Try demo"},"separator":"\r\n"}
+{"id":"ui.single_guide_choice_skip","label":{"zh-CN":"4. 跳过教学 / Skip guide","en-US":"4. 跳过教学 / Skip guide"},"separator":"\r\n"}
+{"id":"ui.single_guide_existing_intro","label":{"zh-CN":"已有自己的工作区时，选择外层目录即可。程序读取 creds 中的凭证并使用 RunWorkspaces 中的对应配置，已有文件不会覆盖。成功打开后会记录为已选择已有工作区，不再自动弹出教学。","en-US":"Select the outer folder of your existing workspace. The program reads credentials from creds and the matching configurations from RunWorkspaces, preserving existing files. Successful opening records existing-workspace selection and stops automatic guide prompts."},"separator":"\r\n"}
+{"id":"ui.single_workspace_pick","label":{"zh-CN":"选择已有工作区，或选择空目录创建工作区","en-US":"Choose an existing workspace, or an empty folder to create one"},"separator":"\r\n"}
+{"id":"ui.single_guide_continue","label":{"zh-CN":"继续个人配置","en-US":"Continue personal setup"},"separator":"\r\n"}
+
+{"id":"ui.home_brand","label":{"zh-CN":"凭证管理","en-US":"CREDENTIAL MANAGEMENT"},"separator":"\n"}
+{"id":"ui.home_headline","label":{"zh-CN":"连接无界，\n授权有界。","en-US":"Connect freely.\nAuthorize precisely."},"separator":"\n"}
+{"id":"ui.home_intro","label":{"zh-CN":"在本地管理凭证与授权，让 AI 经中转调用服务，减少真实密钥在配置和上下文中的暴露。","en-US":"Manage credentials and permissions locally. Let AI use services through a relay, reducing provider key exposure in client settings and AI context."},"separator":"\n"}
+{"id":"ui.home_features","label":{"zh-CN":"核心功能","en-US":"Core features"},"separator":"\n"}
+{"id":"ui.home_steps","label":{"zh-CN":"从这里开始","en-US":"Getting started"},"separator":"\n"}
+{"id":"ui.home_credentials","label":{"zh-CN":"凭证管理","en-US":"Credentials"},"separator":"\n"}
+{"id":"ui.home_credentials_copy","label":{"zh-CN":"将账号、密钥与设备、身份、服务关联起来；在本地编辑，并查看修订历史。","en-US":"Link accounts and keys to devices, identities and services. Edit locally and review revision history."},"separator":"\n"}
+{"id":"ui.home_permissions","label":{"zh-CN":"权限管理","en-US":"Permissions"},"separator":"\n"}
+{"id":"ui.home_permissions_copy","label":{"zh-CN":"按设备与 AI 身份设置可用凭证和有效期；支持续期与撤销。","en-US":"Set allowed credentials and expiry by device and AI identity. Renew or revoke access as needs change."},"separator":"\n"}
+{"id":"ui.home_relay","label":{"zh-CN":"本地 API 中转","en-US":"Local API Relay"},"separator":"\n"}
+{"id":"ui.home_relay_copy","label":{"zh-CN":"AI 客户端使用中转地址与虚拟 API 密钥；由本地中转读取真实凭证，完成上游认证。","en-US":"Connect AI clients with a relay address and virtual API key. The local relay uses provider credentials to authenticate requests."},"separator":"\n"}
+{"id":"ui.home_git","label":{"zh-CN":"Git 助手","en-US":"Git Assistant"},"separator":"\n"}
+{"id":"ui.home_git_copy","label":{"zh-CN":"按设备与服务配置 Git 凭证助手；预览后应用到当前用户全局或单个仓库。","en-US":"Configure Git credential helpers by device and service. Preview and apply globally for the current user or to one repository."},"separator":"\n"}
+{"id":"ui.home_development","label":{"zh-CN":"ACL 安全 AI 开发空间","en-US":"ACL-protected AI Workspace"},"separator":"\n"}
+{"id":"ui.home_development_copy","label":{"zh-CN":"用独立 Windows 标准账号运行 AI 工具；以文件访问权限（ACL）限制其直接读取凭证夹。","en-US":"Run AI tools under a separate Windows standard account. File permissions (ACLs) restrict direct access to the credential folder."},"separator":"\n"}
+{"id":"ui.home_data","label":{"zh-CN":"数据保存在本地；凭证记录使用 JSONL，界面掩码不等于文件加密。","en-US":"Data is stored locally, with credential records in JSONL. Masking does not encrypt files."},"separator":"\n"}
+{"id":"ui.home_history","label":{"zh-CN":"变更有迹可循","en-US":"Trace record changes"},"separator":"\n"}
+{"id":"ui.home_restore","label":{"zh-CN":"误删记录可恢复","en-US":"Restore deleted records"},"separator":"\n"}
+{"id":"ui.home_benefits","label":{"zh-CN":"更多优势","en-US":"More benefits"},"separator":"\n"}
+{"id":"ui.home_history_detail","label":{"zh-CN":"编辑记录时追加新修订，保留旧版本，方便查阅凭证与配置如何变化。\n这不是对文件做完整备份；外部直接修改或删除文件仍可能破坏历史。","en-US":"Edits append revisions while preserving earlier records. Revision history is not a separate file backup; external file edits or deletions can damage it."},"separator":"\n"}
+{"id":"ui.home_restore_detail","label":{"zh-CN":"删除通过追加标记使记录退出当前视图，历史仍保留；对支持恢复的记录，可以追加恢复修订。\n恢复记录不会撤销已应用的 Git 配置、系统 ACL 或其他外部操作，也不能找回手工删除的文件。","en-US":"Soft deletion retains record history and supports record restoration. Restoring records does not undo Git, ACL or other external actions, or recover manually deleted files."},"separator":"\n"}
+{"id":"ui.home_benefits_detail","label":{"zh-CN":"数据由你掌控：本地文件可自行检查和备份，秘密文件也需妥善保管。\n字段随需要调整：目录契约定义字段、分组与关系，机器必填字段和授权约束仍须满足。\n人和 AI 都能接入：GUI 与 CLI 复用生产模块，入口仍执行各自权限检查。\n改昵称，不改关联：稳定 ID 用于程序引用，可编辑昵称用于人工识别。\n防止旧编辑覆盖新修订：受控编辑和删除检查当前修订；这不是跨文件事务。","en-US":"Control and back up local files, including secret files.\nCustomize contract fields and views while retaining required fields and authorization rules.\nGUI and CLI share product modules and retain their access checks.\nStable IDs preserve references when nicknames change.\nRevision checks reject stale edits; they are not cross-file transactions."},"separator":"\n"}
+{"id":"ui.home_proxy_choose","label":{"zh-CN":"请选择要启停的本地中转配置。多个配置不会自动猜选；进入本地中转，选择记录后重试。","en-US":"Choose a local relay configuration. Open Local API Relay, select a record and retry; multiple configurations are never selected implicitly."},"separator":"\n"}
+{"id":"ui.development_choose","label":{"zh-CN":"选择已配置的开发空间，查看状态、启动或关闭会话，也可新增配置。","en-US":"Choose a configured workspace to view its status, start or close a session, or add a configuration."},"separator":"\n"}
+{"id":"ui.development_plan_help","label":{"zh-CN":"先检查配置计划，再确认应用。图形界面会请求管理员权限，并在提权后的原生对话框中确认；命令行 Apply 才要求输入 APPLY。","en-US":"Review the plan before applying. The GUI requests administrator access and confirmation in an elevated native dialog; command-line Apply requires typing APPLY."},"separator":"\n"}
+{"id":"ui.development_session_help","label":{"zh-CN":"关闭会话会请求编辑器正常退出，请处理未保存文件提示。关闭此管理窗口不会结束编辑器，账号和文件权限会保留。","en-US":"Closing a session asks the editor to exit normally. Respond to any unsaved-file prompts. Closing this manager leaves the editor running and keeps the account and file permissions."},"separator":"\n"}
+{"id":"ui.development_plan_ready","label":{"zh-CN":"计划检查通过。请核对账号、目录和客户端后应用。","en-US":"Plan checked. Review the account, folders, and client before applying."},"separator":"\n"}
+{"id":"ui.development_applied","label":{"zh-CN":"配置已应用。关闭此窗口后，可从开发空间入口启动会话。","en-US":"Configuration applied. Close this window and use the development workspace entry to start a session."},"separator":"\n"}
+{"id":"ui.development_apply","label":{"zh-CN":"确认应用配置","en-US":"Apply configuration"},"separator":"\n"}
+{"id":"ui.development_stop","label":{"zh-CN":"关闭会话","en-US":"Close session"},"separator":"\n"}
+{"id":"ui.development_refresh","label":{"zh-CN":"刷新状态","en-US":"Refresh status"},"separator":"\n"}
+{"id":"ui.development_close_window","label":{"zh-CN":"关闭管理窗口","en-US":"Close manager"},"separator":"\n"}
+{"id":"ui.development_stop_confirm","label":{"zh-CN":"请求所选编辑器正常关闭？请在编辑器中处理未保存文件提示；不会删除账号或更改文件权限。","en-US":"Ask the selected editor to close normally? Respond to unsaved-file prompts in the editor. The account and file permissions will be kept."},"separator":"\n"}
+{"id":"ui.development_state_stopped","label":{"zh-CN":"会话已停止，可以启动。","en-US":"Session stopped. Ready to start."},"separator":"\n"}
+{"id":"ui.development_state_running","label":{"zh-CN":"编辑器会话正在运行。","en-US":"Editor session running."},"separator":"\n"}
+{"id":"ui.development_state_starting","label":{"zh-CN":"正在启动，等待确认编辑器状态。","en-US":"Starting. Waiting for the editor."},"separator":"\n"}
+{"id":"ui.development_state_closing","label":{"zh-CN":"已请求关闭，等待编辑器退出或处理保存提示。","en-US":"Close requested. Waiting for the editor to exit or finish save prompts."},"separator":"\n"}
+{"id":"ui.development_state_still_running","label":{"zh-CN":"编辑器仍在运行，尚未完成关闭。","en-US":"The editor is still running."},"separator":"\n"}
+{"id":"ui.development_state_unknown","label":{"zh-CN":"无法确认会话状态，请查看诊断并刷新。","en-US":"Session status could not be verified. Check the diagnostic and refresh."},"separator":"\n"}
+{"id":"ui.development_state_needs_update","label":{"zh-CN":"启动组件需要更新，暂不能管理会话。","en-US":"The launch components need updating before this session can be managed."},"separator":"\n"}
+{"id":"ui.development_state_unmanaged","label":{"zh-CN":"检测到未受本次会话管理的编辑器，请先手动处理。","en-US":"An unmanaged editor was detected. Handle it manually first."},"separator":"\n"}
+{"id":"ui.development_state_busy","label":{"zh-CN":"正在处理，请稍候。","en-US":"Working. Please wait."},"separator":"\n"}
+{"id":"ui.development_state_planned","label":{"zh-CN":"配置计划检查通过。","en-US":"Configuration plan checked."},"separator":"\n"}
+{"id":"ui.development_state_applied","label":{"zh-CN":"配置已应用。","en-US":"Configuration applied."},"separator":"\n"}
+{"id":"ui.development_state_needs_preparation","label":{"zh-CN":"首次启动将准备新版运行组件，再检查并启动会话。","en-US":"The first start will prepare the current runtime, then check and start the session."},"separator":"\n"}
+{"id":"ui.development_login_required","label":{"zh-CN":"此配置每次需要输入登录凭据。请使用已有启动入口，并在编辑器中关闭会话。","en-US":"This configuration requires interactive login. Use its existing launcher and close the session in the editor."},"separator":"\n"}
+{"id":"ui.development_start","label":{"zh-CN":"启动所选空间","en-US":"Start selected workspace"},"separator":"\n"}
+{"id":"ui.development_add","label":{"zh-CN":"新增配置","en-US":"Add configuration"},"separator":"\n"}
+{"id":"ui.development_invalid","label":{"zh-CN":"启动资料缺失或不可用。请检查已配置的开发空间及其阶段回执，再重试。","en-US":"Startup information is missing or unavailable. Check the configured workspace and its stage receipt, then retry."},"separator":"\n"}
+{"id":"ui.home_feature_note","label":{"zh-CN":"按需进入","en-US":"Open what you need"},"separator":"\n"}
+{"id":"ui.home_step_folder","label":{"zh-CN":"选择凭证夹","en-US":"Choose\na folder"},"separator":"\n"}
+{"id":"ui.home_step_credentials","label":{"zh-CN":"添加凭证","en-US":"Add\ncredentials"},"separator":"\n"}
+{"id":"ui.home_step_permissions","label":{"zh-CN":"设置授权","en-US":"Set\npermissions"},"separator":"\n"}
+{"id":"ui.home_step_relay","label":{"zh-CN":"启用本地中转","en-US":"Start the\nlocal relay"},"separator":"\n"}
+{"id":"ui.home_step_optional","label":{"zh-CN":"05 · 可选","en-US":"OPTIONAL"},"separator":" / "}
+{"id":"ui.home_step_development_copy","label":{"zh-CN":"配置独立 Windows 账号，以该账号启动开发工具。","en-US":"Set up a separate Windows account and launch your development tools under it."},"separator":"\n"}
+{"id":"ui.home_exit","label":{"zh-CN":"退出","en-US":"Exit"}}

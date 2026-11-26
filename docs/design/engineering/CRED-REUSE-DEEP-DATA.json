@@ -1,0 +1,2951 @@
+{
+  "reviewer": "data",
+  "inputs": {
+    "docs/guide/function-index.json": "1e23a536c8d57b7aec646472667c16a07087e026991e42eeca7ed9604a6a8ddc",
+    "docs/guide/reuse-complete-review.json": "c5fd054d798bab711d99c4c7c4b32539321bbac836c652ce6aad512b152bd61d"
+  },
+  "method": "逐项阅读109个完整函数体；匿名回调展开所属函数。对JSONL、授权、HTTP和字段编辑进一步读取实际writer/调用方/共享转换器，按触发、输入、写入、生命周期、失败及可共享边界列矩阵。本次为静态设计深审，不声称运行时验证或形式化证明。",
+  "matrices": [
+    {
+      "id": "DD01",
+      "title": "进程入口、选项与计划导出",
+      "symbolIds": [
+        "src/pipeline/L0-Pre/L0-Cli.cpp:1032:definition:46031",
+        "src/pipeline/L0-Pre/L0-Cli.cpp:133:definition:6920",
+        "src/pipeline/L0-Pre/L0-Cli.cpp:820:definition:37775",
+        "src/pipeline/L0-Pre/L0-Gui.cpp:41:definition:1640"
+      ],
+      "branches": [
+        {
+          "trigger": "CLI空参数/help/version",
+          "reads": "宽字符argv转UTF8；不执行shell文本",
+          "writes": "仅控制台文字；空参数exit1/help0/version0",
+          "lifetime": "CommandLineToArgvW成功后LocalFree",
+          "error": "argv失败落空参数；未知命令exit1",
+          "common": "编码转换已有Platform",
+          "separate": "不能复用GUI启动顺序或自动执行计划"
+        },
+        {
+          "trigger": "CLI长选项",
+          "reads": "--终止、--name=value、已知flag、repo多次保序",
+          "writes": "Options的values/flags/repos/positional",
+          "lifetime": "结果值对象由main同步借用",
+          "error": "--name=继续后值分支；不强行作为空串",
+          "common": "可复用既有Options值对象",
+          "separate": "重复repo与普通键覆盖语义不同"
+        },
+        {
+          "trigger": "ai-plan",
+          "reads": "显式folder、authority、时间及plan_ai_grants结果",
+          "writes": "仅将planned_grants写出目标JSONL，再输出摘要",
+          "lifetime": "计划结果在命令作用域拥有；write_text_atomic完成才报告",
+          "error": "参数错误2；计划/写失败1",
+          "common": "计划入口及原子文本writer已经共用",
+          "separate": "导出计划不是签发/应用授权"
+        },
+        {
+          "trigger": "GUI启动/退出",
+          "reads": "DPI→STA COM→路径上下文→startup policy",
+          "writes": "日志初始化、窗口装配；退出Drain→ShutdownLog→CoUninitialize",
+          "lifetime": "COM成功才配对卸载；worker先于日志结束",
+          "error": "禁用auto_start立即正常退出",
+          "common": "路径/日志原语已有共用",
+          "separate": "UI消息循环和CLI分派不能合成单入口"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L0-Pre/L0-Cli.cpp",
+          "line": 1032,
+          "detail": "已完整读取 main；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L0-Pre/L0-Cli.cpp",
+          "line": 133,
+          "detail": "已完整读取 <anonymous-namespace>::parse_options；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L0-Pre/L0-Cli.cpp",
+          "line": 820,
+          "detail": "已完整读取 <anonymous-namespace>::command_ai_plan；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L0-Pre/L0-Gui.cpp",
+          "line": 41,
+          "detail": "已完整读取 wWinMain；下列矩阵包含其实际触发/状态分支。"
+        }
+      ]
+    },
+    {
+      "id": "DD02",
+      "title": "秘密输入及凭证解析",
+      "symbolIds": [
+        "src/pipeline/L0-Pre/L0-Cli.cpp:570:definition:26718",
+        "src/pipeline/L3_1-Credentials/L4_1_1-AuthResolver.cpp:33:definition:1232",
+        "src/pipeline/L3_1-Credentials/L4_1_1-AuthResolver.cpp:98:definition:4006"
+      ],
+      "branches": [
+        {
+          "trigger": "secret-file或stdin",
+          "reads": "要求且仅一个来源；文件不能位于凭证夹内",
+          "writes": "拥有secret字符串，去BOM/尾CRLF并限制64KiB",
+          "lifetime": "调用者负责秘密清零；不在诊断打印原值",
+          "error": "空、内嵌换行/NUL、过长拒绝；非法内容分支清空",
+          "common": "字节读取与来源策略可分层",
+          "separate": "不能和普通配置读取共享默认去BOM/尾行规则"
+        },
+        {
+          "trigger": "resolve_auth",
+          "reads": "按映射的host/username和secret或ssh字段；唯一当前记录",
+          "writes": "成功构造AuthBinding值对象",
+          "lifetime": "快照内row指针只同步借用",
+          "error": "缺映射/歧义/非active/缺字段分别诊断",
+          "common": "唯一扫描可用find_unique_row",
+          "separate": "auth允许SSH而secret解析要求secret_field"
+        },
+        {
+          "trigger": "resolve_credential_secret",
+          "reads": "同key或单key字段匹配、active、allow_empty_secret",
+          "writes": "返回rev/id/kind/service_id与secret",
+          "lifetime": "复制secret到结果，后续Broker作用域清零",
+          "error": "多命中拒绝，空secret可按参数容许",
+          "common": "唯一定位原语可共享",
+          "separate": "允许空secret给auth=none，不等于允许未授权读取"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L0-Pre/L0-Cli.cpp",
+          "line": 570,
+          "detail": "已完整读取 <anonymous-namespace>::read_secret_source；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_1-AuthResolver.cpp",
+          "line": 33,
+          "detail": "已完整读取 cred::resolve_auth；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_1-AuthResolver.cpp",
+          "line": 98,
+          "detail": "已完整读取 cred::resolve_credential_secret；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerHttpUseCase.cpp",
+          "line": 374,
+          "detail": "Execute解析凭证后立即建立引用清零器，再验证资源/请求。"
+        }
+      ]
+    },
+    {
+      "id": "DD03",
+      "title": "正式授权请求与约束",
+      "symbolIds": [
+        "src/pipeline/L1-Core/L1-GrantEvaluation.cpp:152:definition:5384",
+        "src/pipeline/L1-Core/L1-GrantEvaluation.cpp:55:definition:1823"
+      ],
+      "branches": [
+        {
+          "trigger": "请求合法性",
+          "reads": "authority/subject/run/node/resource/action/可信now",
+          "writes": "仅输出解析时间和固定usage原因",
+          "lifetime": "纯值函数，无窗口/文件写",
+          "error": "AI必须run/node；node长度100；禁通配符和重复metadata字段",
+          "common": "词法/集合查询原语",
+          "separate": "请求完整性不与UI候选就绪混同"
+        },
+        {
+          "trigger": "约束判定",
+          "reads": "event.constraints与request具体action",
+          "writes": "Denial保留grant/event及级别",
+          "lifetime": "每个候选独立，不缓存allow",
+          "error": "read_metadata须非空子集；proxy/use须operation；模型有限时不能缺；rev须相等",
+          "common": "子集表达式可共享",
+          "separate": "不同action的必需字段与优先级保留"
+        },
+        {
+          "trigger": "evaluate调用顺序",
+          "reads": "store→ValidateRequest→身份/时效/epoch→policy→constraints",
+          "writes": "返回第一个可用allow，否则选当前优先/较新诊断",
+          "lifetime": "仅正式执行判定消费；不会改变grant库",
+          "error": "坏store不视为空库；过期/撤销优先级不削弱",
+          "common": "现有L1纯判定为共用入口",
+          "separate": "不能用GUI展示状态替换正式授权"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L1-Core/L1-GrantEvaluation.cpp",
+          "line": 152,
+          "detail": "已完整读取 cred::<anonymous-namespace>::CheckConstraints；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L1-Core/L1-GrantEvaluation.cpp",
+          "line": 55,
+          "detail": "已完整读取 cred::<anonymous-namespace>::ValidateRequest；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L1-Core/L1-GrantEvaluation.cpp",
+          "line": 201,
+          "detail": "evaluate_grants完整读取，确认时效/epoch检查在CheckConstraints前。"
+        }
+      ]
+    },
+    {
+      "id": "DD04",
+      "title": "审计导出与文件身份",
+      "symbolIds": [
+        "src/pipeline/L2-Common/L2_1-AuditView.cpp:159:lambda:10332",
+        "src/pipeline/L2-Common/L2_3-AuditDialog.cpp:62:definition:4494"
+      ],
+      "branches": [
+        {
+          "trigger": "选择导出",
+          "reads": "非busy且有有效非空页面；PickDataFile",
+          "writes": "仅经用户确认后调用save_request_audit_export",
+          "lifetime": "页面渲染快照被同步借用",
+          "error": "用户取消无写入；目标不可读/过大拒绝",
+          "common": "文件选择器/快照原语可复用",
+          "separate": "只导当前脱敏页面，不读取完整原审计"
+        },
+        {
+          "trigger": "源保护与目标CAS",
+          "reads": "源句柄锁住替换；volume/index三元文件身份",
+          "writes": "持目标写锁重读原字节；备份后原子写",
+          "lifetime": "SourceHandles析构逐个CloseHandle",
+          "error": "身份不可确认视保护；别名/硬链接拒绝；目标变化冲突",
+          "common": "文件身份比较可提取为值谓词",
+          "separate": "不能只比较规范路径或只检查一次"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-AuditView.cpp",
+          "line": 159,
+          "detail": "已完整读取 cred::<lambda>；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-AuditDialog.cpp",
+          "line": 62,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::ExportPage；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-AuditView.cpp",
+          "line": 130,
+          "detail": "读save_request_audit_export全体，确认双重protected_target与目标锁内字节比较。"
+        }
+      ]
+    },
+    {
+      "id": "DD05",
+      "title": "元数据撤销与备份",
+      "symbolIds": [
+        "src/pipeline/L2-Common/L2_1-EditCommands.cpp:33:definition:1808",
+        "src/pipeline/L2-Common/L2_1-EditCommands.cpp:49:definition:2883",
+        "src/pipeline/L3_1-Credentials/L4_1_2-EntityWrite.cpp:167:definition:6171"
+      ],
+      "branches": [
+        {
+          "trigger": "Remember成功编辑",
+          "reads": "仅name/note/tags/category且非secret/read_only/key等",
+          "writes": "记录前后revision与字段名，最多20项",
+          "lifetime": "记录不含秘密值；history拥有UndoEntry",
+          "error": "不安全key不入history",
+          "common": "领域无关有限history容器可复用",
+          "separate": "安全字段白名单和rev关联留领域"
+        },
+        {
+          "trigger": "UndoLast",
+          "reads": "目标锁→重载→比较契约字段→最新rev→唯一历史rev",
+          "writes": "以最新对象为底仅恢复记录字段；append后pop/rebase",
+          "lifetime": "锁覆盖校验和追加；指针指向持有的load",
+          "error": "任何失败不pop；秘密和安全字段不回退",
+          "common": "复用writer与唯一查找",
+          "separate": "不能直接写整份旧快照/通用回滚"
+        },
+        {
+          "trigger": "BackupFile启用",
+          "reads": "source存在且enabled，时间/PID/tag命名",
+          "writes": "创建sibling快照目录并copy_file",
+          "lifetime": "独立文件副本非业务事务",
+          "error": "目录/copy失败阻止调用者；不改原文件",
+          "common": "备份名和文件复制可共用",
+          "separate": "不能替代单文件写前CAS备份规则"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-EditCommands.cpp",
+          "line": 33,
+          "detail": "已完整读取 cred::EditCommands::Remember；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-EditCommands.cpp",
+          "line": 49,
+          "detail": "已完整读取 cred::EditCommands::UndoLast；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_2-EntityWrite.cpp",
+          "line": 167,
+          "detail": "已完整读取 cred::<anonymous-namespace>::BackupFile；下列矩阵包含其实际触发/状态分支。"
+        }
+      ]
+    },
+    {
+      "id": "DD06",
+      "title": "JSONL消费政策与授权事件聚合",
+      "symbolIds": [
+        "src/pipeline/L2-Common/L2_1-FolderModel.cpp:409:definition:22913",
+        "src/pipeline/L2-Common/L2_1-FolderModel.cpp:664:definition:33597",
+        "src/pipeline/L3_2-Permissions/L4_2_1-Grants.cpp:414:definition:15090",
+        "src/pipeline/L3_2-Permissions/L4_2_1-Grants.cpp:548:definition:19857",
+        "src/pipeline/L3_2-Permissions/L4_2_1-Grants.cpp:622:definition:22421",
+        "src/pipeline/L3_2-Permissions/L4_2_1-Grants.cpp:660:definition:24199",
+        "src/pipeline/L3_3-Proxy/L4_3_2-GatewaySnapshot.mjs:11:lambda:732",
+        "src/pipeline/L3_3-Proxy/L4_3_2-GatewaySnapshot.mjs:38:lambda:2147",
+        "src/pipeline/L3_3-Proxy/L4_3_2-GatewaySnapshot.mjs:65:lambda:3656"
+      ],
+      "branches": [
+        {
+          "trigger": "普通契约/最大rev扫描",
+          "reads": "JsonlReader统一BOM/行号；契约去重或逐行key",
+          "writes": "契约vector或max_rev/found输出",
+          "lifetime": "调用者持锁时扫描writer目标",
+          "error": "契约缺失/空/重复；max_rev非对象拒绝，文件确缺失视空",
+          "common": "共同读行器已经复用",
+          "separate": "普通契约和writer扫描错误映射不同；不能用坏行跳过替换"
+        },
+        {
+          "trigger": "授权单文件",
+          "reads": "普通文件→JSONWhitespace→ParseEvent→BuildGrants",
+          "writes": "事件count和物理尾event_id",
+          "lifetime": "临时事件引用在BuildGrants内复制成值",
+          "error": "未知/坏结构、重复ID、多issue/revoke、prev/immutable/time不符拒绝",
+          "common": "parse_event与链聚合已有独立入口",
+          "separate": "事件链不等于普通最高rev投影"
+        },
+        {
+          "trigger": "授权目录",
+          "reads": "只普通*.jsonl，canonical设备分区名",
+          "writes": "每分区载入，跨文件grant/event去重与归属校验",
+          "lifetime": "目录没有伪造全局物理尾",
+          "error": "非法分区/软链/重复跨文件失败",
+          "common": "枚举低层可共享",
+          "separate": "CAS必须目标分区尾而不是聚合目录尾"
+        },
+        {
+          "trigger": "Node快照/collections/load",
+          "reads": "lstat/realpath、inode/size/纳秒stamp、契约wildcard",
+          "writes": "Map缓存并按rev最高保留row；strict需全snapshot valid",
+          "lifetime": "缓存按文件；不提供全目录原子事务",
+          "error": "跨集合同id含删除/停用也拒绝；load异常null",
+          "common": "可统一跨语言测试向量",
+          "separate": "Node宽松历史投影与C++严格事件解析不能同函数替代"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderModel.cpp",
+          "line": 409,
+          "detail": "已完整读取 cred::<anonymous-namespace>::load_contracts；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderModel.cpp",
+          "line": 664,
+          "detail": "已完整读取 cred::<anonymous-namespace>::max_rev_for_key；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_1-Grants.cpp",
+          "line": 414,
+          "detail": "已完整读取 cred::<anonymous-namespace>::BuildGrants；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_1-Grants.cpp",
+          "line": 548,
+          "detail": "已完整读取 cred::load_grants；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_1-Grants.cpp",
+          "line": 622,
+          "detail": "已完整读取 cred::grant_files；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_1-Grants.cpp",
+          "line": 660,
+          "detail": "已完整读取 cred::load_grant_directory；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-GatewaySnapshot.mjs",
+          "line": 11,
+          "detail": "已完整读取 snapshotFor；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-GatewaySnapshot.mjs",
+          "line": 38,
+          "detail": "已完整读取 collections；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-GatewaySnapshot.mjs",
+          "line": 65,
+          "detail": "已完整读取 load；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-JsonlReader.cpp",
+          "line": 7,
+          "detail": "Next完整读取，坏JSON为discarded，消费者另行决定失败；本身不校验业务schema。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderModel.cpp",
+          "line": 841,
+          "detail": "append_revision_unlocked先扫描max_rev，update/delete要求当前rev；restore政策不同。"
+        }
+      ]
+    },
+    {
+      "id": "DD07",
+      "title": "字段分组、编号与折叠",
+      "symbolIds": [
+        "src/pipeline/L2-Common/L2_1-FolderProjection.cpp:153:lambda:9501",
+        "src/pipeline/L2-Common/L2_3-FieldDialog.cpp:72:definition:2812"
+      ],
+      "branches": [
+        {
+          "trigger": "type_view分组",
+          "reads": "selector当前值→variant有效groups",
+          "writes": "记录used避免inactive字段从unlisted重现",
+          "lifetime": "只生成显示分组，不改JSON",
+          "error": "不存在的inactive字段省略；必填/已有值仍保留",
+          "common": "分组生成已有folder_field_groups",
+          "separate": "类型变更不是删除旧字段"
+        },
+        {
+          "trigger": "repeatable排序",
+          "reads": "匹配base-*后取后缀，按后缀长度/值/base排序",
+          "writes": "只重排entry.fields对应位置",
+          "lifetime": "lambda借用repeat和当前members同步sort",
+          "error": "必须保留自然编号与元组相邻",
+          "common": "编号解析原语可共享",
+          "separate": "不能词法全串排序导致10在2前"
+        },
+        {
+          "trigger": "RefreshGroups",
+          "reads": "guide步骤字段或通用groups；保留collapsed map",
+          "writes": "销毁重建header控件",
+          "lifetime": "父窗拥有HWND；不持久化collapsed",
+          "error": "新group采用默认折叠，旧group保持",
+          "common": "可共用组数据和控件builder",
+          "separate": "guide步骤/advanced与普通type_view策略不同"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+          "line": 153,
+          "detail": "已完整读取 cred::<lambda>；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp",
+          "line": 72,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::RefreshGroups；下列矩阵包含其实际触发/状态分支。"
+        }
+      ]
+    },
+    {
+      "id": "DD08",
+      "title": "时间显示与网络资源",
+      "symbolIds": [
+        "src/pipeline/L2-Common/L2_1-FolderProjection.cpp:490:definition:27692",
+        "src/pipeline/L2-Common/L2_1-NetworkView.cpp:119:definition:4562",
+        "src/pipeline/L2-Common/L2_1-NetworkView.cpp:21:definition:555",
+        "src/pipeline/L3_1-Credentials/L4_1_3-NetworkDialog.cpp:116:definition:4781",
+        "src/pipeline/L3_1-Credentials/L4_1_3-NetworkDialog.cpp:85:definition:2926"
+      ],
+      "branches": [
+        {
+          "trigger": "时区标签",
+          "reads": "Windows当前TZI与传入tm_isdst；非Win strftime %z",
+          "writes": "显示UTC±HH:MM或local",
+          "lifetime": "纯返回值但读取OS时区",
+          "error": "查询无效回local",
+          "common": "格式化前缀小原语可复用",
+          "separate": "不是严格RFC3339解析；不能当历史时区数据库"
+        },
+        {
+          "trigger": "资源链接",
+          "reads": "非secret且非hidden字段→记录网络端点",
+          "writes": "去重可打开HTTP(S)链接；明确SSH服务才copy_only host",
+          "lifetime": "快照同步读，不探测网络",
+          "error": "host必须合法DNS/IP，拒绝option/port；不从22端口猜SSH",
+          "common": "链接展示/去重可复用",
+          "separate": "可打开URL与可复制SSH host是不同能力"
+        },
+        {
+          "trigger": "NetworkPopulate/Copy",
+          "reads": "过滤类型/字段/query，保留原identity索引",
+          "writes": "render选中值；复制一条/可见全部进系统剪贴板",
+          "lifetime": "HWND和endpoints由对话框持有",
+          "error": "无选中/剪贴板失败反馈；不启动SSH",
+          "common": "已有RecordList与clipboard_writer",
+          "separate": "复制展示值不等于secret复制生命周期"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+          "line": 490,
+          "detail": "已完整读取 cred::<anonymous-namespace>::local_offset_label；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-NetworkView.cpp",
+          "line": 119,
+          "detail": "已完整读取 cred::resource_links；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-NetworkView.cpp",
+          "line": 21,
+          "detail": "已完整读取 cred::<anonymous-namespace>::SafeSshHost；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-NetworkDialog.cpp",
+          "line": 116,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::NetworkCopy；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-NetworkDialog.cpp",
+          "line": 85,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::NetworkPopulate；下列矩阵包含其实际触发/状态分支。"
+        }
+      ]
+    },
+    {
+      "id": "DD09",
+      "title": "通用字段草稿编辑",
+      "symbolIds": [
+        "src/pipeline/L2-Common/L2_3-FieldDialog.cpp:117:definition:5457",
+        "src/pipeline/L2-Common/L2_3-FieldDialog.cpp:309:definition:19717",
+        "src/pipeline/L2-Common/L2_3-FieldDialog.cpp:370:definition:22901",
+        "src/pipeline/L2-Common/L2_3-FieldDialog.cpp:384:definition:23561",
+        "src/pipeline/L2-Common/L2_3-FieldDialog.cpp:596:lambda:41705"
+      ],
+      "branches": [
+        {
+          "trigger": "添加自定义字段",
+          "reads": "先ReadDraft，再验证key非声明/重复/保护和value类型",
+          "writes": "仅更新内存draft和fields，重建控件",
+          "lifetime": "嵌套ShowFieldDialog同步；外窗state借用",
+          "error": "类型解析失败留窗，取消不更新",
+          "common": "MakeEditableField/类型转换可共用",
+          "separate": "key政策和允许删除保留在领域"
+        },
+        {
+          "trigger": "读取/保存草稿",
+          "reads": "遍历当前步可见edits、跳advanced折叠、enum未选移除",
+          "writes": "ReadContractFieldValue后set_folder_field；save_callback成功才result",
+          "lifetime": "result按值；字段控件与state由当前模态持有",
+          "error": "转换/必填/步骤失败不保存不关闭",
+          "common": "转换器和ShowFieldDialog已有共享",
+          "separate": "隐藏高级值不以空值覆盖，read_only/skipped不能写"
+        },
+        {
+          "trigger": "BuildFields/编号添加",
+          "reads": "读layout operations/required/reference/sensitive",
+          "writes": "重建各控件向量；repeatable找最小未占编号",
+          "lifetime": "先销毁旧HWND，building屏蔽重入；不改磁盘",
+          "error": "保护字段不创建删除键；无候选禁用view",
+          "common": "控件工厂和编号查找可提取",
+          "separate": "按钮能力不是最终授权；保存仍重验"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp",
+          "line": 117,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::AddCustomField；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp",
+          "line": 309,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::ReadDraft；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp",
+          "line": 370,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::ValidGuide；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp",
+          "line": 384,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::BuildFields；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp",
+          "line": 596,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::<lambda>；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp",
+          "line": 428,
+          "detail": "完整展开FieldProc：删除/添加/返回/保存/关闭分支确认仅save_callback空错后success并DestroyWindow。"
+        }
+      ]
+    },
+    {
+      "id": "DD10",
+      "title": "工作区元数据与引用图",
+      "symbolIds": [
+        "src/pipeline/L2-Common/L2_3-AppActions.cpp:13:lambda:723",
+        "src/pipeline/L2-Common/L2_3-UiLayers.h:15:definition:680",
+        "src/pipeline/L2-Common/L2_3-WorkspaceContract.cpp:104:definition:11314",
+        "src/pipeline/L2-Common/L2_3-WorkspaceContract.cpp:108:lambda:11646",
+        "src/pipeline/L2-Common/L2_3-WorkspaceContract.cpp:25:lambda:1327",
+        "src/pipeline/L2-Common/L2_3-WorkspaceContract.cpp:86:definition:9024",
+        "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp:149:lambda:12298"
+      ],
+      "branches": [
+        {
+          "trigger": "AppFeatures初始化",
+          "reads": "WorkspaceResource→严格JSON→唯一id/page/command",
+          "writes": "静态六项缓存；每项Contract确认",
+          "lifetime": "函数静态只首用加载",
+          "error": "数量/范围/重复失败抛invalid_workspace_feature",
+          "common": "统一元数据表已存在",
+          "separate": "不能复制成另一个独立功能注册表"
+        },
+        {
+          "trigger": "WorkspaceFolderViewContract",
+          "reads": "本地columns存在则保留，否则加载打包fallback",
+          "writes": "拷贝源contract，合并ui/labels并并集限制",
+          "lifetime": "缓存FolderLoad值，不借用释放临时体",
+          "error": "缺fallback失败；原限制只加强",
+          "common": "合并集合原语可共享",
+          "separate": "默认展示不回填业务值"
+        },
+        {
+          "trigger": "严格JSON/资源",
+          "reads": "对象层key集合拒绝重复；permission文件与RCDATA两来源",
+          "writes": "返回原字节或解析对象；size限制",
+          "lifetime": "RCDATA由模块拥有，不单独free；文件流RAII",
+          "error": "资源缺失/过大/未知id不同错误",
+          "common": "统一bounded bytes/duplicate-key parser可设计",
+          "separate": "不能丢行号/schema与各来源错误"
+        },
+        {
+          "trigger": "引用图解析",
+          "reads": "正/反向、via、through、project、recursive；active/visited防环",
+          "writes": "输出稳定file/id+安全label，重复实体拒绝",
+          "lifetime": "同步读取传入source，所有结果值拥有",
+          "error": "secret/hidden字段被拒；某项解析失败清空该组",
+          "common": "图遍历去重和安全标签可共用",
+          "separate": "引用可达不等于授权可执行"
+        },
+        {
+          "trigger": "PageLayer Replace",
+          "reads": "candidate空/相同/新窗；preserve、show控制",
+          "writes": "先换current句柄再隐藏或destroy旧窗",
+          "lifetime": "窗口由父层管理；不在工具内释放业务state",
+          "error": "null false、same true；不创建窗口",
+          "common": "简单page生命周期已集中",
+          "separate": "不把hide与destroy合并"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-AppActions.cpp",
+          "line": 13,
+          "detail": "已完整读取 cred::ui::<lambda>；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-UiLayers.h",
+          "line": 15,
+          "detail": "已完整读取 cred::ui::PageLayer::Replace；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceContract.cpp",
+          "line": 104,
+          "detail": "已完整读取 cred::ui::WorkspaceFolderViewContract；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceContract.cpp",
+          "line": 108,
+          "detail": "已完整读取 cred::ui::<lambda>；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceContract.cpp",
+          "line": 25,
+          "detail": "已完整读取 cred::ui::<lambda>；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceContract.cpp",
+          "line": 86,
+          "detail": "已完整读取 cred::ui::WorkspaceResource；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp",
+          "line": 149,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::<lambda>；下列矩阵包含其实际触发/状态分支。"
+        }
+      ]
+    },
+    {
+      "id": "DD11",
+      "title": "通用主表与领域行为边界",
+      "symbolIds": [
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:112:definition:4179",
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:1222:lambda:62155",
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:150:definition:5717",
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:385:definition:16905",
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:440:definition:20664",
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:514:definition:24928",
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:578:definition:28080",
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:63:lambda:2199",
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:647:definition:31913",
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:672:definition:33511",
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:722:definition:36035",
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:821:definition:42311"
+      ],
+      "branches": [
+        {
+          "trigger": "ReadDetail/ShowDetail",
+          "reads": "active collection/current row及可见字段/分组",
+          "writes": "显示普通值或掩码；选中新行重置scroll",
+          "lifetime": "不显示原secret；SSH读取专用path验证",
+          "error": "无file/错index直接返回；不可读secret禁按钮",
+          "common": "字段值/引用展示已有公共能力",
+          "separate": "秘密可用性、网络/引用/web动作各自判定"
+        },
+        {
+          "trigger": "PopulateTable",
+          "reads": "query_folder_rows→权限有效/Git当前scope→安全搜索",
+          "writes": "保留实际row identity，空结果清控件",
+          "lifetime": "populating_table屏蔽选中重入",
+          "error": "scope0不筛、1global、其它非0 nonglobal；obj.value类型异常不吞",
+          "common": "可把领域谓词放adapter",
+          "separate": "不能用统一active规则丢历史/删除语义"
+        },
+        {
+          "trigger": "Activate/Rebuild/Create",
+          "reads": "选定collection后derive字段再rebuild列表/详情",
+          "writes": "HWND随父持有；字段数组按数量重置",
+          "lifetime": "切换先DestroyDetail；只首用注册class",
+          "error": "越界tab归overview，无activefile退出",
+          "common": "公共控件工厂/布局可以共用",
+          "separate": "overview控件/领域工具可见性不同"
+        },
+        {
+          "trigger": "PollReload",
+          "reads": "read任务Take结果、adapter.present、snapshot比较",
+          "writes": "失败保旧view；变化才换load并恢复filter/key",
+          "lifetime": "回调结束后值归主UI，后台不捕获HWND",
+          "error": "quiet unchanged不重建；无恢复collection回overview",
+          "common": "加载/投影结果消息管道共用",
+          "separate": "不能在worker里销毁当前view或复用旧row指针"
+        },
+        {
+          "trigger": "AutoSize/Lower/collection select",
+          "reads": "读取安全格式化文字/字体/visible_rows",
+          "writes": "计算最终宽度后批量redraw；自然保序collection",
+          "lifetime": "宽度不变不重绘；临时font借用",
+          "error": "非法row跳过；minimum/maximum与fit严格保留",
+          "common": "测量/按键查找可共用",
+          "separate": "towlower是宽字符locale，不替换为ASCII"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp",
+          "line": 112,
+          "detail": "已完整读取 cred::ui::folder::ReadDetailValue；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp",
+          "line": 1222,
+          "detail": "已完整读取 cred::ui::<lambda>；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp",
+          "line": 150,
+          "detail": "已完整读取 cred::ui::folder::AutoSizeColumns；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp",
+          "line": 385,
+          "detail": "已完整读取 cred::ui::folder::UpdateActionButtons；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp",
+          "line": 440,
+          "detail": "已完整读取 cred::ui::folder::ShowDetail；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp",
+          "line": 514,
+          "detail": "已完整读取 cred::ui::folder::PopulateTable；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp",
+          "line": 578,
+          "detail": "已完整读取 cred::ui::folder::RebuildDetail；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp",
+          "line": 63,
+          "detail": "已完整读取 cred::ui::folder::<lambda>；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp",
+          "line": 647,
+          "detail": "已完整读取 cred::ui::folder::CollectionIndices；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp",
+          "line": 672,
+          "detail": "已完整读取 cred::ui::folder::ActivateCollection；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp",
+          "line": 722,
+          "detail": "已完整读取 cred::ui::folder::CreateControls；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp",
+          "line": 821,
+          "detail": "已完整读取 cred::ui::folder::PollReload；下列矩阵包含其实际触发/状态分支。"
+        }
+      ]
+    },
+    {
+      "id": "DD12",
+      "title": "授权范围草稿",
+      "symbolIds": [
+        "src/pipeline/L3_2-Permissions/L4_2_3-GrantScopeDialog.cpp:113:lambda:5824",
+        "src/pipeline/L3_2-Permissions/L4_2_3-GrantScopeDialog.cpp:127:definition:7065",
+        "src/pipeline/L3_2-Permissions/L4_2_3-GrantScopeDialog.cpp:55:definition:2178",
+        "src/pipeline/L3_2-Permissions/L4_2_3-GrantScopeDialog.cpp:97:definition:4155"
+      ],
+      "branches": [
+        {
+          "trigger": "列表建立",
+          "reads": "available值、selected值",
+          "writes": "checkbox初始状态",
+          "lifetime": "列表控件拥有UI；只复制字符串",
+          "error": "选择集合为空仍显示可选项",
+          "common": "通用checkbox list可复用",
+          "separate": "选择不签发权限"
+        },
+        {
+          "trigger": "编辑列表/回调",
+          "reads": "当前action、操作/模型数组转编号field",
+          "writes": "候选GrantEvent局部值；通过才更新UI数组",
+          "lifetime": "嵌套模态同步，candidate/state借用",
+          "error": "grant_scope_subset后check_route_scope；Missing拒绝",
+          "common": "repeatable数组转换可提取",
+          "separate": "必须保持操作/模型不扩权和原受限ceiling"
+        },
+        {
+          "trigger": "ApplyScope",
+          "reads": "从控件collect到candidate",
+          "writes": "只成功后写state.draft/accepted并销毁窗",
+          "lifetime": "最终签发另一步重验",
+          "error": "任何范围错误留窗，不能partial update",
+          "common": "范围纯判定已有shared core",
+          "separate": "不能以控件被勾选替代正式授权"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-GrantScopeDialog.cpp",
+          "line": 113,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::<lambda>；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-GrantScopeDialog.cpp",
+          "line": 127,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::ApplyScope；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-GrantScopeDialog.cpp",
+          "line": 55,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::AddChoices；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-GrantScopeDialog.cpp",
+          "line": 97,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::EditConstraintRows；下列矩阵包含其实际触发/状态分支。"
+        }
+      ]
+    },
+    {
+      "id": "DD13",
+      "title": "授权工具页计划、报告与领域编辑",
+      "symbolIds": [
+        "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp:140:definition:7517",
+        "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp:167:definition:8858",
+        "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp:184:definition:10044",
+        "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp:223:definition:12318",
+        "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp:279:definition:15921",
+        "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp:322:definition:18559",
+        "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp:350:definition:20468",
+        "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp:434:lambda:26179",
+        "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp:492:lambda:30114",
+        "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp:538:lambda:33509",
+        "src/pipeline/L3_2-Permissions/L4_2_3-PermissionProjection.cpp:29:definition:1782"
+      ],
+      "branches": [
+        {
+          "trigger": "Reload/Replan",
+          "reads": "重载资料+授权各分区尾；清旧scope/candidates",
+          "writes": "填候选/有效列表及writable，保留选中grant/同binding候选",
+          "lifetime": "state拥有所有快照，row引用不跨Reload",
+          "error": "bad store/readonly binding阻断写；目录没有总tail",
+          "common": "候选查找/渲染可复用",
+          "separate": "UI writable不替代目标分区CAS"
+        },
+        {
+          "trigger": "Grant state/render/buttons",
+          "reads": "revoked优先→expired→pending→active；分区及filter",
+          "writes": "显示count/rows，选中旧ID否则最新issued",
+          "lifetime": "rendering阻断回调；行identity为store索引",
+          "error": "只可用候选启issue；revoke不能已revoke",
+          "common": "PermissionState/RecordList已有共享",
+          "separate": "预计许可/按钮启用不是正式allow"
+        },
+        {
+          "trigger": "scope/model/human提交",
+          "reads": "候选scope复制、models子集或human draft",
+          "writes": "经确认后调用issue_human_permission/原writer",
+          "lifetime": "回调同步借state，提交后Reload使旧pointer失效",
+          "error": "确认取消/duplicate/validation/conflict分别保留",
+          "common": "确认摘要和结果报告可共用",
+          "separate": "human与AI scope/route绑定不同"
+        },
+        {
+          "trigger": "HTTP能力关联",
+          "reads": "AddAiHttpPermission只改binding指定能力",
+          "writes": "唯一实体同file时append_update，成功广播",
+          "lifetime": "current是旧快照copy用于CAS",
+          "error": "contract missing/写失败不广播",
+          "common": "已有append_update",
+          "separate": "不是在UI直接发grant；仍需下一步签发"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp",
+          "line": 140,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::RenewalPlan；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp",
+          "line": 167,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::Buttons；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp",
+          "line": 184,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::Replan；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp",
+          "line": 223,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::RenderGrants；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp",
+          "line": 279,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::Reload；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp",
+          "line": 322,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::Report；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp",
+          "line": 350,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::ChooseScope；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp",
+          "line": 434,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::<lambda>；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp",
+          "line": 492,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::<lambda>；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp",
+          "line": 538,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::<lambda>；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionProjection.cpp",
+          "line": 29,
+          "detail": "已完整读取 cred::ui::PermissionState；下列矩阵包含其实际触发/状态分支。"
+        }
+      ]
+    },
+    {
+      "id": "DD14",
+      "title": "期限与预览",
+      "symbolIds": [
+        "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDuration.h:35:definition:2247",
+        "src/pipeline/L3_2-Permissions/L4_2_3-PermissionForms.cpp:77:definition:4575"
+      ],
+      "branches": [
+        {
+          "trigger": "Expiry",
+          "reads": "15个索引、now/cap、8位数字自定义",
+          "writes": "permanent只表示cap，非无上限",
+          "lifetime": "纯输出引用，仅true后使用",
+          "error": "未知索引/空/负/非数字拒绝；expiry必须>now",
+          "common": "可把时长选择计算与HWND读取分层",
+          "separate": "不可把cap或永久确认移除"
+        },
+        {
+          "trigger": "UpdatePreview",
+          "reads": "合法subject/node/resource选择，token格式",
+          "writes": "只设置预览文字，不填完整可签发event",
+          "lifetime": "syncing/model_only跳过重入",
+          "error": "缺字段/坏token仅显示未签发提示",
+          "common": "格式化摘要可共用",
+          "separate": "预览不是最终类型/范围/时间验证"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDuration.h",
+          "line": 35,
+          "detail": "已完整读取 cred::ui::permission_duration::Expiry；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionForms.cpp",
+          "line": 77,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::UpdatePreview；下列矩阵包含其实际触发/状态分支。"
+        }
+      ]
+    },
+    {
+      "id": "DD15",
+      "title": "授权附加展示资料",
+      "symbolIds": [
+        "src/pipeline/L3_2-Permissions/L4_2_3-PermissionProjection.cpp:139:definition:11613",
+        "src/pipeline/L3_2-Permissions/L4_2_3-PermissionProjection.cpp:158:lambda:13945"
+      ],
+      "branches": [
+        {
+          "trigger": "开始编辑",
+          "reads": "固定grant_id、独立presentation目录与contract",
+          "writes": "加载已有附加行或默认草稿",
+          "lifetime": "模态拥有current可选值",
+          "error": "无definition/grant_id/坏目录退出",
+          "common": "共用字段编辑器与普通writer",
+          "separate": "展示资料不是grant事件"
+        },
+        {
+          "trigger": "保存",
+          "reads": "再load_grants确认原grant仍存在→create目录/声明",
+          "writes": "只append_create/update GrantNotes元数据",
+          "lifetime": "同步callback；current为CAS预期",
+          "error": "grant不可用/目录失败/外部修改不保存",
+          "common": "缺失声明初始化可设计共用",
+          "separate": "不能把notes写到授权事件链或改变约束"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionProjection.cpp",
+          "line": 139,
+          "detail": "已完整读取 cred::ui::EditPermissionPresentation；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionProjection.cpp",
+          "line": 158,
+          "detail": "已完整读取 cred::ui::<lambda>；下列矩阵包含其实际触发/状态分支。"
+        }
+      ]
+    },
+    {
+      "id": "DD16",
+      "title": "中转候选、引导与诊断",
+      "symbolIds": [
+        "src/pipeline/L3_3-Proxy/L4_3_1-GatewayConfig.cpp:63:definition:3751",
+        "src/pipeline/L3_3-Proxy/L4_3_3-GatewayController.cpp:28:definition:1602",
+        "src/pipeline/L3_3-Proxy/L4_3_4-GatewayEditor.cpp:110:lambda:8722",
+        "src/pipeline/L3_3-Proxy/L4_3_4-GatewayEditor.cpp:74:definition:4855",
+        "src/pipeline/L3_3-Proxy/L4_3_4-ServiceApiDialog.cpp:228:lambda:9761"
+      ],
+      "branches": [
+        {
+          "trigger": "gateway_route_choices",
+          "reads": "active唯一binding/identity/device/credential/service/model；scope/model/time",
+          "writes": "仅生成稳定choice键和非秘密references",
+          "lifetime": "传入FolderLoad同步只读",
+          "error": "不匹配过滤；model-id占位/多绑定不猜",
+          "common": "关系查询事实可共享",
+          "separate": "静态选择就绪不等于运行授权或秘密访问"
+        },
+        {
+          "trigger": "Guided及保存callback",
+          "reads": "昵称→选择→确认，高级字段来自draft",
+          "writes": "copy base，白名单覆盖改变项，换choice才重置allowed_models/references",
+          "lifetime": "choices/base借用在同步ShowFieldDialog期间有效",
+          "error": "缺choice返回错误；save失败留窗，取消无写",
+          "common": "MakeEditableField/ShowFieldDialog已共享",
+          "separate": "不把未列字段/秘密占位/多路由复杂编辑丢掉"
+        },
+        {
+          "trigger": "ServiceApi field builder",
+          "reads": "type/label/options/style和auth默认值",
+          "writes": "shared Create/SetContractFieldValue；fallback供模式切换",
+          "lifetime": "state.fields保存控件绑定",
+          "error": "auth字段默认空、headers默认array不能混用",
+          "common": "字段创建已公共，可减少重复投影构造",
+          "separate": "嵌套api路径/认证模型策略留服务域"
+        },
+        {
+          "trigger": "ExplainGateway",
+          "reads": "有限状态码/未知fallback",
+          "writes": "只返回本地化诊断",
+          "lifetime": "无运行控制副作用",
+          "error": "unknown文本不能冒充stopped",
+          "common": "诊断字典可集中",
+          "separate": "不能只凭文字断言服务已停/权限已授予"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_1-GatewayConfig.cpp",
+          "line": 63,
+          "detail": "已完整读取 cred::gateway_route_choices；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_3-GatewayController.cpp",
+          "line": 28,
+          "detail": "已完整读取 cred::ui::ExplainGateway；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_4-GatewayEditor.cpp",
+          "line": 110,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::<lambda>；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_4-GatewayEditor.cpp",
+          "line": 74,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::Guided；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_4-ServiceApiDialog.cpp",
+          "line": 228,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::<lambda>；下列矩阵包含其实际触发/状态分支。"
+        }
+      ]
+    },
+    {
+      "id": "DD17",
+      "title": "HTTP body解码与容量",
+      "symbolIds": [
+        "src/pipeline/L3_3-Proxy/L4_3_1-ServiceApi.cpp:280:definition:10259"
+      ],
+      "branches": [
+        {
+          "trigger": "body/body_b64",
+          "reads": "只能一种；允许null；必须正确类型",
+          "writes": "原文或base64解码body",
+          "lifetime": "拥有结果字节，供后续模型/请求检查",
+          "error": "bad_input与request_too_large分开；空输入合法",
+          "common": "decode_service_http_body已被inspect/build两路径共用",
+          "separate": "不能用JSON字符串化替代原字节"
+        },
+        {
+          "trigger": "base64预算",
+          "reads": "先编码长度mod4/字母/padding→估算解码长度",
+          "writes": "只进行一次解码",
+          "lifetime": "groups*3有安全边界；解码结果按上限",
+          "error": "非法padding拒绝；超限前不分配大decoded",
+          "common": "可共用base64低层函数",
+          "separate": "不同协议是否允许空和错误码不统一"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_1-ServiceApi.cpp",
+          "line": 280,
+          "detail": "已完整读取 cred::decode_service_http_body；下列矩阵包含其实际触发/状态分支。"
+        }
+      ]
+    },
+    {
+      "id": "DD18",
+      "title": "Broker认证及本机秘密寿命",
+      "symbolIds": [
+        "src/pipeline/L3_3-Proxy/L4_3_2-Broker.cpp:291:lambda:11565",
+        "src/pipeline/L3_3-Proxy/L4_3_2-BrokerAuth.cpp:110:definition:3361",
+        "src/pipeline/L3_3-Proxy/L4_3_2-BrokerAuth.cpp:201:definition:6793",
+        "src/pipeline/L3_3-Proxy/L4_3_2-BrokerAuth.cpp:301:definition:10811"
+      ],
+      "branches": [
+        {
+          "trigger": "ParseAuthClaims",
+          "reads": "auth明确object，仅5字段，整数version/time，nonce/audience/proof",
+          "writes": "写claims，失败给固定auth错误",
+          "lifetime": "claims普通值；证明输入不作日志",
+          "error": "溢出catch、version1、timestamp>0、nonce合法、proof64hex",
+          "common": "严格字段读取词法可以共用",
+          "separate": "密码学声明拒绝未知字段不能换宽松json getter"
+        },
+        {
+          "trigger": "verify调用顺序",
+          "reads": "claims→audience/time→subject/run/node→key/HMAC→身份→binding→重放锁",
+          "writes": "只在最终互斥区记录seen/run",
+          "lifetime": "key引用清零，expected/supplied固定32byte；同锁查询+插入",
+          "error": "坏proof不可进入seen；匹配多binding歧义失败",
+          "common": "现有hmac_sha256_hex已供sign/verify共享",
+          "separate": "不与普通登录状态/候选筛选合并"
+        },
+        {
+          "trigger": "FindBinding",
+          "reads": "同subject候选按run/resource/state/device/expiry/operation/profile",
+          "writes": "输出唯一快照row指针",
+          "lifetime": "仅load活着时有效",
+          "error": "多匹配auth_ambiguous；无匹配保留最后诊断",
+          "common": "唯一筛选可共享遍历原语",
+          "separate": "返回顺序相关诊断和scope政策需保持"
+        },
+        {
+          "trigger": "HMAC/环境cleanup",
+          "reads": "BCrypt算法/对象/hash状态；Git saved env",
+          "writes": "HMAC只out_hex成功才填；cleanup恢复原环境并擦本次password",
+          "lifetime": "Hash/algorithm都释放；cleanup作用域绑定这次Git操作",
+          "error": "所有BCrypt失败固定错误；非Win明确不支持",
+          "common": "可共用正确traits的资源owner",
+          "separate": "环境恢复与秘密擦除顺序不能通用hash替代"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-Broker.cpp",
+          "line": 291,
+          "detail": "已完整读取 cred::<anonymous-namespace>::<lambda>；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerAuth.cpp",
+          "line": 110,
+          "detail": "已完整读取 cred::<anonymous-namespace>::ParseAuthClaims；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerAuth.cpp",
+          "line": 201,
+          "detail": "已完整读取 cred::<anonymous-namespace>::FindBinding；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerAuth.cpp",
+          "line": 301,
+          "detail": "已完整读取 cred::hmac_sha256_hex；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerAuth.cpp",
+          "line": 451,
+          "detail": "完整读取verify_broker_auth直到重放临界区，确认认证结果和状态写入先后。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-Broker.cpp",
+          "line": 246,
+          "detail": "RunGitLsRemote中读取cleanup调用及保存的环境值归属。"
+        }
+      ]
+    },
+    {
+      "id": "DD19",
+      "title": "Broker HTTP流与缓冲终态",
+      "symbolIds": [
+        "src/pipeline/L3_3-Proxy/L4_3_2-BrokerHttpUseCase.cpp:129:definition:6752",
+        "src/pipeline/L3_3-Proxy/L4_3_2-BrokerHttpUseCase.cpp:165:lambda:9186",
+        "src/pipeline/L3_3-Proxy/L4_3_2-BrokerHttpUseCase.cpp:214:definition:11765",
+        "src/pipeline/L3_3-Proxy/L4_3_2-BrokerHttpUseCase.cpp:89:definition:4803"
+      ],
+      "branches": [
+        {
+          "trigger": "Execute入口",
+          "reads": "已认证授权context→resolve secret→service/placement/rev→build→wire gate",
+          "writes": "只通过后调用transport",
+          "lifetime": "secret由栈引用清零器管理，transport借用",
+          "error": "任何resource/build/wire拒绝都不发送",
+          "common": "共同环境和前置校验已复用",
+          "separate": "不能把streamSink选择提前绕过wire检查"
+        },
+        {
+          "trigger": "流响应",
+          "reads": "必须先head accepted；chunk累积原始字节，redactor跨块",
+          "writes": "start/chunk(seq)/end或error；成功须Finish和end被接受",
+          "lifetime": "transport同步回调借localstate，所有失败Abort",
+          "error": "重复head/先chunk/超限/异常/sink失败不成功；sink坏不再写error",
+          "common": "终态状态机可抽取设计",
+          "separate": "不可用缓冲整体替换抹掉跨块秘密/已发header错误语义"
+        },
+        {
+          "trigger": "缓冲响应",
+          "reads": "transport budget由spec控制，collect全body",
+          "writes": "成功后脱敏/headers过滤并一次broker_success",
+          "lifetime": "body/response_body为不同值，后者返回",
+          "error": "send失败和truncated不同denial；HTTP非2xx仍有效响应",
+          "common": "HTTP audit字段/过滤可共享",
+          "separate": "缓冲回调本身无cap，依赖transport执行spec预算"
+        },
+        {
+          "trigger": "UrlPathForAudit",
+          "reads": "从已构建URL截路径到问号前",
+          "writes": "仅审计路径不含query",
+          "lifetime": "值返回，不修改请求",
+          "error": "无scheme/slash返回根；不充当URL验证器",
+          "common": "审计URL投影可独立helper",
+          "separate": "不能将其视为安全URL解析或授权路径"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerHttpUseCase.cpp",
+          "line": 129,
+          "detail": "已完整读取 cred::<anonymous-namespace>::HandleHttpStream；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerHttpUseCase.cpp",
+          "line": 165,
+          "detail": "已完整读取 cred::<anonymous-namespace>::<lambda>；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerHttpUseCase.cpp",
+          "line": 214,
+          "detail": "已完整读取 cred::<anonymous-namespace>::execute_buffered_http；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerHttpUseCase.cpp",
+          "line": 89,
+          "detail": "已完整读取 cred::<anonymous-namespace>::UrlPathForAudit；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerHttpUseCase.cpp",
+          "line": 374,
+          "detail": "Execute完整读取，确认stream/buffer共用资源/wire gate与stack secret owner。"
+        }
+      ]
+    },
+    {
+      "id": "DD20",
+      "title": "Node入口与认证/预备阶段",
+      "symbolIds": [
+        "src/pipeline/L3_3-Proxy/L4_3_2-Gateway.mjs:104:lambda:4587",
+        "src/pipeline/L3_3-Proxy/L4_3_2-GatewayAuthorization.mjs:116:definition:5931",
+        "src/pipeline/L3_3-Proxy/L4_3_2-GatewayAuthorization.mjs:24:lambda:1775",
+        "src/pipeline/L3_3-Proxy/L4_3_2-GatewayAuthorization.mjs:63:lambda:3665",
+        "src/pipeline/L3_3-Proxy/L4_3_2-GatewayAuthorization.mjs:82:lambda:4520",
+        "src/pipeline/L3_3-Proxy/L4_3_2-GatewayPreparation.mjs:6:definition:561",
+        "src/pipeline/L3_3-Proxy/L4_3_2-GatewayReferences.mjs:14:definition:1038"
+      ],
+      "branches": [
+        {
+          "trigger": "请求入口",
+          "reads": "safe target→route→placeholder→reference/service→method→bounded body/model",
+          "writes": "失败发送固定HTTP状态，不开启upstream",
+          "lifetime": "req/res生命周期独立；异步读body前后重查reference事实",
+          "error": "route/model/reference变化拒绝，不自动改model/credential",
+          "common": "阶段接口已分开",
+          "separate": "placeholder只是本地路由钥匙，不替代identity/binding/grant"
+        },
+        {
+          "trigger": "authorizeRoute",
+          "reads": "allowed_models→identity→binding→grant_check",
+          "writes": "grant拒绝记audit后403；成功bool",
+          "lifetime": "同步gate在prepare secret前",
+          "error": "缺设备/身份/模型/scope等分别错误",
+          "common": "共同策略反例可跨语言共享",
+          "separate": "不把UI静态ready当allow"
+        },
+        {
+          "trigger": "binding/identity",
+          "reads": "固定route identities, binding expiry/profile/operation/resource/placement",
+          "writes": "返回只读binding或错误码",
+          "lifetime": "每次读取当前快照，无授权缓存",
+          "error": "models坏类型/重复拒绝；explicit与placed分开",
+          "common": "事实查询与纯集合检查可复用",
+          "separate": "Broker FindBinding的候选搜索/诊断顺序不同"
+        },
+        {
+          "trigger": "grantCheck",
+          "reads": "spawnSync固定CLI数组，json stdout",
+          "writes": "返回parsed.allow===true及诊断元数据",
+          "lifetime": "本次进程同步结束，凭证未上命令行",
+          "error": "missing exe/spawn/badjson拒绝；当前没有单独以status判allow",
+          "common": "CLI响应封装可共享",
+          "separate": "是否要求退出码与allow一致属于单独行为政策"
+        },
+        {
+          "trigger": "prepareUpstream",
+          "reads": "proxy只传upstream_placeholder；direct验证endpoint/path后取secret",
+          "writes": "只白名单content-type/accept；配置决定认证注入",
+          "lifetime": "secret仅direct分支存在；返回prepared后才建连接",
+          "error": "缺endpoint/secret/未知auth拒绝；不透传原Authorization/Cookie",
+          "common": "HTTP构造事实可共享",
+          "separate": "proxy不允许为消除分支而读取本地secret"
+        },
+        {
+          "trigger": "reference重查",
+          "reads": "catalog/model/HTTPS无userinfo/query/hash/credential/service完整",
+          "writes": "facts是非secret版本/端点/模型快照",
+          "lifetime": "异步前后及授权后重读；不保证跨文件原子性",
+          "error": "profile不支持/版本变化立即拒绝",
+          "common": "事实签名可共用",
+          "separate": "不能把缺失catalog fallback成普通路由"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-Gateway.mjs",
+          "line": 104,
+          "detail": "已完整读取 <anonymous>；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayAuthorization.mjs",
+          "line": 116,
+          "detail": "已完整读取 authorizeRoute；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayAuthorization.mjs",
+          "line": 24,
+          "detail": "已完整读取 bindingAllows；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayAuthorization.mjs",
+          "line": 63,
+          "detail": "已完整读取 identityAllows；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayAuthorization.mjs",
+          "line": 82,
+          "detail": "已完整读取 grantCheck；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayPreparation.mjs",
+          "line": 6,
+          "detail": "已完整读取 prepareUpstream；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayReferences.mjs",
+          "line": 14,
+          "detail": "已完整读取 resolveReferenceRoute；下列矩阵包含其实际触发/状态分支。"
+        }
+      ]
+    },
+    {
+      "id": "DD21",
+      "title": "Node输入流与模型证据",
+      "symbolIds": [
+        "src/pipeline/L3_3-Proxy/L4_3_2-GatewayRequest.mjs:51:lambda:2700",
+        "src/pipeline/L3_3-Proxy/L4_3_2-GatewayRequest.mjs:62:lambda:3163",
+        "src/pipeline/L3_3-Proxy/L4_3_2-GatewayRequest.mjs:76:lambda:3610"
+      ],
+      "branches": [
+        {
+          "trigger": "authOk",
+          "reads": "Bearer或x-api-key精确等于路由placeholder",
+          "writes": "bool，不改路由",
+          "lifetime": "无server secret读取",
+          "error": "不匹配401，由调用者决定",
+          "common": "请求头取值可共用",
+          "separate": "不能叫作完整认证"
+        },
+        {
+          "trigger": "readBody data/end/error",
+          "reads": "累计Buffer到maxBytes",
+          "writes": "超限reject并destroy req，end resolve concat",
+          "lifetime": "Promise拥有chunks；不逐块暴露部分body",
+          "error": "413与读取error分开；超限后不继续push",
+          "common": "有界byte reader模式可共享",
+          "separate": "Node事件与C++完整input对象不直接替换"
+        },
+        {
+          "trigger": "parseModel",
+          "reads": "JSON.parse UTF8，model存在则validModelId",
+          "writes": "有效string/缺失空串/非法null三态",
+          "lifetime": "body只读",
+          "error": "坏JSON返回空串且duplicate key沿JSON.parse末值",
+          "common": "共享模型词法和共同测试",
+          "separate": "C++模型证据区分Opaque/Missing且拒绝重复，统一是行为决策"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayRequest.mjs",
+          "line": 51,
+          "detail": "已完整读取 authOk；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayRequest.mjs",
+          "line": 62,
+          "detail": "已完整读取 <anonymous>；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayRequest.mjs",
+          "line": 76,
+          "detail": "已完整读取 parseModel；下列矩阵包含其实际触发/状态分支。"
+        }
+      ]
+    },
+    {
+      "id": "DD22",
+      "title": "WinHTTP响应头",
+      "symbolIds": [
+        "src/pipeline/L3_3-Proxy/L4_3_2-WinHttpTransport.cpp:66:definition:2357"
+      ],
+      "branches": [
+        {
+          "trigger": "QueryRawHeaders",
+          "reads": "先查所需宽字节，要求INSUFFICIENT_BUFFER且有限size",
+          "writes": "第二次填buffer并转换UTF8",
+          "lifetime": "vector自动释放；request句柄借用",
+          "error": "过大/失败false，不返回半截header",
+          "common": "可共用WinAPI两次查询固定模式",
+          "separate": "不要把原header直接转发，Parse/Filter仍单独"
+        },
+        {
+          "trigger": "传输调用",
+          "reads": "Send执行后查询状态/header",
+          "writes": "raw交给ParseResponseHeaders",
+          "lifetime": "WinHTTP request由Send持有",
+          "error": "查询失败按传输错误返回",
+          "common": "网络handle owner可共享",
+          "separate": "不同平台header对象不合并为raw格式"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-WinHttpTransport.cpp",
+          "line": 66,
+          "detail": "已完整读取 cred::<anonymous-namespace>::QueryRawHeaders；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-WinHttpTransport.cpp",
+          "line": 88,
+          "detail": "Send的request句柄和响应处理调用点。"
+        }
+      ]
+    },
+    {
+      "id": "DD23",
+      "title": "Git协议、SSH路径与配置确认",
+      "symbolIds": [
+        "src/pipeline/L3_4-Git/L4_4_2-GitCredential.cpp:25:definition:1036",
+        "src/pipeline/L3_4-Git/L4_4_2-SshKey.cpp:153:definition:5036",
+        "src/pipeline/L3_4-Git/L4_4_2-SshKey.cpp:264:definition:8448",
+        "src/pipeline/L3_4-Git/L4_4_2-SshKey.cpp:300:definition:9629",
+        "src/pipeline/L3_4-Git/L4_4_2-SshKey.cpp:60:definition:1720",
+        "src/pipeline/L3_4-Git/L4_4_3-GitHelperUi.cpp:24:definition:1310",
+        "src/pipeline/L3_4-Git/L4_4_3-GitHelperUi.cpp:52:definition:3483",
+        "src/pipeline/L3_4-Git/L4_4_3-GitProjection.cpp:18:lambda:1017",
+        "src/pipeline/L3_4-Git/L4_4_3-GitProjection.cpp:29:lambda:2060"
+      ],
+      "branches": [
+        {
+          "trigger": "Git credential逐行",
+          "reads": "operation行或key=value，第一个等号拆分",
+          "writes": "只赋request值；重复key覆盖",
+          "lifetime": "调用者按空行结束，结果作用域拥有",
+          "error": "不支持operation固定错误且不回显值",
+          "common": "行split可共享",
+          "separate": "不按通用CLI选项/INI默认解析"
+        },
+        {
+          "trigger": "受管SSH路径",
+          "reads": "安全name→keys目录→存在/软链/reparse/regular→canonical directchild",
+          "writes": "成功后才输出canonical keypath或SshIdentity",
+          "lifetime": "文件查验只读，不能消除后续TOCTOU",
+          "error": "每步失败清输出；DOS设备名和尾点/空格拒绝",
+          "common": "平台查询/路径事实可共用",
+          "separate": "不能用单个非reparse谓词替代完整边界"
+        },
+        {
+          "trigger": "ensure_keys",
+          "reads": "要求有效folder，可新建单层keys再验证",
+          "writes": "只创建目录，无DACL收紧",
+          "lifetime": "目录结果值由调用者拥有",
+          "error": "错误不宣称隔离成功",
+          "common": "目录创建低层已有std::filesystem",
+          "separate": "不等于真实账号ACL配置"
+        },
+        {
+          "trigger": "Git确认到执行",
+          "reads": "每次build/apply/remove前LoadOptions并current==reviewed",
+          "writes": "三注入回调仍分别执行预览/应用/移除",
+          "lifetime": "Dependencies借state/row仅本次同步用例",
+          "error": "变更先git_config_changed，调用不执行",
+          "common": "共享SameConfig已复用",
+          "separate": "不可把review缓存替代每次重读"
+        },
+        {
+          "trigger": "Git WorkspaceAdapter编辑",
+          "reads": "create选template/source和device锁；edit resolve current",
+          "writes": "ShowRecordDialog→context.writer→成功后remember",
+          "lifetime": "before/file是局部值，callback同步；current必须有效",
+          "error": "old/deleted/noncurrent拒绝；无writer固定错",
+          "common": "相同adapter编辑骨架可共用",
+          "separate": "新建的file选择/设备默认与更新CAS保持领域"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_4-Git/L4_4_2-GitCredential.cpp",
+          "line": 25,
+          "detail": "已完整读取 cred::<anonymous-namespace>::consume_line；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_4-Git/L4_4_2-SshKey.cpp",
+          "line": 153,
+          "detail": "已完整读取 cred::resolve_managed_key_path；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_4-Git/L4_4_2-SshKey.cpp",
+          "line": 264,
+          "detail": "已完整读取 cred::resolve_ssh_identity；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_4-Git/L4_4_2-SshKey.cpp",
+          "line": 300,
+          "detail": "已完整读取 cred::ensure_managed_keys_dir；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_4-Git/L4_4_2-SshKey.cpp",
+          "line": 60,
+          "detail": "已完整读取 cred::<anonymous-namespace>::is_reserved_dos_name；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_4-Git/L4_4_3-GitHelperUi.cpp",
+          "line": 24,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::SameConfig；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_4-Git/L4_4_3-GitHelperUi.cpp",
+          "line": 52,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::Dependencies；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_4-Git/L4_4_3-GitProjection.cpp",
+          "line": 18,
+          "detail": "已完整读取 cred::ui::<lambda>；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_4-Git/L4_4_3-GitProjection.cpp",
+          "line": 29,
+          "detail": "已完整读取 cred::ui::<lambda>；下列矩阵包含其实际触发/状态分支。"
+        }
+      ]
+    },
+    {
+      "id": "DD24",
+      "title": "偏好展示和会话默认值",
+      "symbolIds": [
+        "src/pipeline/L3_5-Preferences/L4_5_2-UserSettingsPage.cpp:21:definition:1339",
+        "src/pipeline/L3_5-Preferences/L4_5_2-UserSettingsPage.cpp:60:definition:4969"
+      ],
+      "branches": [
+        {
+          "trigger": "DetailsText",
+          "reads": "选中field、当前session preferences、打包defaults",
+          "writes": "只输出当前/默认/范围/来源",
+          "lifetime": "session由宿主持有，默认加载返回值",
+          "error": "不是读磁盘实时状态；不写配置",
+          "common": "摘要viewmodel可共用",
+          "separate": "当前会话默认不代表已保存文件"
+        },
+        {
+          "trigger": "settings动作",
+          "reads": "edit进入现有FieldDialog；defaults只改session；repair先确认",
+          "writes": "edit SaveUserConfig成功才更新session/通知，defaults无磁盘写",
+          "lifetime": "expected快照绑定此编辑回调",
+          "error": "外部文件变更仍CAS拒绝；repair不是强制覆盖",
+          "common": "现有FieldDialog与SaveUserConfig",
+          "separate": "不能把defaults按钮抽成通用persist配置"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_5-Preferences/L4_5_2-UserSettingsPage.cpp",
+          "line": 21,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::DetailsText；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_5-Preferences/L4_5_2-UserSettingsPage.cpp",
+          "line": 60,
+          "detail": "已完整读取 cred::ui::<anonymous-namespace>::SettingsActions；下列矩阵包含其实际触发/状态分支。"
+        },
+        {
+          "file": "src/pipeline/L3_5-Preferences/L4_5_2-UserSettingsPage.cpp",
+          "line": 41,
+          "detail": "EditPreference复制expected后调用SaveUserConfig，成功才刷新通知。"
+        }
+      ]
+    }
+  ],
+  "resolutions": [
+    {
+      "kind": "function",
+      "id": "src/pipeline/L0-Pre/L0-Cli.cpp:1032:definition:46031",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD01"
+      ],
+      "reason": "CLI负责Windows argv转换、帮助/版本和静态命令路由，不持有GUI消息生命周期；共享编码/命令实现即可。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L0-Pre/L0-Cli.cpp:133:definition:6920",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD01"
+      ],
+      "reason": "repo重复保序，普通values末值覆盖，--name=沿后接值规则；不存在可以无行为变化替换的通用空值parser。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L0-Pre/L0-Cli.cpp:570:definition:26718",
+      "decision": "design-choice",
+      "matrixIds": [
+        "DD02"
+      ],
+      "reason": "secret读取有去BOM/尾CRLF、凭证夹外路径和64KiB限制，不能直接套配置reader；统一有界读取须保持这些预处理和清零责任。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L0-Pre/L0-Cli.cpp:820:definition:37775",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD01"
+      ],
+      "reason": "ai-plan仅写候选JSONL，先参数校验、后计划、再原子文件写；不能与issue/apply合并成同一提交。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L0-Pre/L0-Gui.cpp:41:definition:1640",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD01"
+      ],
+      "reason": "GUI退出必须worker Drain先于日志与COM释放；CLI没有这套依赖，保留入口装配顺序。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L1-Core/L1-GrantEvaluation.cpp:152:definition:5384",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD03"
+      ],
+      "reason": "各action的metadata/operation/model/revision约束可继续复用L1集合判断，Denial类别/次序必须由正式授权层决定。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L1-Core/L1-GrantEvaluation.cpp:55:definition:1823",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD03"
+      ],
+      "reason": "ValidateRequest定义正式执行请求的必需身份和可信UTC；UI缺字段提示不是此接口的替代。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_1-AuditView.cpp:159:lambda:10332",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD04"
+      ],
+      "reason": "该lambda仅比较volume/index文件身份，可提取纯值相等谓词；保护源的双检查/句柄固定必须留save流程。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_1-EditCommands.cpp:33:definition:1808",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD05"
+      ],
+      "reason": "Remember只记白名单元数据字段及前后rev，不留secret值；不能用完整通用撤销快照替换。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_1-EditCommands.cpp:49:definition:2883",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD05"
+      ],
+      "reason": "UndoLast锁内校验新契约/当前rev/唯一历史rev，仅恢复白名单字段；追加成功才pop并重基相邻命令。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_1-FolderModel.cpp:409:definition:22913",
+      "decision": "design-choice",
+      "matrixIds": [
+        "DD06"
+      ],
+      "reason": "已使用JsonlReader；契约读取在Next结束后未检查in.bad，而load_grants会检查。统一读取器若补读失败拒绝将改变当前行为，应单列IO错误政策，不能伪称等价替换。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_1-FolderModel.cpp:664:definition:33597",
+      "decision": "design-choice",
+      "matrixIds": [
+        "DD06"
+      ],
+      "reason": "max_rev扫描是writer锁内CAS前置，确实缺失可视空、坏对象不可跳，但Next结束后也未检查in.bad；抽取前需决定完整读取失败如何上报，不能把部分前缀当可靠最大rev。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp:153:lambda:9501",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD07"
+      ],
+      "reason": "重复元组排序的后缀提取可共享小原语，仍按长度/值/base顺序；不能变为全键词法排序。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp:490:definition:27692",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD08"
+      ],
+      "reason": "本函数读取OS当前时区并结合tm_isdst出显示标签，不是严格时间解析或历史时区规则引擎。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_1-NetworkView.cpp:119:definition:4562",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD08"
+      ],
+      "reason": "链接去重、safe host事实可共享；secret/hidden过滤与明确SSH copy_only能力不能消失。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_1-NetworkView.cpp:21:definition:555",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD08"
+      ],
+      "reason": "DNS/IP字面值校验可独立共享给SSH展示，拒绝option和host:port且允许末点；不能直接用HTTP URL校验器替代。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-AppActions.cpp:13:lambda:723",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD10"
+      ],
+      "reason": "静态AppFeatures已集中功能元数据，校验六项/唯一id-page-command后缓存；再建注册表只会制造重复来源。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-AuditDialog.cpp:62:definition:4494",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD04"
+      ],
+      "reason": "ExportPage的同步确认/页面快照/源保护保存已经分层，文件选择器可复用但整个导出不应并入普通Save。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp:117:definition:5457",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD09"
+      ],
+      "reason": "自定义字段对话可用MakeEditableField减少投影初始化重复，key声明/保护与实际JSON类型验证保持回调。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp:309:definition:19717",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD09"
+      ],
+      "reason": "ReadContractFieldValue已是共享转换，后续可拆无HWND草稿合并器；必须保留guide只当前步/折叠高级值和enum未选移除。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp:370:definition:22901",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD09"
+      ],
+      "reason": "ValidGuide校验每一步引用存在且步内不重复，允许同字段出现在不同步骤；通用集合唯一判定不能扩大拒绝范围。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp:384:definition:23561",
+      "decision": "design-choice",
+      "matrixIds": [
+        "DD09"
+      ],
+      "reason": "BuildFields有统一控件工厂但混有操作能力/引用/生成器/删除政策；下一层应拆描述数据与绑定，不直接将所有按钮同质化。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp:596:lambda:41705",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD09"
+      ],
+      "reason": "最小空编号查询可作为repeatable字段族的纯函数复用，添加整组字段和重建控件仍由FieldProc拥有。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp:72:definition:2812",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD07"
+      ],
+      "reason": "RefreshGroups可共享组描述→header绑定，guide step/advanced与普通type_view分组不同，collapsed状态不能重置。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-UiLayers.h:15:definition:680",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD10"
+      ],
+      "reason": "PageLayer::Replace已经集中当前句柄置换；preserve隐藏与destroy释放的含义不同，不能统一销毁。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-WorkspaceContract.cpp:104:definition:11314",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD10"
+      ],
+      "reason": "fallback并集合并readonly/hidden/secret可共用明确合并器，只有缺columns时启用默认这一条件保留。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-WorkspaceContract.cpp:108:lambda:11646",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD10"
+      ],
+      "reason": "缓存打包默认FolderLoad是WorkspaceFolderViewContract私有首用策略，不应和动态用户重载共享缓存。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-WorkspaceContract.cpp:25:lambda:1327",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD10"
+      ],
+      "reason": "逐object键集合的严格JSON重复成员拒绝器可共享，但必须保留parser回调的嵌套push/pop与现有异常。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-WorkspaceContract.cpp:86:definition:9024",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD10"
+      ],
+      "reason": "文件/RCDATA可以共用有限字节结果接口；permission文件双重size检查和其余RCDATA错误码/模块寿命不能省略。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp:149:lambda:12298",
+      "decision": "design-choice",
+      "matrixIds": [
+        "DD10"
+      ],
+      "reason": "引用图需统一可达/安全label事实模型才进一步共享；through/via/project/inverse/recursive不同边界不能折成一个id查询。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_1-AuthResolver.cpp:33:definition:1232",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD02"
+      ],
+      "reason": "resolve_auth已复用find_unique_row；secret resolver可复用同一扫描但保留缺映射/SSH许可/host用户名必需规则。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_1-AuthResolver.cpp:98:definition:4006",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD02"
+      ],
+      "reason": "当前手写唯一扫描可迁移find_unique_row，仍保留credential_not_found/inactive、allow_empty_secret与结果rev/service属性。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_2-EntityWrite.cpp:167:definition:6171",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD05"
+      ],
+      "reason": "sibling历史快照与写前CAS备份生命周期不同；目录创建/copy失败会阻止实体写，不能当尽力日志轮转。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:112:definition:4179",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD11"
+      ],
+      "reason": "普通字段直接field_raw；ssh_key_content走受管路径和文件读取，应共享字段读取策略但不取消special验证。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:1222:lambda:62155",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD11"
+      ],
+      "reason": "此lambda只按contract.file匹配索引，可使用已有collection定位原语；必须保持请求字符串与实际物理集合一致。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:150:definition:5717",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD11"
+      ],
+      "reason": "可以抽纯列宽分配计算；FileFieldValue安全展示、测量截断、minimum/maximum、最后列余量及只变化重绘保留。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:385:definition:16905",
+      "decision": "design-choice",
+      "matrixIds": [
+        "DD11"
+      ],
+      "reason": "按钮能力可移入领域adapter数据，但permission/proxy/git对readonly和current不同，运行pending/owned不等于普通编辑权限。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:440:definition:20664",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD11"
+      ],
+      "reason": "详情值viewmodel可复用，secret可用性/SSH读取/引用/web按钮语义及选行归顶由详情owner管理。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:514:definition:24928",
+      "decision": "design-choice",
+      "matrixIds": [
+        "DD11"
+      ],
+      "reason": "将权限有效与Git当前/scope谓词移出共享主表可解耦；必须保留所有非0非1scope与obj.value类型异常。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:578:definition:28080",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD11"
+      ],
+      "reason": "详情控件创建可以复用字段描述builder；secret/network/reference/web按钮规则和DestroyDetail后句柄所有权留宿主。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:63:lambda:2199",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD11"
+      ],
+      "reason": "towlower明确宽字符locale转换，不能为了统一helper换成ASCII大小写规则。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:647:definition:31913",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD11"
+      ],
+      "reason": "collection顺序/去重可复用查询原语；只有credential_management排序，其他工作区需按请求顺序。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:672:definition:33511",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD11"
+      ],
+      "reason": "ActivateCollection负责overview与明细生命周期、派生字段及父窗同步通知；它是宿主编排而不是通用集合查找。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:722:definition:36035",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD11"
+      ],
+      "reason": "底层RecordList/Button/Label已共用，可继续数据驱动工具栏，但领域专有控件可见性不能由统一布尔吞掉。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:821:definition:42311",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD11"
+      ],
+      "reason": "异步结果失败保留旧view，quiet不变不重建；换load后重新查key避免旧pointer，是刷新所有权边界而非普通reload包装。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_3-NetworkDialog.cpp:116:definition:4781",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD08"
+      ],
+      "reason": "可复用clipboard writer和选中/可见值收集；网络复制不是secret倒计时清理，也不启动外部工具。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_3-NetworkDialog.cpp:85:definition:2926",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD08"
+      ],
+      "reason": "query+kind+field纯过滤及RecordList已有复用，投影identity必须保留原endpoints索引而非过滤后行号。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_2-Permissions/L4_2_1-Grants.cpp:414:definition:15090",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD06"
+      ],
+      "reason": "grant事件需要一issue至多一revoke、不可变字段和prev/time链一致，不能用普通maxrev选择替代。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_2-Permissions/L4_2_1-Grants.cpp:548:definition:19857",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD06"
+      ],
+      "reason": "文件字节/JSONL词法已可共享，单grant文件必须对坏行、IO和BuildGrants失败保持不同错误及物理tail。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_2-Permissions/L4_2_1-Grants.cpp:622:definition:22421",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD06"
+      ],
+      "reason": "设备分区canonical十六进制文件名和拒绝非regular属于授权存储契约，不可用任意*.jsonl枚举替代。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_2-Permissions/L4_2_1-Grants.cpp:660:definition:24199",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD06"
+      ],
+      "reason": "目录聚合检查跨分区重复与归属，故意不产生全局tail；必须让writer锁目标设备分区。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_2-Permissions/L4_2_3-GrantScopeDialog.cpp:113:lambda:5824",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD12"
+      ],
+      "reason": "编号字段收集可复用数组转换；候选随后必须通过grant_scope_subset与routeScope Missing检查。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_2-Permissions/L4_2_3-GrantScopeDialog.cpp:127:definition:7065",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD12"
+      ],
+      "reason": "ApplyScope成功才写draft/accepted和关窗，失败不更新；这是可编辑上限收窄而不是正式签发。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_2-Permissions/L4_2_3-GrantScopeDialog.cpp:55:definition:2178",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD12"
+      ],
+      "reason": "available/selected驱动checkbox列表为可共用UI原语，选择行身份和调用方范围政策不在工厂内。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_2-Permissions/L4_2_3-GrantScopeDialog.cpp:97:definition:4155",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD12"
+      ],
+      "reason": "数组到编号字段/返回数组可共用草稿适配器，临时contract清key仅因未持久化，最终范围仍在领域验证。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp:140:definition:7517",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD13"
+      ],
+      "reason": "RenewalPlan以permission_within和binding一致为续期上限，revoke禁止；不是一般ID查找。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp:167:definition:8858",
+      "decision": "design-choice",
+      "matrixIds": [
+        "DD13"
+      ],
+      "reason": "Buttons适合使用领域能力viewmodel，必须保留writable/candidate索引/revoke/时效条件，不能由控件selected统一判定。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp:184:definition:10044",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD13"
+      ],
+      "reason": "Replan先丢旧scope并按新authority/issuer/partition重建候选，保留选中意图但不保留旧授权上限。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp:223:definition:12318",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD13"
+      ],
+      "reason": "投影计数/安全文字可分层共用，但revoked/expired/pending优先顺序、分区filter和选中最新issued留权限域。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp:279:definition:15921",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD13"
+      ],
+      "reason": "Reload分别读资料、grant目录与各分区tail，不可把store和来源可信性折成一个cached ok。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp:322:definition:18559",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD13"
+      ],
+      "reason": "成功结果报告与刷新广播可以提取壳；actual applied、selected grant和两个目录广播依然是权限用例语义。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp:350:definition:20468",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD13"
+      ],
+      "reason": "ChooseScope只有候选key匹配才重用旧scoped_event，取消不改；不能通用保留上次表单值。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp:434:lambda:26179",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD13"
+      ],
+      "reason": "human回调在确认后再次加载资料/时间调用issue_human_permission，重复和validation分别反馈，不能直接append事件。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp:492:lambda:30114",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD13"
+      ],
+      "reason": "model子集谓词可使用共享集合包含，有限计划不可把空模型当无限；差异留领域错误。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp:538:lambda:33509",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD13"
+      ],
+      "reason": "HTTP关联只CAS更新正确binding文件成功后广播，仍要求后续签发；与签发授权不能合并。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDuration.h:35:definition:2247",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD14"
+      ],
+      "reason": "可拆纯DurationChoice计算器，15项索引/8位数字/cap与permanent确认语义保留；FormatUtc既有共享不再计一次。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionForms.cpp:77:definition:4575",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD14"
+      ],
+      "reason": "预览draft故意不代表已通过完整校验/签发，输入缺失只更新提示，不能复用成提交函数。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionProjection.cpp:139:definition:11613",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD15"
+      ],
+      "reason": "独立presentation元数据采用普通FieldDialog/writer已共用；可抽缺失声明初始化，不触碰grant事件。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionProjection.cpp:158:lambda:13945",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD15"
+      ],
+      "reason": "保存callback重验grant存在，再创建独立目录和CAS元数据；不能把grant确认时状态或旧store当永久有效。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionProjection.cpp:29:definition:1782",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD13"
+      ],
+      "reason": "PermissionState只有展示用四态，revoke优先于过期；不能代替正式allow包含身份/epoch/constraint。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_1-GatewayConfig.cpp:63:definition:3751",
+      "decision": "design-choice",
+      "matrixIds": [
+        "DD16"
+      ],
+      "reason": "static route candidates与Node/Broker规则有多处事实相同，可共享关系事实和测试向量；候选成功不授权，scope/model/read时序应先统一协议。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_1-ServiceApi.cpp:280:definition:10259",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD17"
+      ],
+      "reason": "同一body解码器已被模型检查和请求构造消费，解码预算/非法padding规则可继续集中；错误类别保留。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_2-Broker.cpp:291:lambda:11565",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD18"
+      ],
+      "reason": "清理保存的四环境值及本次password顺序绑定RunGitLsRemote，不能移动到共享普通字符串析构改变父环境。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerAuth.cpp:110:definition:3361",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD18"
+      ],
+      "reason": "严格字段类型读取可抽原语，auth五字段白名单/version/time/nonce/proof政策仍属于签名协议。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerAuth.cpp:201:definition:6793",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD18"
+      ],
+      "reason": "FindBinding完整筛选run/resource/state/device/time/operation/profile后要求唯一，返回最后具体失败原因；不能直接用UI候选表替换。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerAuth.cpp:301:definition:10811",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD18"
+      ],
+      "reason": "BCrypt资源释放可以共用owner，算法HMAC标志/长度上限/hex输出和签验共用入口保留；不可替换成普通hash。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerHttpUseCase.cpp:129:definition:6752",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD19"
+      ],
+      "reason": "stream状态需要head接受→有界raw chunks→redactor Finish→end接受，所有失败Abort；缓冲模式不能替代已发送状态机。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerHttpUseCase.cpp:165:lambda:9186",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD19"
+      ],
+      "reason": "on_chunk依赖外层head_accepted/stopped/redactor/sink状态并计原始字节；属于同一流事务，不能成为不带上下文的通用字节回调。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerHttpUseCase.cpp:214:definition:11765",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD19"
+      ],
+      "reason": "缓冲collect依赖transport spec上限、整段脱敏后返回；与流式的错误帧和sink寿命不同，只有过滤/audit可共用。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerHttpUseCase.cpp:89:definition:4803",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD19"
+      ],
+      "reason": "UrlPathForAudit只截query用于日志；现有输入是已构建URL，不是通用安全解析器，不能拿来判断允许请求路径。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_2-Gateway.mjs:104:lambda:4587",
+      "decision": "design-choice",
+      "matrixIds": [
+        "DD20"
+      ],
+      "reason": "Node入口是阶段装配：路由/placeholder→body→重查reference→授权→secret准备→连接；统一跨语言需显式协议矩阵，不能照搬Broker。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayAuthorization.mjs:116:definition:5931",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD20"
+      ],
+      "reason": "正式Node gate有route model→identity→binding→CLI grant顺序和具体audit，仅条件满足才能prepareUpstream。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayAuthorization.mjs:24:lambda:1775",
+      "decision": "design-choice",
+      "matrixIds": [
+        "DD20"
+      ],
+      "reason": "Node binding含model重复/词法、scope/placement明确检查；Broker候选诊断不同，需先统一哪些为协议一致条件。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayAuthorization.mjs:63:lambda:3665",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD20"
+      ],
+      "reason": "identity设备/capability事实与候选层重复，可共享只读事实投影；每请求现读及错误码仍由正式gate负责。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayAuthorization.mjs:82:lambda:4520",
+      "decision": "design-choice",
+      "matrixIds": [
+        "DD20"
+      ],
+      "reason": "grantCheck当前只以parsed.allow===true决定成功，没有独立校验process.status；是否追加exit-code一致性属于行为决策不能暗改。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayPreparation.mjs:6:definition:561",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD20"
+      ],
+      "reason": "direct取secret并校验endpoint/path，proxy只桥接placeholder；不能为了共用构造把两模式secret所有权合并。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayReferences.mjs:14:definition:1038",
+      "decision": "design-choice",
+      "matrixIds": [
+        "DD20"
+      ],
+      "reason": "reference facts反复比较非secret版本/模型/端点，能共享不可变事实结构；跨文件原子快照是否增加需设计而非删重。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayRequest.mjs:51:lambda:2700",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD21"
+      ],
+      "reason": "authOk是路由占位串精确比较，明确不是AI身份认证；不能将其复用替代authorizeRoute。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayRequest.mjs:62:lambda:3163",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD21"
+      ],
+      "reason": "有界流收集可以抽回调拥有chunks的helper，但超限413/destroy与end/error只settle一次由Promise保证。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayRequest.mjs:76:lambda:3610",
+      "decision": "design-choice",
+      "matrixIds": [
+        "DD21"
+      ],
+      "reason": "Node坏JSON返回缺失空串，重复键后值；C++模型证据更严格。统一前须选择坏输入语义，不能直接换parser。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_2-GatewaySnapshot.mjs:11:lambda:732",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD06"
+      ],
+      "reason": "snapshotFor以文件stamp缓存，坏行标invalid而保留解析行供宽松查询；并非C++授权事件链的可信store。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_2-GatewaySnapshot.mjs:38:lambda:2147",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD06"
+      ],
+      "reason": "契约wildcard匹配事实可共享测试与纯函数，显式文件/模式冲突和Node路径安全检查仍保留。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_2-GatewaySnapshot.mjs:65:lambda:3656",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD06"
+      ],
+      "reason": "load跨集合同id含墓碑也拒绝，strict才要求全文件valid，异常null；不能用首个active记录替代。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_2-WinHttpTransport.cpp:66:definition:2357",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD22"
+      ],
+      "reason": "两次WinHTTP查询有上界和明确false可抽WinAPI查询壳，原header还要Parse/Filter，不能直接转发。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_3-GatewayController.cpp:28:definition:1602",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD16"
+      ],
+      "reason": "状态码→本地化说明可作为集中字典，共同unknown文案不是状态事实，不能改变运行开关判断。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_4-GatewayEditor.cpp:110:lambda:8722",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD16"
+      ],
+      "reason": "只在换choice/新建时替换references并重置模型，未列字段留base；generic save不能盲目覆盖配置。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_4-GatewayEditor.cpp:74:definition:4855",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD16"
+      ],
+      "reason": "guide结构和控件已经共用，剩余可抽Field/Step构造；稳定choice、routes单条前提和save回调仍属于中转。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_4-ServiceApiDialog.cpp:228:lambda:9761",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD16"
+      ],
+      "reason": "可统一最小字段投影工厂，但auth fallback空、headers array与嵌套绑定必须参数显式而非猜默认。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_4-Git/L4_4_2-GitCredential.cpp:25:definition:1036",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD23"
+      ],
+      "reason": "Git credential操作行和key=value协议有独特保序/重复/空行政策，通用option parser不能替代。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_4-Git/L4_4_2-SshKey.cpp:153:definition:5036",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD23"
+      ],
+      "reason": "安全key名、keys目录、regular/reparse和canonical directchild组成完整边界；一个path_exists_without_reparse不足。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_4-Git/L4_4_2-SshKey.cpp:264:definition:8448",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD23"
+      ],
+      "reason": "已有resolve_managed_key_path被复用；SshIdentity装配可保持薄层，machine故意不判，由外层placement负责。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_4-Git/L4_4_2-SshKey.cpp:300:definition:9629",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD23"
+      ],
+      "reason": "ensure_keys只创建/校验目录且继承权限，没有设置DACL；不能当隔离账号权限准备成功。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_4-Git/L4_4_2-SshKey.cpp:60:definition:1720",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD23"
+      ],
+      "reason": "DOS保留设备名判定是可复用纯Windows文件名原语，扩到其他路径前应保留stem/dot/大小写规则。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_4-Git/L4_4_3-GitHelperUi.cpp:24:definition:1310",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD23"
+      ],
+      "reason": "SameConfig已用于三个Git阶段，保持每次LoadOptions后与reviewed JSON精确比较；不必重新造snapshot框架。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_4-Git/L4_4_3-GitHelperUi.cpp:52:definition:3483",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD23"
+      ],
+      "reason": "三个依赖回调各自先SameConfig再build/apply/remove，实际执行不同且捕获仅同步有效；保留显式命令意图。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_4-Git/L4_4_3-GitProjection.cpp:18:lambda:1017",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD23"
+      ],
+      "reason": "通用编辑adapter壳可共用create/edit+writer/remember回调，但Git设备锁、实际source文件和current限制保留。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_4-Git/L4_4_3-GitProjection.cpp:29:lambda:2060",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD23"
+      ],
+      "reason": "writer成功后且非create才Remember，顺序决定撤销历史正确；不能把Remember挪到通用预校验。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_5-Preferences/L4_5_2-UserSettingsPage.cpp:21:definition:1339",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DD24"
+      ],
+      "reason": "偏好详情可共用字段摘要viewmodel，current/session default来源文字和width单位不同仍由偏好域提供。",
+      "proposal": "将矩阵共同部分作为候选接口，保留separate列；先补明确输入/错误真值表和现有消费者测试，再迁移，当前不改产品。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_5-Preferences/L4_5_2-UserSettingsPage.cpp:60:definition:4969",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DD24"
+      ],
+      "reason": "defaults仅改session，edit才CAS持久化，repair先明确确认；不能统一成所有按钮都save。",
+      "proposal": "保持该领域分支和现有共享入口；以后修改须按矩阵边界验收。",
+      "remainingEvidence": []
+    }
+  ],
+  "designQuestions": [
+    {
+      "id": "DQ-DATA-01",
+      "question": "有限文件读取应如何按数据类型表达策略，既集中容量检查又保留secret预处理与资源错误？",
+      "alternatives": [
+        "小型read_bytes结果＋调用方独立预处理/错误映射",
+        "按数据类别构造不可变读取策略，明确容量与BOM/尾行规则"
+      ],
+      "affectedIds": [
+        "src/pipeline/L0-Pre/L0-Cli.cpp:570:definition:26718",
+        "src/pipeline/L2-Common/L2_3-WorkspaceContract.cpp:86:definition:9024"
+      ]
+    },
+    {
+      "id": "DQ-DATA-02",
+      "question": "公共字段/主表是否改为领域提供能力与可见性viewmodel，再由统一宿主渲染？",
+      "alternatives": [
+        "只提取现有纯谓词，保持现有宿主分支",
+        "扩展WorkspaceAdapter输出字段/动作能力，宿主不解释业务标记"
+      ],
+      "affectedIds": [
+        "src/pipeline/L2-Common/L2_3-FieldDialog.cpp:384:definition:23561",
+        "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp:149:lambda:12298",
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:385:definition:16905",
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:514:definition:24928",
+        "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp:167:definition:8858"
+      ]
+    },
+    {
+      "id": "DQ-DATA-03",
+      "question": "C++/Node模型、binding与结果成功条件的现有差异，是否先形成统一协议真值表后逐入口迁移？",
+      "alternatives": [
+        "维持现行差异并共用反例，明确各入口能力",
+        "选定严格统一输入/退出码语义，按行为变更迁移而不是等价重构"
+      ],
+      "affectedIds": [
+        "src/pipeline/L3_3-Proxy/L4_3_1-GatewayConfig.cpp:63:definition:3751",
+        "src/pipeline/L3_3-Proxy/L4_3_2-Gateway.mjs:104:lambda:4587",
+        "src/pipeline/L3_3-Proxy/L4_3_2-GatewayAuthorization.mjs:24:lambda:1775",
+        "src/pipeline/L3_3-Proxy/L4_3_2-GatewayAuthorization.mjs:82:lambda:4520",
+        "src/pipeline/L3_3-Proxy/L4_3_2-GatewayReferences.mjs:14:definition:1038",
+        "src/pipeline/L3_3-Proxy/L4_3_2-GatewayRequest.mjs:76:lambda:3610"
+      ]
+    },
+    {
+      "id": "DQ-DATA-04",
+      "question": "普通契约和writer最大修订扫描的IO错误应如何与严格授权读取统一上报？两处当前没有结束后的in.bad检查，需单列失败政策。",
+      "alternatives": [
+        "先定义read-failed结果并拒绝部分文件，再统一调用者错误映射",
+        "先保留旧接口适配层，新增显式完整读取结果，分批迁移调用方"
+      ],
+      "affectedIds": [
+        "src/pipeline/L2-Common/L2_1-FolderModel.cpp:409:definition:22913",
+        "src/pipeline/L2-Common/L2_1-FolderModel.cpp:664:definition:33597"
+      ]
+    }
+  ],
+  "limits": [
+    "未执行产品、provider请求、真实账号/ACL或UI；已有测试存在不作为本次运行成功。",
+    "动态调度、Win32窗口消息和外部文件竞争不能靠静态代码证明没有缺陷；这里只据已读分支确定复用边界。",
+    "shared-core表示限定片段具备设计复用条件，不表示已实现，也不自动批准把整段业务流程合并。"
+  ]
+}

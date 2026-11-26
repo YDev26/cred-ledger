@@ -1,0 +1,24 @@
+# Windows 批处理必须使用 CRLF，避免克隆后因 LF 换行无法执行
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Git 钩子 / POSIX 脚本 / Python 工具保持 LF
+scripts/git-hooks/* text eol=lf
+scripts/dev/git-hooks/* text eol=lf
+scripts/**/*.sh text eol=lf
+scripts/**/*.py text eol=lf
+src/legacy/*.py text eol=lf
+
+# 固定 npm 运行包保持发布字节，保留上游行尾及文档空白；自有代码仍检查空白。
+src/vendor/proxy-agents/node_modules/** -text -whitespace
+
+# 凭证台账是 JSONL，一行一条；保持 LF，避免跨机合并时行尾漂移
+creds/*.jsonl text eol=lf
+creds/manifest.json text eol=lf
+
+# 合成发布夹具按固定 LF 字节验证摘要与可复现输出。
+tests/fixtures/fleet-public/*.json text eol=lf
+tests/fixtures/fleet-public/*.jsonl text eol=lf
+
+# PowerShell 5.1 使用 UTF-8 BOM 与 CRLF，避免中文注释按本机 ANSI 解码。
+*.ps1 text eol=crlf

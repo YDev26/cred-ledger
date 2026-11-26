@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "status": "review-before-implementation",
+  "principle": "当前34个机会方向归并为10组，尚非10个可立即实施的任务；先补深审与行为矩阵，再设计最终接口。已有5项实施不重复计算，暂保留项允许用户提出更好设计。",
+  "workstreams": [
+    {
+      "id": "U01", "title": "JSON读取、文本替换与小型集合原语",
+      "opportunityIds": ["CF08", "CR-RT01", "CR-RT02", "CR-RT03", "CR-RT04"],
+      "previousProposals": [],
+      "nextReview": "先核对RequestId复用json_string；再固定字符串缺失/空值/类型错误的策略矩阵。Redact与ReplaceAll需先决定私有共享落点，Contains等一行表达式单独评估抽象成本。",
+      "holdReason": "同义表达式不一定值得新增公共API；严格与宽松读取不能混成同一默认策略。",
+      "verificationFocus": "非对象、缺字段、null、空串、含分隔符、空模式、重叠替换、类型错误与输出参数保留。"
+    },
+    {
+      "id": "U02", "title": "字段路径分类及访问限制匹配",
+      "opportunityIds": ["CF02", "CF03", "CP01"],
+      "previousProposals": ["UI-02"],
+      "nextReview": "把路径分类与匹配真值表集中，确认直接键、JSON Pointer、字面子路径和数字星号的差异后设计公共只读原语。",
+      "holdReason": "hidden、secret、readonly是不同规则；不能借共享改变可见、可搜、可复制或可写范围。",
+      "verificationFocus": "斜杠字面键、~0/~1、非法转义、secret-*与子路径、派生只读前置条件、PermissionProjection的不同hidden规则。"
+    },
+    {
+      "id": "U03", "title": "文件读取与JSONL遍历",
+      "opportunityIds": ["CF04", "CF07", "CR-RT06"],
+      "previousProposals": ["FR05"],
+      "nextReview": "先逐消费者列容量、首行/全文件、BOM/换行、缺失/空文件/失败语义；考虑小型字节读取和带明确策略的行迭代，不提前统一schema。",
+      "holdReason": "Gateway读前上限、偏好读后上限、SSH 256KiB及授权读取政策不同；收紧上限属于行为变更。",
+      "verificationFocus": "边界尺寸、读中增长/失败、原字节CAS、错误代码、空白行、BOM、CRLF和禁止半成品成功。"
+    },
+    {
+      "id": "U04", "title": "日志路径、轮转与审计构造",
+      "opportunityIds": ["CF01", "CF05", "CP11"],
+      "previousProposals": ["FR07"],
+      "nextReview": "日志路径先委托已有来源；分别设计无锁业务状态的单备份轮转，以及保持调用者身份/资源字段的审计构造。",
+      "holdReason": "诊断日志可尽力失败，授权审计有业务义务；Log的关流/重开和互斥不得转移到通用文件工具。",
+      "verificationFocus": "环境来源优先级、恰好上限、备份失败、流重开、审计字段/清洗和调用顺序。"
+    },
+    {
+      "id": "U05", "title": "查询、引用显示、字段与设备投影",
+      "opportunityIds": ["CF10", "CP09", "CP10", "CP12", "CP13"],
+      "previousProposals": ["FR06", "UI-03"],
+      "nextReview": "明确唯一查询与墓碑规则；先整理契约字段、来源身份和安全标签，再收敛投影初始化与把领域筛选交给adapter。",
+      "holdReason": "昵称不是稳定ID，标签保护差异需单独修正；权限有效期、Git历史、无效scope和类型异常不能因统一展示而改变。",
+      "verificationFocus": "多来源/重复ID/空ID、借用指针寿命、隐藏秘密标签、历史开关、scope=-1、坏类型和双语显示。"
+    },
+    {
+      "id": "U06", "title": "滚动几何、模态布局与页面创建",
+      "opportunityIds": ["CP02", "CP03", "CP04", "CP05"],
+      "previousProposals": [],
+      "nextReview": "先把消息/事件/草稿/销毁矩阵补全，只提取滚动边界、布局区域或创建选项等纯参数部分；复用现有RunModal/ChildLayout而非重建框架。",
+      "holdReason": "大量Proc仅形状相似；不同定时器、工作任务、焦点及取消策略仍需深审。",
+      "verificationFocus": "反向滚动、固定底栏、DPI、隐藏字段、失焦、取消一次确认、后台任务销毁与重复打开。"
+    },
+    {
+      "id": "U07", "title": "文件选择器及执行路径事实查询",
+      "opportunityIds": ["CF06", "CP08"],
+      "previousProposals": [],
+      "nextReview": "核对已有PickDataFile/executable_directory可扩展范围，将过滤项与结果转换参数化；保留各调用者错误提示和成功后的刷新。",
+      "holdReason": "独立宿主的链接边界和失败约定不同；公共选择器不能自动触发领域写入。",
+      "verificationFocus": "取消、空结果、COM释放、Unicode长路径、工作目录无关性、资源缺失错误。"
+    },
+    {
+      "id": "U08", "title": "进程I/O、句柄和秘密生命周期",
+      "opportunityIds": ["CF09", "CR-RT07", "CR-RT08"],
+      "previousProposals": ["FR08", "RT01", "RT02", "RT03"],
+      "nextReview": "分别画资源所有权与终止策略；可先复用现有WIL或私有脚本I/O，秘密清理只借用当前对象；环境块作为独立行为设计。",
+      "holdReason": "停止观察不等于终止进程；stdin继承/EOF、空句柄/INVALID_HANDLE_VALUE、秘密副本及错误保存顺序不可统一成万能执行器。",
+      "verificationFocus": "双管道排空、输入失败、取消/超时、错误码保留、只关闭一次、父环境不变与不增加秘密副本。"
+    },
+    {
+      "id": "U09", "title": "跨语言协议事实、授权与profile能力",
+      "opportunityIds": ["CR-RT05", "CR-RT09", "CR-RT10", "CR-RT11"],
+      "previousProposals": [],
+      "nextReview": "先补C++/Node/PowerShell共同反例和可信输入矩阵，再评估共享资料表/解析事实；候选显示不替代每请求最终授权。",
+      "holdReason": "重复键、Opaque/Missing、scope、SID/PID所有权和设备/来源优先级存在实际协议差异，需要专门决策。",
+      "verificationFocus": "坏JSON/重复键、模型证据、精确路由、签名/修订/时效、未知profile、不可扩大权限。"
+    },
+    {
+      "id": "U10", "title": "局部图标与GDI绘制小工具",
+      "opportunityIds": ["CP06", "CP07"],
+      "previousProposals": [],
+      "nextReview": "在所属文件内评估尺寸/资源ID参数化和圆角绘制helper；若只减少一行且扩大耦合，则继续保留局部封装。",
+      "holdReason": "不为减少候选数制造全局绘图框架；共享图标句柄与自有画刷/画笔的生命周期不同。",
+      "verificationFocus": "资源ID、尺寸/DPI、LR_SHARED、GDI对象恢复和释放次数、透明边缘。"
+    }
+  ]
+}

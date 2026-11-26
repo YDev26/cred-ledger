@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "status": "implemented-verified",
+  "policy": "按小接口＋领域适配收敛设计，阶段内先保持行为的替换，再单列失败语义修正；原5项实施不重做。阶段顺序不是所有改变已经批准或验证，遇到新的产品取舍先记录再集中讨论。",
+  "stages": [
+    {
+      "id": "R01", "title": "复用已有查询与文本入口", "dependsOn": [],
+      "workstreams": ["U01", "U04", "U05"], "groups": ["A", "C", "E"],
+      "scope": "RequestId/RequestString调用现有json_string，AppContext日志路径委托DefaultLogPath；find_current_row用现有find_unique_row扫描。保留空ID、墓碑参与唯一性和返回原容器借用指针。",
+      "equivalent": "删去同义局部实现，公共入口已存在；不改变路径来源优先级或错误码。",
+      "corrections": [],
+      "checks": ["JSON非对象/缺失/错类型/空串", "日志目录环境来源", "重复ID含墓碑、空ID、指针属于原容器", "相关核心/管线回归"],
+      "exitCriteria": "原实现移除，相关调用者全部迁移，目标构建和限定反例通过。"
+    },
+    {
+      "id": "R02", "title": "字段限制与字面路径匹配", "dependsOn": ["R01"],
+      "workstreams": ["U02"], "groups": ["B", "E"],
+      "scope": "只集中field_matches与既有字面子路径组合谓词；secret/hidden/readonly各自列表与前置限制不变。",
+      "equivalent": "保持~0/~1、数字星号、直接键中斜杠和PermissionProjection特殊hidden规则。",
+      "corrections": [],
+      "checks": ["匹配真值表", "secret-*不扩大为任意后代", "派生只读前置条件", "显式敏感复制仍保留确认/审计/清理"],
+      "exitCriteria": "重复谓词移除，字段可见/可复制/可编辑范围与既有规则一致。"
+    },
+    {
+      "id": "R03", "title": "读取结果与文件维护原语", "dependsOn": ["R01"],
+      "workstreams": ["U03", "U04"], "groups": ["A"],
+      "scope": "按A规格先落地有界原始字节结果与单备份轮转；只迁移容量/失败矩阵已明确的消费者。首行读取、JSONL迭代逐个核对，不统一schema。",
+      "equivalent": "保留原字节、缺失/空文件差异、Log流锁与审计字段；不对无限制消费者强加限额。",
+      "corrections": ["load_contracts/max_rev_for_key完整读取失败拒绝部分结果", "Gateway读取中增长超过既有限额的检测（独立于机械替换）"],
+      "checks": ["容量边界与SIZE_MAX", "打开/属性/读取错误", "读中增长/中断", "原字节CAS", "先关流再轮转和恢复失败"],
+      "exitCriteria": "每个迁移消费者的错误映射明确，故障注入不把部分前缀当成功，原协议回归通过。"
+    },
+    {
+      "id": "R04", "title": "任务与进程资源所有权", "dependsOn": ["R01"],
+      "workstreams": ["U08"], "groups": ["D"],
+      "scope": "现有WIL owner、ReadTask类型约束/worker票据、私有桌面CLI I/O壳逐项迁移；错误码先保存后清理。",
+      "equivalent": "释放句柄不意味着终止进程，保持两控制器超时/析构区别；Account stdin EOF与ReferencePrepare继承不混用。",
+      "corrections": ["同步cmd执行部分API失败映射改进另列测试", "显式ChildEnvironment替代父环境暂改属于独立并发行为改进"],
+      "checks": ["null与INVALID_HANDLE_VALUE", "四种结果类型nothrow及throwing T编译反例", "只释放一次", "双管道与stdin模式", "关闭窗口不误杀外部工作"],
+      "exitCriteria": "句柄/线程票据归属可追踪，限定进程/取消反例通过；不得将未测环境改进算成完成。"
+    },
+    {
+      "id": "R05", "title": "模态选项与文件选择器", "dependsOn": ["R02"],
+      "coordination": "若与R04同时修改任务所有权接口，先同步该等价子批的接口；不等待Capture或ChildEnvironment行为修正。ModalOptions自身不依赖进程或环境块。",
+      "workstreams": ["U06", "U07"], "groups": ["B", "D"],
+      "scope": "ModalOptions具名参数，旧签名兼容桥只转发到单一消息循环；文件选择器按现有PickDataFile增加必要过滤参数，几何计算先纯函数化。",
+      "equivalent": "旧窗口类草稿映射由桥保留；栈/堆State、WM_QUIT、焦点/owner恢复仍原样。",
+      "corrections": [],
+      "checks": ["新旧选项相同", "保存失败留窗口/取消一次确认", "嵌套窗口/WM_QUIT", "DPI/滚动固定底栏", "选择取消保持原输出"],
+      "exitCriteria": "所有迁移页面仍调用同一宿主，实际二级窗口及所选UI-smoke通过，无重复消息循环。"
+    },
+    {
+      "id": "R06", "title": "领域投影与安全引用", "dependsOn": ["R02", "R05"],
+      "workstreams": ["U05", "U06"], "groups": ["B", "E"],
+      "scope": "WorkspaceAdapter可见性回调接收原始筛选值，公共主表不解释私有标志；引用沿用file/id并保证快照寿命。",
+      "equivalent": "保留invalid scope、JSON类型异常、各领域历史语义及via/recursive/through不同遍历。",
+      "corrections": ["引用标签secret/hidden泄露路径独立修正", "选择恢复从可变展示字段迁移稳定键时单独比较行为"],
+      "checks": ["scope=0/1/-1/其它值", "同ID跨文件、空/多候选", "标签掩码与显式复制", "via一层/recursive不截断/through防环", "取消不写入"],
+      "exitCriteria": "领域筛选迁移后主表只调用adapter，稳定身份及访问限制反例通过。"
+    },
+    {
+      "id": "R07", "title": "跨语言协议失败矩阵", "dependsOn": ["R03", "R04"],
+      "workstreams": ["U01", "U09"], "groups": ["C"],
+      "scope": "统一输入/成功判据反例，保留身份来源；先实现明确错误修正，再评估模型/profile事实共享，不建跨进程逐字符RPC。",
+      "equivalent": "命名/字符原语可共享，最终授权始终逐请求重验，平台传输适配不合并。",
+      "corrections": ["grantCheck必须兼顾进程结果与显式allow", "stream:null明确作为非法输入", "坏JSON/重复键/模型证据的差异按统一协议迁移"],
+      "checks": ["非零退出但stdout allow", "结果非对象/非布尔", "null/重复键/坏JSON", "模型wire与修订变化", "授权链序和流start/chunk/end/error"],
+      "exitCriteria": "固定机器错误和无秘密输出，C++/Node共同反例通过，无真实provider调用。"
+    },
+    {
+      "id": "R08", "title": "局部绘图及低收益重复复核", "dependsOn": ["R05", "R06"],
+      "workstreams": ["U10"], "groups": ["B"],
+      "scope": "图标/圆角仅在所属模块内参数化；低收益小包装可保留，把理由留在讨论表。",
+      "equivalent": "LR_SHARED与自有GDI资源分开，保留透明、DPI和既有视觉。",
+      "corrections": [],
+      "checks": ["资源ID/尺寸/DPI", "GDI选回旧对象和释放", "真实截图与无额外全局耦合"],
+      "exitCriteria": "只接受有第二个实际消费者且减重复收益明确的抽取；不以候选归零衡量完成。"
+    }
+  ]
+}

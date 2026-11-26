@@ -1,0 +1,17 @@
+// 产品资源装配清单：图标用 ICON，界面契约/固定双语文案用稳定编号 RCDATA 嵌入 EXE。
+// 编号与 WorkspaceResource 的映射须一致；权限 definition 有单独随包文件路径，不在这里补造重复资源。
+#include "pipeline/L2-Common/assets/resource.h"
+IDI_CREDLEDGER ICON "CredLedger.ico"
+
+IDI_CREDLEDGER_PROXY ICON "CredLedgerProxy.ico"
+
+201 RCDATA "credential_management.jsonl"
+202 RCDATA "credential_proxy.jsonl"
+203 RCDATA "git_assistant.jsonl"
+205 RCDATA "user_settings.jsonl"
+206 RCDATA "user_config.jsonl"
+207 RCDATA "ui_text.jsonl"
+208 RCDATA "workspace.jsonl"
+211 RCDATA "ai_workspace.jsonl"
+209 RCDATA "git_templates.jsonl"
+210 RCDATA "setup-guide.jsonl"

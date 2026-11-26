@@ -1,0 +1,23 @@
+{"v":1,"kind":"object","id":"git_assistant","label":{"zh-CN":"Git 助手","en-US":"Git Assistant"},"adapter":"git_assistant"}
+{"v":1,"kind":"field","id":"git_assistant.workspace.name","key":"name","label":{"zh-CN":"自定义昵称","en-US":"Custom nickname"},"type":"string","access":"read_only","view":["list","details"],"group":"workspace","required":false,"sensitive":false}
+{"v":1,"kind":"field","id":"git.workspace_name","key":"git_name","label":{"zh-CN":"名称","en-US":"Name"},"type":"string","access":"read_only","view":["details"],"group":"workspace","required":false,"sensitive":false}
+{"v":1,"kind":"field","id":"git_assistant.workspace.function_description","key":"function_description","type":"string","access":"read_only","view":["list","details"],"required":false,"sensitive":false,"label":{"zh-CN":"功能说明","en-US":"Function"},"group":"workspace"}
+{"v":1,"kind":"field","id":"git_assistant.workspace.prerequisites","key":"prerequisites","type":"string","access":"read_only","view":["list","details"],"required":false,"sensitive":false,"label":{"zh-CN":"前置依赖","en-US":"Prerequisites"},"group":"workspace"}
+{"v":1,"kind":"field","id":"git_assistant.workspace.downstream","key":"downstream","type":"string","access":"read_only","view":["list","details"],"required":false,"sensitive":false,"label":{"zh-CN":"后续关联","en-US":"Downstream associations"},"group":"workspace"}
+{"v":1,"kind":"field","id":"git.workspace_scope","key":"git_scope","label":{"zh-CN":"类型","en-US":"Type"},"type":"string","access":"read_only","view":["list","details"],"group":"workspace","required":false,"sensitive":false}
+{"v":1,"kind":"field","id":"git.workspace_repo","key":"git_repository","label":{"zh-CN":"仓库路径","en-US":"Repository"},"type":"path","access":"read_only","view":["list","details"],"group":"workspace","required":false,"sensitive":false}
+{"v":1,"kind":"field","id":"git.workspace_url","key":"url","label":{"zh-CN":"服务地址","en-US":"Service URL"},"type":"string","access":"editable","view":["list","details"],"group":"workspace","required":false,"sensitive":false}
+{"v":1,"kind":"field","id":"git_assistant.workspace.git_status","key":"git_status","type":"string","access":"read_only","view":["list","details"],"required":false,"sensitive":false,"label":{"zh-CN":"配置状态","en-US":"Configuration status"},"group":"workspace"}
+{"v":1,"kind":"field","id":"git_assistant.workspace.id","key":"id","label":{"zh-CN":"唯一标识 ID","en-US":"Unique ID"},"type":"string","access":"read_only","view":["list","details"],"group":"workspace","required":false,"sensitive":false}
+{"v":1,"kind":"field","id":"git_assistant.workspace.note","key":"note","type":"string","access":"read_only","view":["list","details"],"required":false,"sensitive":false,"label":{"zh-CN":"备注","en-US":"Notes"},"group":"workspace"}
+{"v":1,"kind":"field","id":"git.workspace_credential","key":"git_credential","label":{"zh-CN":"绑定凭证","en-US":"Bound credential"},"type":"string","access":"read_only","view":["details"],"group":"main_details","required":false,"sensitive":false}
+{"v":1,"kind":"field","id":"git.repo","key":"repo","label":{"zh-CN":"仓库目录","en-US":"Repository"},"type":"path","access":"editable","view":["details","editor"],"required":false,"sensitive":false}
+{"v":1,"kind":"field","id":"git.folder","key":"folder","label":{"zh-CN":"凭证来源","en-US":"Credential folder"},"type":"path","access":"read_only","view":["list","details"],"required":false,"sensitive":false}
+{"v":1,"kind":"field","id":"git.key","key":"key","label":{"zh-CN":"凭证引用","en-US":"Credential reference"},"type":"string","access":"editable","view":["details","editor"],"required":false,"sensitive":false}
+{"v":1,"kind":"field","id":"git.scope","key":"scope","label":{"zh-CN":"配置范围","en-US":"Scope"},"type":"enum","access":"editable","view":["details","editor"],"required":false,"sensitive":false,"options":["repo","global"]}
+{"v":1,"kind":"field","id":"git.preview_value","key":"preview","label":{"zh-CN":"变更预览","en-US":"Change preview"},"type":"string","access":"read_only","view":["list","details"],"required":false,"sensitive":false}
+{"v":1,"kind":"field","id":"git.global","key":"global","label":{"zh-CN":"全局配置","en-US":"Global configuration"},"type":"boolean","access":"editable","view":["details","editor"],"required":false,"sensitive":false}
+{"v":1,"kind":"action","id":"git.preview","label":{"zh-CN":"预览","en-US":"Preview"},"command":"git.preview"}
+{"v":1,"kind":"action","id":"git.apply","label":{"zh-CN":"应用","en-US":"Apply"},"command":"git.apply"}
+{"v":1,"kind":"action","id":"git.remove","label":{"zh-CN":"移除","en-US":"Remove"},"command":"git.remove"}
+{"v":1,"kind":"action","id":"git.edit","label":{"zh-CN":"编辑选项…","en-US":"Edit options…"},"command":"git.edit"}

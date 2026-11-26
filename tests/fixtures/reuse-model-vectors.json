@@ -1,0 +1,13 @@
+[
+  {"body":"", "nodeModel":"", "cppOk":true, "cppKind":"Missing"},
+  {"body":"{}", "nodeModel":"", "cppOk":true, "cppKind":"Missing"},
+  {"body":"{", "nodeModel":"", "cppOk":false, "cppKind":"Invalid"},
+  {"body":"null", "nodeModel":"", "cppOk":false, "cppKind":"Invalid"},
+  {"body":"[]", "nodeModel":"", "cppOk":false, "cppKind":"Invalid"},
+  {"body":"42", "nodeModel":"", "cppOk":false, "cppKind":"Invalid"},
+  {"body":"{\"model\":null}", "nodeModel":null, "cppOk":false, "cppKind":"Invalid"},
+  {"body":"{\"model\":1}", "nodeModel":null, "cppOk":false, "cppKind":"Invalid"},
+  {"body":"{\"model\":\"\"}", "nodeModel":null, "cppOk":false, "cppKind":"Invalid"},
+  {"body":"{\"model\":\"Model-A\"}", "nodeModel":"Model-A", "cppOk":true, "cppKind":"Known"},
+  {"body":"{\"model\":\"Model-A\",\"model\":\"Model-B\"}", "nodeModel":"Model-B", "cppOk":false, "cppKind":"Invalid"}
+]

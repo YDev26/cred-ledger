@@ -1,0 +1,439 @@
+{
+  "groups": [
+    {
+      "id": "B",
+      "decision": "先收敛精确字段匹配、同步可见性与模态具名选项；不迁移统一主窗口，不合并各领域WndProc。全部为待实施规范，原5项已完成实现不重复计数。",
+      "interfaces": [
+        {
+          "name": "field_or_child_matches",
+          "signature": "bool field_or_child_matches(const std::string& pattern, const std::string& field);",
+          "owner": "src/pipeline/L2-Common/L2_1-FolderModel.h；实现在L2_1-FolderProjection.cpp，与field_matches同模块。",
+          "contract": [
+            "实现严格保持field_matches(pattern,field) || (!field.empty() && field.front()=='/' && field.rfind(\"/\"+pattern+\"/\",0)==0)。只抽取表达式，不规范化字符串、不解码~0/~1。",
+            "field_matches现有规则保持不变：字面相等或数字尾缀星号匹配；secret-*不因子路径规则匹配/secret-1/x。",
+            "secret/hidden/readonly仍是独立集合；readonly的派生字段及引用只读前置分支保持原顺序。",
+            "PermissionProjection::Restricted的hidden只调用field_matches；该不同规则不迁移到新子路径表达式。"
+          ]
+        },
+        {
+          "name": "WorkspaceAdapter.visible",
+          "signature": "struct WorkspaceViewFilter { bool include_history=false; int scope_selection=0; }; std::function<bool(const FolderRow&, const WorkspaceViewFilter&)> visible;",
+          "owner": "src/pipeline/L2-Common/L2_3-WorkspaceAdapter.h；领域回调分别在PermissionProjection.cpp与GitProjection.cpp。",
+          "contract": [
+            "空回调返回视图可见；仅同步读取投影行，不捕获HWND/runtime，不写数据，不作授权判定。",
+            "FolderUi先调用query_folder_rows(*file,{show_deleted})，再adapter.visible(row,{show_deleted,git_scope})，再MatchesFilter和行渲染；短路顺序保持。",
+            "权限回调返回include_history || row.obj.value(\"_permission_effective\",false)。Git回调先排除!include_history && !obj.value(\"_git_current\",false)，然后返回scope_selection==0 || obj.value(\"_git_global\",false)==(scope_selection==1)。",
+            "scope_selection是原始整型控件值，0不筛、1全局、其余非0含-1均非全局，禁止clamp。obj.value缺失false，null/string/number仍按现有nlohmann类型异常传播，不改用json_true。",
+            "只有FolderUi现有权限/Git筛选分支迁移；同文件其余功能展示条件未在本批承诺删除。"
+          ]
+        },
+        {
+          "name": "ModalOptions与RunModal新重载",
+          "signature": "struct ModalGeometry { int width, height, x, y; }; struct ModalOptions { ModalGeometry geometry; bool dialog_messages=true; DWORD extra_style=0; int minimum_content_height=0; ModalDraftOwner draft_owner=ModalDraftOwner::Host; int save_command=0; int cancel_command=IDCANCEL; }; bool RunModal(HWND owner,const wchar_t* class_name,WNDPROC proc,const std::wstring& title,void* parameter,const ModalOptions& options);",
+          "owner": "src/pipeline/L2-Common/L2_3-UiModal.h/.cpp。",
+          "contract": [
+            "geometry四值必须由调用方全部提供，单位仍为屏幕像素；minimum_content_height仍为逻辑尺寸。不要增加默认居中或自动改尺寸策略。",
+            "新重载不根据class_name猜save/cancel。draft_owner==Dialog时忽略宿主save/cancel；Host且save_command==0时不跟踪草稿；Host且save_command!=0时沿用现有通知/关闭确认路径。",
+            "现有位置参数签名暂保留为兼容适配器：仅构造options、查现有7个class登记的save/cancel，然后委托新重载。窗口注册、创建、嵌入、滚动、焦点、消息循环只保留新重载的一份。",
+            "逐消费者迁移完成后删除兼容适配器与class登记表，不并存第二个模态实现。返回bool仍仅代表窗口成功运行，不能当作保存成功。",
+            "保留ToolLayer对原owner启用/焦点恢复、嵌入子窗隐藏/恢复、WM_QUIT重投递、Dialog自行确认草稿、WM_SIZE有限二次布局和滚动逻辑，不引入统一State所有权。",
+            "FieldDialog不是永久Dialog模式：必须保留confirm_dirty_close条件选择；false时原class登记会启用Host的12001/12002。"
+          ]
+        }
+      ],
+      "migrations": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+          "functions": [
+            "is_secret_field",
+            "is_readonly_field",
+            "is_hidden_field"
+          ],
+          "replacement": "将三个any_of的相同尾部匹配表达式委托field_or_child_matches；is_readonly_field前置派生/引用检查不改。",
+          "behavior": "equivalent",
+          "dependsOn": [
+            "B.field_or_child_matches"
+          ]
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp",
+          "functions": [
+            "Restricted"
+          ],
+          "replacement": "只将hidden any_of内的相同表达式委托field_or_child_matches；is_secret_field调用保留。",
+          "behavior": "equivalent",
+          "dependsOn": [
+            "B.field_or_child_matches"
+          ]
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionProjection.cpp",
+          "functions": [
+            "PermissionWorkspaceAdapter"
+          ],
+          "replacement": "提供权限visible回调；不修改本文件Restricted的hidden规则和正式授权判定。",
+          "behavior": "equivalent",
+          "dependsOn": [
+            "B.WorkspaceAdapter.visible"
+          ]
+        },
+        {
+          "file": "src/pipeline/L3_4-Git/L4_4_3-GitProjection.cpp",
+          "functions": [
+            "GitWorkspaceAdapter"
+          ],
+          "replacement": "提供Git current/history及raw scope回调，不改变当前obj.value错误类型行为。",
+          "behavior": "equivalent",
+          "dependsOn": [
+            "B.WorkspaceAdapter.visible"
+          ]
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp",
+          "functions": [
+            "PopulateTable"
+          ],
+          "replacement": "删除该函数内两段workspace名称筛选，改调用adapter.visible；query_folder_rows->领域visible->MatchesFilter->渲染顺序不改。",
+          "behavior": "equivalent",
+          "dependsOn": [
+            "B.WorkspaceAdapter.visible",
+            "B.PermissionWorkspaceAdapter.visible",
+            "B.GitWorkspaceAdapter.visible"
+          ]
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-UiModal.cpp",
+          "functions": [
+            "RunModal",
+            "ModalStyleProc"
+          ],
+          "replacement": "将现有唯一循环移动为options重载；旧签名查class草稿登记并委托。ModalStyleProc接收既有ModalScroll，不能另开第二套draft状态。",
+          "behavior": "equivalent",
+          "dependsOn": [
+            "B.ModalOptions"
+          ]
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp",
+          "functions": [
+            "ShowFieldDialog"
+          ],
+          "replacement": "改调用options重载，原geometry/dialog_messages/style/height逐值迁移；draft_owner仍为state.confirm_dirty_close ? Dialog : Host。Dialog时save=0；Host时按原class登记保持12001/12002，不强行把全部字段窗变成Dialog。",
+          "behavior": "equivalent",
+          "dependsOn": [
+            "B.ModalOptions"
+          ]
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionForms.cpp",
+          "functions": [
+            "Show"
+          ],
+          "replacement": "现有尺寸与最小高度逐值迁移，Host、save_command=13811、cancel_command=13812；保存成功仍由State的结果决定。",
+          "behavior": "equivalent",
+          "dependsOn": [
+            "B.ModalOptions"
+          ]
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-GrantScopeDialog.cpp",
+          "functions": [
+            "EditGrantScope"
+          ],
+          "replacement": "options显式Host、save=15005、cancel=15006；不改变ApplyScope校验、已签发范围及取消后不写行为。",
+          "behavior": "equivalent",
+          "dependsOn": [
+            "B.ModalOptions"
+          ]
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-RouteRequirementDialog.cpp",
+          "functions": [
+            "EditRouteRequirement"
+          ],
+          "replacement": "options显式Host、save=IDOK、cancel=IDCANCEL，保留480逻辑最小高度及现有几何。仅替换该函数现有RunModal调用。",
+          "behavior": "equivalent",
+          "dependsOn": [
+            "B.ModalOptions"
+          ]
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-AuditDialog.cpp",
+          "functions": [
+            "ShowRequestAuditDialog"
+          ],
+          "replacement": "只读窗口options保留Host但save=0、cancel=IDCANCEL；保留独立的取消ReadTask/退订，不能由模态宿主接管后台任务。",
+          "behavior": "equivalent",
+          "dependsOn": [
+            "B.ModalOptions"
+          ]
+        }
+      ],
+      "vectors": [
+        {
+          "input": "pattern=secret, field=/secret/token",
+          "expected": "field_or_child_matches=true；原secret/hidden/readonly集合各自使用"
+        },
+        {
+          "input": "pattern=secret-*, fields=secret-1, secret-0, secret-abc, /secret-1/x",
+          "expected": "依次true,false,false,false；不把数字星号扩成任意嵌套通配"
+        },
+        {
+          "input": "pattern=a~1b, field=/a~1b/x",
+          "expected": "字面前缀匹配true，不把~1解码成/；其他调用field_matches本身仍原规则"
+        },
+        {
+          "input": "PermissionProjection hidden=[name], field=/name/x",
+          "expected": "仍使用本文件field_matches-only规则，不因公共predicate扩大hidden"
+        },
+        {
+          "input": "权限include_history=false；_permission_effective分别true,false,缺失",
+          "expected": "依次显示、不显示、不显示；include_history=true时不读取此值并显示"
+        },
+        {
+          "input": "Git scope_selection=0,1,2,-1；_git_global=true/false",
+          "expected": "0全部；1仅true；2与-1仅false；不把-1钳制为0"
+        },
+        {
+          "input": "_git_global或_permission_effective=null/字符串/数值，且该分支实际读取",
+          "expected": "保留原obj.value<bool>类型异常；短路未读取时不新增异常"
+        },
+        {
+          "input": "options Host/save=0；Host/save!=0；Dialog/save!=0",
+          "expected": "分别无宿主草稿跟踪、既有通知/确认、只由dialog负责；不双重确认"
+        },
+        {
+          "input": "嵌入工具窗创建失败/成功后返回，owner原先禁用",
+          "expected": "按原实现还原被隐藏子控件；不擅自启用owner；不新增顶层窗口"
+        },
+        {
+          "input": "嵌套消息循环收到WM_QUIT",
+          "expected": "原退出码重投递外层，不吞进程退出"
+        },
+        {
+          "input": "敏感值显式复制并确认/取消",
+          "expected": "保留CopyFileField确认、gui-copy审计、序列号清理；禁止泄入搜索、标签、普通复制"
+        }
+      ],
+      "deferred": [
+        {
+          "item": "所有WndProc统一函数",
+          "reason": "栈/堆State、异步观察、秘密清零、退订和取消次序不同，继续复用宿主而不合并业务消息过程。"
+        },
+        {
+          "item": "自动布局DSL、领域控件全量声明",
+          "reason": "先完成visible和ModalOptions小范围迁移；只有新增两个以上等价消费者才扩大接口，不先建框架。"
+        },
+        {
+          "item": "将scope规范为枚举或统一坏JSON为false",
+          "reason": "会改变-1与错误类型行为，必须单列行为修正，不纳入等价迁移。"
+        },
+        {
+          "item": "其余class登记消费者",
+          "reason": "每个实际RunModal调用均需逐值迁移；旧适配器保留到ServiceApiDialog、AiHttpDialog、PreferenceEditor、History/Raw/Network等调用全部覆盖后才删除，禁止假称上述样本已覆盖所有调用。"
+        }
+      ],
+      "risks": [
+        "ModalOptions.geometry无默认居中，所有旧调用必须保持原像素/逻辑尺寸区分；不得把minimum_content_height再缩放一次。",
+        "可见性回调不得移到后台线程或捕获短命State；false仅影响视图，不可据此改变授权。",
+        "Win32结构与std::function添加可能影响复制路径；现有WorkspaceAdapter按值捕获project的后台代码必须仍只捕获所需窄回调。",
+        "静态等价结论仍须现有permissions/git/proxy/guided/scroll合成测试，不引用历史PASS代替当前验证。"
+      ]
+    },
+    {
+      "id": "E",
+      "decision": "先复用FileReferenceTarget与唯一查询，标签仅共享公开可读性判据，不统一不同文本转换或显示格式。跨来源显式保存目录；隐私保护修正与稳定选择键迁移分别标correction。",
+      "interfaces": [
+        {
+          "name": "same_file_reference",
+          "signature": "bool same_file_reference(const FileReferenceTarget& left, const FileReferenceTarget& right);",
+          "owner": "src/pipeline/L2-Common/L2_3-WorkspaceFields.h/.cpp",
+          "contract": [
+            "比较left.file==right.file && left.id==right.id，忽略label；仅比较同一FolderLoad来源内的目标，不自动规范化路径、不在比较时读磁盘。",
+            "跨目录调用者必须另存原来源目录并分别比较，不能因两个file/id相同就视为同记录。保持FileReferenceTarget布局，不增加source字段造成全图重构。",
+            "选择器沿用现有ChooseFileReference返回bool和输出参数；空/取消不修改selected，单候选仍自动选择，多候选仍弹现有菜单。"
+          ]
+        },
+        {
+          "name": "is_public_label_field",
+          "signature": "bool is_public_label_field(const FileContract& contract,const std::string& field);",
+          "owner": "src/pipeline/L2-Common/L2_1-FolderModel.h；实现在L2_1-FolderProjection.cpp。",
+          "contract": [
+            "只返回!is_secret_field(contract,field) && hidden_fields中没有field_or_child_matches命中；不读取记录值，不做路径查找、文本转换、拼接或默认值。",
+            "不同调用者保留各自转换：folder_reference_label与ResolveReferences用field_raw，Nick用json_string，不能借共享把数字name转换成Nick可显示文字。",
+            "不可读label由原调用方回退稳定id，格式继续分别是name (id)、单name或parent → child；不会新增全局格式枚举。",
+            "新增Nick隐藏name保护及folder_reference_label秘密/隐藏name保护是独立correction；原ResolveReferences最终label已检查Restricted，可以同义委托。",
+            "此函数只用于公开标签，不适用于显式敏感复制、原始秘密读取或权限判定；CopyFileField原流程完全保留。"
+          ]
+        },
+        {
+          "name": "既有find_unique_row而非新增通用解析器",
+          "signature": "template<class Matches> const FolderRow* find_unique_row(const FolderFile* file,bool& ambiguous,Matches matches);",
+          "owner": "复用src/pipeline/L2-Common/L2_1-SnapshotQuery.h，不新增重叠API。",
+          "contract": [
+            "匹配谓词由消费者提供；先在全部current_rows判定唯一，再按原消费者规则排除deleted。",
+            "find_unique_id继续拒绝空id；find_current_row若保留空id原行为，不得委托find_unique_id，改委托find_unique_row并用原field_raw(id)匹配。",
+            "返回指针只借用原快照，不能返回局部投影/临时vector元素；复杂ResolveReferences保留原过程。"
+          ]
+        }
+      ],
+      "migrations": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp",
+          "functions": [
+            "ResolveReferences"
+          ],
+          "replacement": "将两处目标去重表达式委托same_file_reference，保留不同路径遍历次序；不改变via/recursive/through算法。",
+          "behavior": "equivalent",
+          "dependsOn": [
+            "E.same_file_reference"
+          ]
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+          "functions": [
+            "find_current_row"
+          ],
+          "replacement": "用现有find_unique_row承载遍历，原id谓词、空id行为及先唯一后deleted保持；不引入新容器。",
+          "behavior": "equivalent",
+          "dependsOn": [
+            "E.find_unique_row"
+          ]
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-SnapshotQuery.cpp",
+          "functions": [
+            "folder_reference_label"
+          ],
+          "replacement": "保留原file/row唯一查找与field_raw转换，仅在读取name前用is_public_label_field判断；受限时回退原id。保留name==id或空只出id，其余name (id)格式；新增保护单列correction。",
+          "behavior": "correction",
+          "dependsOn": [
+            "B.field_or_child_matches",
+            "E.is_public_label_field"
+          ]
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_4-GatewayEditor.cpp",
+          "functions": [
+            "Nick",
+            "BuildChoices"
+          ],
+          "replacement": "Nick原file存在与json_string转换保留，将只查secret改为is_public_label_field(\"name\")；只新增hidden-name保护，回退仍json_string(id)。RouteChoice稳定key/references和筛选保持。",
+          "behavior": "correction",
+          "dependsOn": [
+            "B.field_or_child_matches",
+            "E.is_public_label_field"
+          ]
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp",
+          "functions": [
+            "ResolveReferences"
+          ],
+          "replacement": "ResolveReferences只在最终label读取处用is_public_label_field替代与之同义的!Restricted，field_raw/utf8转换和格式保持；字段本身Restricted及所有分支不动。",
+          "behavior": "equivalent",
+          "dependsOn": [
+            "B.field_or_child_matches",
+            "E.is_public_label_field"
+          ]
+        }
+      ],
+      "vectors": [
+        {
+          "input": "targets file/id相同、label不同；file不同但id相同",
+          "expected": "前者身份相同，后者不同；标签不能当身份"
+        },
+        {
+          "input": "两个来源目录中相同file/id",
+          "expected": "调用者source不同即不相同，不仅调用same_file_reference就恢复选择"
+        },
+        {
+          "input": "ChooseFileReference空候选或菜单取消，selected已有值",
+          "expected": "false且selected保留；一个候选沿用自动选中；多个候选返回被点击的file/id"
+        },
+        {
+          "input": "label_field=name且secret/hidden；label空或label==id",
+          "expected": "普通标签回退稳定id，folder_reference_label不再拼敏感name；显式敏感复制流程保持可确认执行"
+        },
+        {
+          "input": "find_current_row空id；find_unique_id空id；两行相同id其中一行deleted",
+          "expected": "分别保持各自旧空id策略；重复仍ambiguous，不先滤deleted后错误选中live行"
+        },
+        {
+          "input": "via链在中间引用再次声明via",
+          "expected": "按现有规则拒绝，不递归增加第二层中间关联"
+        },
+        {
+          "input": "recursive存在超过任意固定层数的有效链及(file,id)环",
+          "expected": "不新增深度截断；按已加载快照与visited(file,id)终止，顺序保持"
+        },
+        {
+          "input": "through存在同file/id不同field路径以及真正三元组循环",
+          "expected": "不同field独立解析，active(file,id,field)只截断实际循环并在返回后erase"
+        },
+        {
+          "input": "同昵称多个实体、删除目标、通配field里一个值找不到目标或受限",
+          "expected": "稳定ID区分；deleted跳过；保留当前整体失败/清空结果规则，不悄悄变部分成功"
+        },
+        {
+          "input": "ProjectionSelection在重复object_name的列表刷新",
+          "expected": "本批不改其旧行为；待显式稳定身份迁移修正时另加回归，不套用同义重构。"
+        }
+      ],
+      "deferred": [
+        {
+          "item": "通用RelationResolver/图引擎",
+          "reason": "via限制、recursive visited与through active语义不同；当前只提取身份比较与安全label，完整解析继续单一ResolveReferences。"
+        },
+        {
+          "item": "ProjectionSelection的object_name改稳定key",
+          "reason": "现有恢复规则基于昵称且可能重复；需要确定运行实例/路由/配置三类身份，属于行为修正，不是删两行代码。"
+        },
+        {
+          "item": "全局ReferenceTarget增加绝对source目录",
+          "reason": "当前FileFieldReferences单来源快照已经足够；跨源身份由拥有者显式保存，待两个实际跨源控件再增加统一对象。"
+        },
+        {
+          "item": "改变候选缺失时部分成功规则、增加递归深度上限",
+          "reason": "会改变现有引用有效性与结果集，禁止在复用批次实施。"
+        }
+      ],
+      "risks": [
+        "安全标签函数失败退回稳定id不是授权；最终使用仍须实时重验binding/placement/资源修订。",
+        "普通标签不得复用敏感CopyValue；两种路径返回值信任等级不同。",
+        "一个snapshot内返回的借用指针不能越过reload/异步边界，UI只保存owned file/id/label值。",
+        "选择恢复修正、标签隐私修正与等价查询迁移需分别提交验证证据，禁止把当前差异写成既已统一。"
+      ]
+    }
+  ],
+  "sources": {
+    "src/pipeline/L2-Common/L2_3-WorkspaceAdapter.h": "7bf6964fda2650466176310443de8e4efd07c2be4116cade1d4f2ea7d985b36c",
+    "src/pipeline/L2-Common/L2_3-UiModal.h": "b590acbf313bf8aa8b564ca8f97e5aecfe6aac7c0be54e0e6a0c2f37df7374e1",
+    "src/pipeline/L2-Common/L2_3-UiModal.cpp": "3cb98a2e9ad6ded44c69f4d058e686f3c4ed5cdb1bfafb7fd195089c7ee82bef",
+    "src/pipeline/L2-Common/L2_3-WorkspaceFields.h": "5d46b930b76be6312b04b08c15708bff7e426416b3e794a2db3bd7aa4993002f",
+    "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp": "bcdbf16b263250a57efdf28c3a86ada2fdeb9dc21678b4b8ab4b11947057da1b",
+    "src/pipeline/L2-Common/L2_1-SnapshotQuery.h": "b8409426a00f7cd5d08d738bdcfdc619e90746bf2686418d2783944e95b9a17d",
+    "src/pipeline/L2-Common/L2_1-SnapshotQuery.cpp": "a9fa926c6c1fee7ccd6d888d06089af11d651445c1d60f1c41b5e6fcaba2bb96",
+    "src/pipeline/L2-Common/L2_1-FolderProjection.cpp": "d942cb22770b58eb07a38e3da347dd3d0be5baba179b8b927b949b2c7a31221d",
+    "src/pipeline/L2-Common/L2_3-FieldDialog.cpp": "8e97dcd03f1838cad7ffce2a212aeb148d359d8bbb2533d3803b5c254a98c2f9",
+    "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp": "5733c0fcd117e37964f2b22ede13f67a71e0ef33bc702c9250fad174146a72e2",
+    "src/pipeline/L3_2-Permissions/L4_2_3-PermissionProjection.cpp": "eeb3b49c03671f6357d4d26b006bcc4e8806279f541fbce5981c8885ea7f9b6d",
+    "src/pipeline/L3_4-Git/L4_4_3-GitProjection.cpp": "8eb624fb45d90535da6b6a07d71ea95a5c6339b8d159ad58a3c5abfbb4a62016",
+    "src/pipeline/L3_3-Proxy/L4_3_4-GatewayEditor.cpp": "287067dbc1d367202b64e476f46bbffd4e7eb10eb1d2f9073e9a9746c96bf078",
+    "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.cpp": "4901c5f5201caed5442e78e74361825627f818b5037ad82086ae76370eab4ceb",
+    "src/pipeline/L3_2-Permissions/L4_2_3-PermissionForms.cpp": "7f82f5ecd15af101f6f5706096418d4bba1290c41ab8a1e99bdd9a3ef044fee3",
+    "src/pipeline/L3_2-Permissions/L4_2_3-GrantScopeDialog.cpp": "60b0bbf8e74897802dfeca39e09c86845032e34e5ca0cca1dfdccb0054e2d1fa",
+    "src/pipeline/L3_2-Permissions/L4_2_3-RouteRequirementDialog.cpp": "66f41f8050f93e10cb164e3bd075eb18d26f8327ef480973eec19162d5822de9",
+    "src/pipeline/L2-Common/L2_3-AuditDialog.cpp": "402a299900fa519e5685b8dddf6c82d74fc309a311468a5bacc880d610c48874"
+  },
+  "referenceSnapshot": {
+    "AGENTS.md": "45a003d5fa8e7e1b65d92d0d5a7564eae8cd4d37c75691444dcd8357d84a98f4",
+    "docs/README.zh-CN.md": "d2d283424806c9c95b435fa9edbf884930490ba38cbbde430c6e1f5c3c561b31",
+    "docs/design/engineering/CRED-REUSE-UNIFIED-DESIGN.md": "0f33b7be51966d87fcb9a22f7675f77f94efe64bf094ef29a5e95dda04d7e8c0",
+    "docs/design/engineering/CRED-REUSE-DEEP-DATA.json": "0e32e4008bdb8f6be5975928784326b7041a2ae73748f2c7ccc6f475a99cd8b0",
+    "docs/design/engineering/CRED-REUSE-DEEP-EVENTS.json": "cd5990ce42b131c1f2e0aefdfbb9ae8eec6f7b8bc73b9a34ad46500f64d82420",
+    "docs/design/engineering/CRED-REUSE-DEEP-RUNTIME.json": "112def14a1451874c8864be018f212ae2cd5eaf58678c6c63a65da1ae8710401",
+    "docs/design/ui/CRED-JSONL-WORKSPACE-DESIGN.md": "e42a5755f01c31278d743f4b9524165313aa480fbe1eead0fb16d44970a4f371",
+    "docs/design/data/CRED-FOLDER-CONTRACT-DESIGN.md": "5a0152471bab55d056fb636f2aa7dcd65ec8b6f66984d9984c6b0354e61c2e8b"
+  }
+}

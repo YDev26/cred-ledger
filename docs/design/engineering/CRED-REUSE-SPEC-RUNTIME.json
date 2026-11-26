@@ -1,0 +1,362 @@
+{
+  "groups": [
+    {
+      "id": "D",
+      "decision": "定稿采用现有WIL owner、ReadTask结果类型约束与计数票据、DesktopRuntime私有JSON进程壳。先做当前消费者行为不变的迁移；可靠同步捕获与显式子进程环境块为独立correction阶段。业务模块仍决定等待/终止/协议校验，不建立统一ProcessRunner。本规格未实施，不代表用户已逐条批准行为更改。",
+      "interfaces": [
+        {
+          "name": "existing_wil_owners",
+          "signature": "wil::unique_handle; wil::unique_hfile; wil::unique_process_information; get()/put()/reset()/release()",
+          "owner": "沿用src/vendor/wil/resource.h；各Controller与WorkspaceHost在本地持有，不新增自有句柄框架。",
+          "contract": "OpenProcess/token和ShellExecuteExW返回的自有HANDLE用unique_handle；CreateFileW/CreateNamedPipeW/CreateToolhelp32Snapshot用unique_hfile。两类WIL is_valid都排除nullptr/INVALID_HANDLE_VALUE，但默认哨兵不同，按API输出使用put/reset。PROCESS_INFORMATION可用unique_process_information。GetCurrentProcess/GetCurrentThread/GetStdHandle及传入HANDLE只借用，不接管。owner只CloseHandle，不自动TerminateProcess、不删结果文件、不授予权限。需要原错误码时先保存DWORD，再清理；借用调用只传get()。"
+        },
+        {
+          "name": "read_task_value_constraint",
+          "signature": "template<class T> class ReadTask { static_assert(std::is_nothrow_move_constructible_v<cred::Result<T>>, \"ReadTask requires a nonthrowing result move\"); /* keep Start/Take/Cancel */ };",
+          "owner": "src/pipeline/L2-Common/L2_3-UiReadTask.h",
+          "contract": "仅约束邮箱emplace/Take的Result移动。FolderLoad、FolderReadSnapshot、ProxyObservation、RequestAuditPage已由独立MSVC探针确认满足，未来不满足类型编译拒绝。不是全部线程操作noexcept保证：read回调异常仍转换background_failed；分配、mutex、错误结果构造、detach仍可能失败。Cancel只丢结果不终止读取，Busy到done后的Take才解除。"
+        },
+        {
+          "name": "read_worker_lease",
+          "signature": "class ReadWorkers::Lease { public: Lease(Lease&&) noexcept; Lease& operator=(Lease&&)=delete; ~Lease() noexcept; Lease(const Lease&)=delete; private: ReadWorkers* owner_; }; std::optional<ReadWorkers::Lease> ReadWorkers::Acquire();",
+          "owner": "src/pipeline/L2-Common/L2_3-UiReadTask.h；Lease为ReadWorkers嵌套类型，仅Acquire能构造有效票据。",
+          "contract": "Acquire在原mutex下检查count<4并增加，满额返回nullopt。Lease析构仅owner_非空时执行原End；移动置空源，禁止复制。Start先建mailbox再Acquire，将唯一Lease按值move进worker闭包；闭包销毁负责恰好一次归还。线程构造失败由局部/闭包Lease析构归还，删除原手工End，不能同时保留两条清理。票据只管理计数，不负责Stop/join，也不解决detach失败或OOM。"
+        },
+        {
+          "name": "desktop_json_process",
+          "signature": "function Invoke-DesktopJsonProcess([string]$Executable,[string[]]$Arguments,[ValidateSet('account','reference')][string]$ErrorPrefix,[bool]$RedirectInput,[scriptblock]$WriteInput=$null)",
+          "owner": "src/pipeline/L3_6-Isolation/L4_6_2-DesktopRuntime.ps1；仅供本脚本两个包装调用的私有约定函数。",
+          "contract": "参数保持原双引号/CR/LF拒绝和TrimEnd反斜杠后包引号；对应错误为ErrorPrefix+'_arguments_invalid'。保持UseShellExecute=false、CreateNoWindow=true、stdout/stderr重定向、stdout UTF8无BOM。RedirectInput=true时执行内部WriteInput或空writer，然后Close输入；false时不重定向也不Close。初批保留写入/关闭后才启动两个ReadToEndAsync的次序，无新增timeout。WaitForExit后排空两流，坏JSON为*_cli_invalid_response；空/false结果或非零退出且result.ok为真为*_cli_failed；非零且ok=false仍返回结构化对象，不强化ok类型。finally Dispose并清本地输出引用，原始stderr不回显。Start/写入/等待异常保留原异常；只有返回结果输出到PowerShell成功管道。"
+        },
+        {
+          "name": "borrowed_secret_wipe",
+          "signature": "class ScopedSecretWipe final { public: explicit ScopedSecretWipe(std::string&) noexcept; ~ScopedSecretWipe() noexcept; ScopedSecretWipe(const ScopedSecretWipe&)=delete; ScopedSecretWipe& operator=(const ScopedSecretWipe&)=delete; ScopedSecretWipe(ScopedSecretWipe&&)=delete; ScopedSecretWipe& operator=(ScopedSecretWipe&&)=delete; private: std::string& value_; };",
+          "owner": "src/pipeline/L2-Common/L2_2-Platform.h/.cpp；当前CLI/Broker均链接此模块，不将独立WorkspaceHost拉入core。",
+          "contract": "只借用string对象，不复制、不缓存data指针。析构按当时data()/size()清零，不clear、不改变size。Windows保留SecureZeroMemory，非Windows保留现有分支行为。被借用对象必须更长寿，不可移动出scope。只保证当前分配size内擦除，不保证capacity、旧分配或JSON/编码等副本；upsert.secret仍单独清理。"
+        },
+        {
+          "name": "captured_command_result",
+          "signature": "enum class CaptureStatus { completed, pipe_failed, inherit_failed, start_failed, read_failed, wait_failed, exit_query_failed }; struct CapturedCommand { CaptureStatus status; unsigned long system_error=0; int exit_code=-1; std::string output; }; CapturedCommand capture_command(const std::string& command);",
+          "owner": "第二阶段correction置src/pipeline/L2-Common/L2_2-Platform.h/.cpp；当前bool run_command_capture签名先保留。",
+          "contract": "仍执行cmd.exe /c已有shell命令、合并stdout/stderr、继承stdin、无限等待，不是argv执行器，不加入timeout。分别检查CreatePipe/SetHandleInformation/CreateProcess/ReadFile/Wait/GetExitCodeProcess并在cleanup前存系统错误。ERROR_BROKEN_PIPE为EOF，其余read错误不算completed。completed只代表采集/等待/退出查询完整，不代表exit_code==0；失败partial output仅作诊断，不能当业务结果。收紧原部分失败返回true属于correction，不能在等价owner迁移时顺便改动。"
+        },
+        {
+          "name": "child_environment_block",
+          "signature": "class ChildEnvironment final { public: ChildEnvironment(); void Set(const std::wstring& name,const std::wstring& value); void Erase(const std::wstring& name); const wchar_t* data() const noexcept; ~ChildEnvironment() noexcept; ChildEnvironment(const ChildEnvironment&)=delete; ChildEnvironment& operator=(const ChildEnvironment&)=delete; ChildEnvironment(ChildEnvironment&&)=delete; ChildEnvironment& operator=(ChildEnvironment&&)=delete; };",
+          "owner": "后续correction用src/pipeline/L2-Common/L2_2-ChildEnvironment.h轻量header-only；Broker和独立WorkspaceHost只包含头，不扩大Host链接依赖。",
+          "contract": "构造函数复制GetEnvironmentStringsW并FreeEnvironmentStringsW；普通键OrdinalIgnoreCase覆盖，保留特殊=驱动项，输出按Windows环境约定排序/双NUL结尾。Set空值与Erase不同；普通名拒空、NUL及=，值拒NUL。继承未覆盖项，CreateProcessW用CREATE_UNICODE_ENVIRONMENT/data()，不改父环境。清理自有块size范围和替换前旧值；禁复制，不声称擦除分配器旧容量/临时string全部副本。父环境并发可见性和失败行为改变，必须独立验证。 Set/Erase成功时立即重建私有排序块，data()仅借用已构建的连续缓冲，不分配；后续修改会使旧data指针失效。每个调用者在本地直接构造，不返回需要复制/移动的环境对象。"
+        }
+      ],
+      "migrations": [
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_3-GatewayController.h",
+          "functions": [
+            "GatewayController::Busy",
+            "GatewayController::process_"
+          ],
+          "replacement": "process_改unique_handle、Busy用显式bool，其他公开接口保持。",
+          "behavior": "equivalent",
+          "dependsOn": [
+            "existing_wil_owners"
+          ]
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_3-GatewayController.cpp",
+          "functions": [
+            "GatewayController::~GatewayController",
+            "GatewayController::Begin",
+            "GatewayController::Poll"
+          ],
+          "replacement": "CreateProcess句柄分别接管，线程立即释放，Poll/析构用get/reset；20秒超时及析构仍显式TerminateProcess自有控制脚本，正常done不终止；result_原位置清理。snapshot/允许动作不变，不能把脚本结束当Node已停止。",
+          "behavior": "equivalent",
+          "dependsOn": [
+            "existing_wil_owners"
+          ]
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.h",
+          "functions": [
+            "WorkspaceController::Busy",
+            "WorkspaceController::process_"
+          ],
+          "replacement": "process_改unique_handle，Busy用显式bool；不导入GatewaySnapshot或代理状态规则。",
+          "behavior": "equivalent",
+          "dependsOn": [
+            "existing_wil_owners"
+          ]
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.cpp",
+          "functions": [
+            "WorkspaceController::~WorkspaceController",
+            "WorkspaceController::Begin",
+            "WorkspaceController::Poll"
+          ],
+          "replacement": "ShellExecuteEx成功后接管hProcess；CreateProcess分别接管线程/进程。创建失败先保存GetLastError，再reset/删文件。Apply无超时，其余45秒只关闭观察句柄、不杀外部工作；运行中析构保留结果文件；exit_code/协议/未知能力判定原样。",
+          "behavior": "equivalent",
+          "dependsOn": [
+            "existing_wil_owners"
+          ]
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceHost.cpp",
+          "functions": [
+            "Handle",
+            "ProcessIdentity",
+            "OtherLogonProcesses",
+            "Owned",
+            "Processes",
+            "CloseWindows",
+            "Refresh",
+            "StartWindow",
+            "AuthenticatedRequest",
+            "Host",
+            "Client"
+          ],
+          "replacement": "按API类别将本地Handle改WIL；.value变get、&value变put、close+null变reset。GetCurrentProcess等只借用。保留所有SID/LUID/创建时间/二进制校验、RevertToSelf、DACL、WM_CLOSE和等待顺序；删除本地Handle，不合并Host/Client业务流程。",
+          "behavior": "equivalent",
+          "dependsOn": [
+            "existing_wil_owners"
+          ]
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-UiReadTask.h",
+          "functions": [
+            "ReadWorkers::Begin",
+            "ReadWorkers::End",
+            "ReadWorkers::Drain",
+            "ReadTask::Start",
+            "ReadTask::Take",
+            "ReadTask::Cancel"
+          ],
+          "replacement": "以Acquire/Lease替换Start的Begin及两处手工End；票据捕获进线程后由唯一owner归还。加Result<T>无异常移动编译约束。保留Cancel不join、未Take仍Busy、最终进程Drain，以及thread启动失败不发布mailbox。不支持任意throwing T，不扩为任务调度框架。",
+          "behavior": "equivalent",
+          "dependsOn": [
+            "read_task_value_constraint",
+            "read_worker_lease"
+          ]
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_2-DesktopRuntime.ps1",
+          "functions": [
+            "Invoke-DesktopAccount",
+            "Invoke-DesktopReferencePrepare",
+            "Invoke-DesktopJsonProcess"
+          ],
+          "replacement": "两个包装只保留参数组合和领域输入/输出，共有启动/管道/解析/finally移至私有函数。Account三种Mode均RedirectInput=true，Metadata/Read无writer只EOF；Store writer保留BSTR→UTF8 JSON行→写/flush及finally清inputBytes、ZeroFreeBSTR。Reference RedirectInput=false。不新增timeout/kill、不输出原始stderr；删两份重复壳。",
+          "behavior": "equivalent",
+          "dependsOn": [
+            "desktop_json_process"
+          ]
+        },
+        {
+          "file": "src/pipeline/L0-Pre/L0-Cli.cpp",
+          "functions": [
+            "command_credential_upsert"
+          ],
+          "replacement": "在原scope建ScopedSecretWipe(secret)，删除局部struct；upsert.secret独立擦除保持原位置。",
+          "behavior": "equivalent",
+          "dependsOn": [
+            "borrowed_secret_wipe"
+          ]
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerCli.cpp",
+          "functions": [
+            "broker_cli_sign"
+          ],
+          "replacement": "原KeyClear scope改ScopedSecretWipe(key)，保持所有解析/签名失败的清理覆盖及返回码。",
+          "behavior": "equivalent",
+          "dependsOn": [
+            "borrowed_secret_wipe"
+          ]
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerAuth.cpp",
+          "functions": [
+            "verify_broker_auth"
+          ],
+          "replacement": "原KeyZero改借用ScopedSecretWipe，HMAC/nonce/常量时间比较次序及跨平台清零语义不变。",
+          "behavior": "equivalent",
+          "dependsOn": [
+            "borrowed_secret_wipe"
+          ]
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerHttpUseCase.cpp",
+          "functions": [
+            "BrokerHttpUseCase::Execute"
+          ],
+          "replacement": "原SecretZero同scope借用credential.secret；同步/流发送和错误返回后仍擦当前对象，不提前清理仍使用的认证输入。",
+          "behavior": "equivalent",
+          "dependsOn": [
+            "borrowed_secret_wipe"
+          ]
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_2-Platform.cpp",
+          "functions": [
+            "capture_command",
+            "run_command_capture"
+          ],
+          "replacement": "先实现新详细结果API，旧签名保留。只有独立错误语义修正批次才让wrapper以status==completed返回；不在句柄等价迁移中强化错误。",
+          "behavior": "correction",
+          "dependsOn": [
+            "existing_wil_owners",
+            "captured_command_result"
+          ]
+        },
+        {
+          "file": "src/pipeline/L3_4-Git/L4_4_2-GitConfig.cpp",
+          "functions": [
+            "ValidateRepo",
+            "ReadExistingValues",
+            "ApplyGitHelper",
+            "RemoveGitHelper"
+          ],
+          "replacement": "逐调用点迁移新Capture结果，采集失败独立报错，完整采集后的Git非零仍按原领域规则处理（如get-all视无键、预清理unset可尽力）；cmd引用规则不改。逐个保留现在的中文错误信息和哪些预清理命令忽略退出状态的规则。",
+          "behavior": "correction",
+          "dependsOn": [
+            "captured_command_result"
+          ]
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-Broker.cpp",
+          "functions": [
+            "RunGitLsRemote",
+            "SaveEnv",
+            "RestoreEnv"
+          ],
+          "replacement": "后续独立批次本地构造ChildEnvironment并覆盖四键并传Unicode环境块，删除父环境Save/Set/Restore；保持15秒自有Git超时终止、64KiB/16KiB输出限制、脱敏/临时文件清理；输入password和环境块各自擦除。",
+          "behavior": "correction",
+          "dependsOn": [
+            "child_environment_block",
+            "existing_wil_owners"
+          ]
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceHost.cpp",
+          "functions": [
+            "StartWindow"
+          ],
+          "replacement": "本地构造ChildEnvironment取得目标登录宿主的环境，以launch.json.environment覆盖；CreateProcess传Unicode块，删除父环境暂改/恢复。保持SID/LUID、工作目录、inheritHandles=false和窗口跟踪。该批修改父环境可见性，单独记correction。",
+          "behavior": "correction",
+          "dependsOn": [
+            "child_environment_block",
+            "existing_wil_owners"
+          ]
+        }
+      ],
+      "vectors": [
+        {
+          "input": "OpenProcess/token失败null；CreateFile/NamedPipe/snapshot失败INVALID_HANDLE_VALUE；正常自有句柄；伪句柄和借用HANDLE",
+          "expected": "失败/借用不关闭，正常自有恰好关闭一次；GetLastError在cleanup前保存；不扩大查询/终止权限。"
+        },
+        {
+          "input": "Gateway控制脚本20秒未结束，Workspace普通操作45秒未结束，Apply等人工确认，窗口析构",
+          "expected": "Gateway仅终止自有控制脚本并清文件；Workspace只释放观察、Apply不限时；不误杀编辑器/Node，结果文件按原条件清理。"
+        },
+        {
+          "input": "ReadTask四票据在途，再申请第五个；线程构造失败；完成但未Take；Cancel在读中",
+          "expected": "第五个拒绝，构造失败票据一次归还，不发布邮箱；完成后配额回收但槽仍Busy直到Take；Cancel不join/不杀，结果丢弃且不访问已销毁窗口。"
+        },
+        {
+          "input": "四个当前Result<T>和合成ThrowingMove类型",
+          "expected": "当前四型编译通过；新的ReadTask<ThrowingMove>因约束编译拒绝。只证明移动性质，不把它扩为所有线程异常安全。"
+        },
+        {
+          "input": "Account Metadata/Read/Store和ReferencePrepare；Store写入成功/异常",
+          "expected": "Account均重定向并EOF，Reference继承stdin；Store秘密只进JSON行stdin，BSTR和字节finally清理，命令行/日志无秘密。"
+        },
+        {
+          "input": "桌面CLI退出0+ok=true、退出0+ok=false、非零+ok=false、非零+ok=true、空输出、坏JSON",
+          "expected": "前三项按原规则返回，非零+ok=true或空/false对象抛*_cli_failed，坏JSON抛*_cli_invalid_response；不把过程结果当授权。"
+        },
+        {
+          "input": "假CLI两输出管道满、Start/Write/Wait失败",
+          "expected": "共享壳保留原顺序并Dispose，不回显原始stderr；锁定旧行为后，提前排流改善单列correction，不宣称现写入前不排流可支持任意I/O协议。"
+        },
+        {
+          "input": "ScopedSecretWipe正常/早退/异常，string重分配，存在另一upsert.secret副本",
+          "expected": "析构擦当前size不改长度，旧分配/容量不保证，第二副本独立擦除；不增加按值拷贝，对象不得提前销毁或移走。"
+        },
+        {
+          "input": "新Capture的pipe/inherit/start/read/wait/exit-query故障以及ERROR_BROKEN_PIPE",
+          "expected": "分别给状态和原error，broken pipe为EOF，其他读失败不是completed；非零业务exit与采集失败分开，partial output不作可靠业务数据。"
+        },
+        {
+          "input": "环境键缺失/空值、A/a重复、=C:、Unicode值、NUL/非法普通名、无关继承键",
+          "expected": "Set空值和Erase不同，普通键大小写覆盖，驱动项和继承项保留，非法输入不启动，输出排序/双NUL正确。"
+        },
+        {
+          "input": "两合成子进程并行不同环境覆盖、CreateProcess失败、环境块销毁",
+          "expected": "父环境不变、子进程不互相污染，失败无父环境残留，自有块擦除，不输出秘密、不保证分配器所有旧副本。"
+        },
+        {
+          "input": "独立编译CredWorkspaceHost和现有身份/管道合成测试",
+          "expected": "仅系统库和vendor头依赖，不链接core/UI；SID/LUID/创建时间/二进制校验和权限拒绝顺序不变。"
+        }
+      ],
+      "deferred": [
+        {
+          "item": "统一所有进程控制器或使用可配置自动kill析构器",
+          "reason": "不采用；Gateway20秒终止、Workspace45秒解除观察、Apply不限时、ManagedWorkspace20秒查询协议是不同领域。不让资源owner承担生命周期政策。"
+        },
+        {
+          "item": "将Invoke-ManagedWorkspaceNative也迁入DesktopRuntime私有壳",
+          "reason": "本次不适用；它有20秒WaitForExit、protocol=2/manifest验证和原native错误码，需独立协议适配设计，不能借调用相似直接合并。"
+        },
+        {
+          "item": "任意throwing-move结果和万能异常恢复",
+          "reason": "先限定已验证四型。Lease不解决mutex/错误结果分配/detach失败，未来扩展另设异常契约；不把潜在模板问题称当前生产已证实故障。"
+        },
+        {
+          "item": "桌面进程提前排流/统一超时或取消",
+          "reason": "修改调度和终止语义，独立correction；初次等价提取保留现有顺序，不能因新helper自动加timeout。"
+        },
+        {
+          "item": "立即统一可靠同步Capture/子进程环境块",
+          "reason": "两者都是推荐的后续correction，需要确认失败/继承行为及故障注入后再迁移，不与owner/Lease等价批次混合。"
+        },
+        {
+          "item": "拥有秘密值的泛型Secret容器替换所有JSON/HTTP对象",
+          "reason": "范围过大且可能新增副本。先仅借用scope清理，不为当前少数析构重复引入全局秘密对象模型。"
+        }
+      ],
+      "risks": [
+        "这是可实施设计，不是已验证实现；未来每批仍需构建和聚焦合成用例，不借用历史测试声称新代码通过。",
+        "WinAPI错误在cleanup前保存，所有borrowed句柄保持借用；归还资源不能代表业务成功或子进程已退出。",
+        "独立WorkspaceHost不能因为复用L2平台.cpp而链接完整UI/core；只使用既有vendor WIL及专门header。",
+        "ReadWorkers::Lease只集中计数归还，不能笼统声明read线程所有异常可恢复；相关内存分配/锁/detach异常保持明确限制。",
+        "DesktopRuntime历史参数包引号/TrimEnd不是通用Windows argv转义；本组不顺便替换其引用策略或WorkspaceHost的Quote。",
+        "ChildEnvironment会复制继承环境，可能含敏感值；禁止日志/序列化，构建中临时string和旧分配清理需要专项验证，不用析构包办全部安全承诺。"
+      ]
+    }
+  ],
+  "sources": {
+    "src/pipeline/L2-Common/L2_3-UiReadTask.h": "62dc72ee7323c2051e9b6f822433ca75f772cc3ec9925c90edc1f2edf571aec0",
+    "src/pipeline/L2-Common/L2_2-Platform.h": "3aeac84f1b0f56236b483e6398225252ed231846a8639500574c105591b5fb32",
+    "src/pipeline/L2-Common/L2_2-Platform.cpp": "cda19e3fd0f0feba16c69eaa6d6c3e01bad3348df1ae2fed51303c84f4ad7a19",
+    "src/pipeline/L3_3-Proxy/L4_3_3-GatewayController.h": "4b10c083954373f7e557fe68123009cfa60a7a7f2d6b2f086977beda087db1f4",
+    "src/pipeline/L3_3-Proxy/L4_3_3-GatewayController.cpp": "1b1c48b0c88ae901351b67d889c7d4d0c16ba4cc913f4ae23ff20f01a0b01a0c",
+    "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.h": "c829dc06c26e3729e9185c5d38d7a1c3a7278fa80388dd68bfea2654b1e35908",
+    "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.cpp": "6c99657f6b888136af0a869550ef4832c2b4380fad48f372323cf401d7ae8b15",
+    "src/pipeline/L3_6-Isolation/L4_6_2-DesktopRuntime.ps1": "15b22f3b5b04c20c02840ca97043a6fd6b76fde80d0ed9e5d431b12fbfaa9995",
+    "src/pipeline/L3_6-Isolation/L4_6_3-ManagedWorkspace.ps1": "638e24d49a8e0d739d9ad0f24e9be2c23e7d06ebfe7d4f13e55d7e2053bdccb2",
+    "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceHost.cpp": "c0315c0101cb18114ce204f2ff26eba5dd2e0fb77bddb1efb3c8c1dbc4fa7909",
+    "src/pipeline/L3_3-Proxy/L4_3_2-Broker.cpp": "193c2e614275b2b255261b1ee63d98b329895dd9d245bda169cf488975baf6e3",
+    "src/pipeline/L0-Pre/L0-Cli.cpp": "01479736fb42dca9499662abaec9df4d5e3001fa352cf7fc892e4f2442af686d",
+    "src/pipeline/L3_3-Proxy/L4_3_2-BrokerCli.cpp": "414c23427d10c904aaf81f5a95331d1ff08fafff7541310d77b3dd05ab1151f9",
+    "src/pipeline/L3_3-Proxy/L4_3_2-BrokerAuth.cpp": "9f96621c1a8e6acc904685b1cf04949b60083d0d5479cf585795c6cda4529708",
+    "src/pipeline/L3_3-Proxy/L4_3_2-BrokerHttpUseCase.cpp": "9a2037590addf1e7f418d13a08a7d7c199897ad25b607dad176c4eb2fd549668",
+    "src/pipeline/L3_4-Git/L4_4_2-GitConfig.cpp": "5bc9c5c456ed53e0225b658360c491ef2e854be15243c58885e84c8c1b28f69d",
+    "src/vendor/wil/resource.h": "b3c41495b5adf244956fb10e7698a1bb4a6d975c51eed0e186a293a0422254ef",
+    "tests/integration/reuse_move_traits_probe.cpp": "e4ae7f2778529d6688852e91fcac2a7f718003ee637ea01c19d749849e2c63c5"
+  },
+  "referenceSnapshot": {
+    "AGENTS.md": "45a003d5fa8e7e1b65d92d0d5a7564eae8cd4d37c75691444dcd8357d84a98f4",
+    "docs/design/engineering/CRED-REUSE-UNIFIED-DESIGN.md": "0f33b7be51966d87fcb9a22f7675f77f94efe64bf094ef29a5e95dda04d7e8c0",
+    "docs/design/engineering/CRED-REUSE-DEEP-RUNTIME.json": "112def14a1451874c8864be018f212ae2cd5eaf58678c6c63a65da1ae8710401",
+    "docs/design/engineering/CRED-REUSE-DEEP-EVENTS.json": "cd5990ce42b131c1f2e0aefdfbb9ae8eec6f7b8bc73b9a34ad46500f64d82420"
+  }
+}

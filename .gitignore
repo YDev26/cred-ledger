@@ -1,0 +1,53 @@
+# CMake / build output
+/build/
+/bin/
+/bin-int/
+/out/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CMakeUserPresets.json
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.VC.db
+*.VC.opendb
+
+# Compiler intermediates
+*.obj
+*.pdb
+*.ilk
+*.tlog
+*.exe
+
+# Logs / temp
+*.log
+*.tmp
+
+# === 本机值库 / 凭证：绝不入库 ===
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.kdbx
+.keys/
+**/credentials.json
+# 真实凭证夹应在仓外；仓库内只允许 examples/creds-demo
+/creds/
+
+# 开发程序从示例凭证夹生成的本机工作区（含绝对路径与本地占位密钥）。
+/examples/permissions_management/
+/examples/credential_proxy/
+/examples/git_assistant/
+
+# Python
+__pycache__/
+*.pyc

@@ -1,0 +1,3 @@
+{"id":"device-fixture-worker","rev":1,"name":"Synthetic worker display name","platform":"windows","purpose":"synthetic","state":"active","capabilities":["aidm.worker.v1","compute","compute"],"secret":"SYNTHETIC-DEVICE-SECRET-9137","network":{"hostname":"SYNTHETIC-HOST-NOT-PUBLIC","endpoints":[{"kind":"address","family":"ipv4","address":"192.0.2.10"},{"kind":"address","family":"ipv4","address":"100.64.0.10"}]}}
+{"id":"device-fixture-offline","name":"Synthetic device without an address","platform":"linux","purpose":"synthetic","capabilities":[]}
+{"id":"device-fixture-source","name":"Synthetic source","platform":"windows","purpose":"synthetic","capabilities":["aidm.source.v1"],"network":{"endpoints":[{"kind":"address","family":"ipv4","address":"100.127.255.255"}]}}

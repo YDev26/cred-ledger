@@ -1,0 +1,3 @@
+{"file":"devices.jsonl","identity":"device","secret_fields":["secret"]}
+{"file":"ai-identities.jsonl","identity":"ai-identity","secret_fields":["auth_key","secret"]}
+{"file":"services.jsonl","identity":"service","secret_fields":[]}

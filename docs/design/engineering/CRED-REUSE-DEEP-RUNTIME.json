@@ -1,0 +1,2122 @@
+{
+  "reviewer": "deep_runtime",
+  "inputs": {
+    "docs/guide/function-index.json": "1e23a536c8d57b7aec646472667c16a07087e026991e42eeca7ed9604a6a8ddc",
+    "docs/guide/reuse-complete-review.json": "c5fd054d798bab711d99c4c7c4b32539321bbac836c652ce6aad512b152bd61d"
+  },
+  "method": "完整阅读76个分配函数体；lambda同时展开owner；按关键调用链补读Host身份/CloseWindows、Node上游入口和授权、Broker流sink、DesktopAccount execute、ReadTask与FolderController同步适配。矩阵描述当前真实分支及可共享部分，不做产品替换。",
+  "matrices": [
+    {
+      "id": "DR01",
+      "title": "跨块脱敏与响应终态",
+      "symbolIds": [
+        "src/pipeline/L1-Core/L1-StreamRedactor.cpp:25:definition:1132",
+        "src/pipeline/L1-Core/L1-StreamRedactor.cpp:39:definition:1888",
+        "src/pipeline/L3_3-Proxy/L4_3_2-GatewayResponse.mjs:6:definition:541",
+        "src/pipeline/L3_3-Proxy/L4_3_2-GatewayResponse.mjs:7:lambda:697",
+        "src/pipeline/L3_3-Proxy/L4_3_2-GatewayTransport.mjs:9:definition:622"
+      ],
+      "branches": [
+        {
+          "trigger": "C++ Push正常输入",
+          "reads": "closed/received/patterns/prefix/covered",
+          "writes": "累计pending、合并重叠覆盖、DrainOne至output",
+          "lifetime": "每请求单独拥有redactor；最长模式尾部跨调用保留",
+          "error": "溢出Abort后抛length_error；sink拒绝或抛出立即Abort并返回false",
+          "common": "可共用反例：跨块命中、重叠、空模式、失败尾部不得发送",
+          "separate": "C++输出***并合并覆盖区间，Node输出[redacted]且最长优先，不能按同名直接替换"
+        },
+        {
+          "trigger": "Node响应data/end",
+          "reads": "upstream status、认证编码模式、原字节计数",
+          "writes": "writeHead、await drain、最终redact flush、res.end、成功审计",
+          "lifetime": "每响应闭包拥有pending；回压监听在drain/close/error清理",
+          "error": "循环异常destroy上下游；建连及request error由Gateway入口负责",
+          "common": "可共享响应状态/失败向量",
+          "separate": "write返回false是回压，不等同C++ Sink false；成功审计与连接失败审计归不同回调"
+        },
+        {
+          "trigger": "SOCKS或直接传输创建",
+          "reads": "route.proxy、URL协议、timeout",
+          "writes": "可建SocksProxyAgent；创建http/https request",
+          "lifetime": "连接阶段临时error监听至secureConnect；返回request后入口拥有timeout/error处理",
+          "error": "非HTTPS SOCKS/非法代理抛错；连接拒绝在外层变502或destroy",
+          "common": "网络对象创建可隔离为传输适配器",
+          "separate": "直接HTTP允许，SOCKS要求HTTPS；不能统一宣称全部HTTPS"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L1-Core/L1-StreamRedactor.cpp",
+          "line": 25,
+          "detail": "Emit空输出成功；异常/拒绝关闭整个redactor。"
+        },
+        {
+          "file": "src/pipeline/L1-Core/L1-StreamRedactor.cpp",
+          "line": 39,
+          "detail": "逐字节KMP前缀状态和覆盖区间；最后调用Emit而非Finish。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayResponse.mjs",
+          "line": 6,
+          "detail": "工厂捕获路由/credential等并返回响应回调，不自身发送请求。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayResponse.mjs",
+          "line": 7,
+          "detail": "res.write(false)等待drain，正常EOF后才final flush/end。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayTransport.mjs",
+          "line": 9,
+          "detail": "SOCKS握手监听移交给Gateway入口。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-Gateway.mjs",
+          "line": 192,
+          "detail": "创建响应闭包后await openUpstream；入口随后注册timeout/error、写body并end。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerHttpUseCase.cpp",
+          "line": 147,
+          "detail": "C++ emit返回sink.Write接受结果，失败不是Node回压。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayResponseRedactor.mjs",
+          "line": 8,
+          "detail": "Node longest-first Buffer模式与C++覆盖区间算法/标记不同。"
+        }
+      ]
+    },
+    {
+      "id": "DR02",
+      "title": "同步cmd捕获与专用进程控制",
+      "symbolIds": [
+        "src/pipeline/L2-Common/L2_2-Platform.cpp:158:definition:6583"
+      ],
+      "branches": [
+        {
+          "trigger": "调用run_command_capture",
+          "reads": "shell command、父stdin",
+          "writes": "创建可继承写管道，CreateProcessW cmd.exe /c，持续读合并stdout/stderr",
+          "lifetime": "父及时关写端；读完再无限等待；释放process/thread/read",
+          "error": "CreatePipe/CreateProcess失败false；SetHandleInformation与读取/exit-query错误不形成独立失败状态",
+          "common": "句柄owner可用WIL；原输出契约可封装",
+          "separate": "无超时、合并流、cmd语法、继承stdin不同于工作区控制和桌面JSON CLI"
+        },
+        {
+          "trigger": "Git配置读写调用",
+          "reads": "构造好的Git shell命令",
+          "writes": "返回文本和exit_code给Git层解释",
+          "lifetime": "不得把caller的域内exit code映射放进平台helper",
+          "error": "部分读取失败可能仍返回true；这是现行行为边界，不应悄悄加强",
+          "common": "可建立明确结果状态后另批迁移",
+          "separate": "不直接用异步GatewayController替换此同步API"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_2-Platform.cpp",
+          "line": 158,
+          "detail": "完整创建/读管道/等待/释放流程，忽略部分WinAPI失败的现行行为已明确。"
+        },
+        {
+          "file": "src/pipeline/L3_4-Git/L4_4_2-GitConfig.cpp",
+          "line": 152,
+          "detail": "Git调用者同时依赖布尔创建结果和exit_code。"
+        }
+      ]
+    },
+    {
+      "id": "DR03",
+      "title": "绘制资源与可访问标签",
+      "symbolIds": [
+        "src/pipeline/L2-Common/L2_3-UiControls.cpp:127:definition:6254",
+        "src/pipeline/L2-Common/L2_3-UiTheme.cpp:214:definition:10896",
+        "src/pipeline/L5-Workspace/L5-WelcomeUi.cpp:149:definition:9534",
+        "src/pipeline/L5-Workspace/L5-WelcomeUi.cpp:165:definition:11196",
+        "src/pipeline/L5-Workspace/L5-WelcomeUi.cpp:187:definition:12897",
+        "src/pipeline/L5-Workspace/L5-WelcomeUi.cpp:219:definition:15499"
+      ],
+      "branches": [
+        {
+          "trigger": "DrawToggle/DrawButton",
+          "reads": "DRAWITEMSTRUCT的类型、disabled/pressed/focus、窗口属性",
+          "writes": "选GDI对象绘制；恢复原brush/pen后删除自有资源",
+          "lifetime": "只借用HDC，stock对象不删除；局部自有pen/brush必须配对恢复",
+          "error": "非button返回false；未把GDI失败作为领域错误",
+          "common": "可共用圆角/焦点/资源owner等小原语",
+          "separate": "toggle滑块几何不同于primary/sidebar/danger与high-contrast按钮政策"
+        },
+        {
+          "trigger": "首页绘制",
+          "reads": "Measure布局、Text/Features/Steps、控制ID",
+          "writes": "纯绘制背景、流程、feature icon、两种语言块",
+          "lifetime": "Borrow HDC；FeatureIcon保存并恢复pen/brush",
+          "error": "静态绘制不启动业务；文字/资源失败交既有调用方",
+          "common": "可共享DrawCopy/字体测量/图元",
+          "separate": "首页视觉选择不与普通按钮皮肤合并成业务switch"
+        },
+        {
+          "trigger": "AccessibleStatus状态变化",
+          "reads": "running/pending及原缓存text",
+          "writes": "更新tooltip和MSAA name",
+          "lifetime": "文本由WelcomeState持有，tooltip借其buffer；IAccPropServices Release",
+          "error": "无state返回；COM创建失败不改业务状态",
+          "common": "状态到文案可共用纯格式器",
+          "separate": "MSAA与tooltip维护非纯绘制，不能放进任意Paint回调"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-UiControls.cpp",
+          "line": 127,
+          "detail": "创建track/拇指brush，恢复后释放，on决定几何。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-UiTheme.cpp",
+          "line": 214,
+          "detail": "高对比模式/危险/侧栏属于不同颜色规则。"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-WelcomeUi.cpp",
+          "line": 149,
+          "detail": "状态文本不变不重建tooltip，COM服务仅用于可访问名称。"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-WelcomeUi.cpp",
+          "line": 165,
+          "detail": "kind仅挑选图元，恢复stock NULL_BRUSH。"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-WelcomeUi.cpp",
+          "line": 187,
+          "detail": "Measure/DrawCopy调用完成首页纯绘制，无配置写入。"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-WelcomeUi.cpp",
+          "line": 219,
+          "detail": "ODT_STATIC和BUTTON各分支，不同ID使用各自几何，最后画焦点。"
+        }
+      ]
+    },
+    {
+      "id": "DR04",
+      "title": "剪贴板粘贴与显式秘密展示",
+      "symbolIds": [
+        "src/pipeline/L2-Common/L2_3-UiControls.cpp:257:definition:12097",
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp:306:definition:15497"
+      ],
+      "branches": [
+        {
+          "trigger": "PasteSecretFromClipboard",
+          "reads": "可用ES_PASSWORD edit、用户确认、CF_UNICODETEXT有界缓冲",
+          "writes": "SetText、EM_SETPASSWORDCHAR、清undo并擦除局部wstring",
+          "lifetime": "剪贴板GlobalLock/Unlock与CloseClipboard配对；真实edit持有已粘贴秘密",
+          "error": "空/无终止符/>1MiB/不可读均提示且不写edit",
+          "common": "可复用有界Unicode读取原语",
+          "separate": "确认/密码编辑/undo清理与普通clipboard_write不是一件事"
+        },
+        {
+          "trigger": "ToggleShow字段",
+          "reads": "当前非墓碑行、IsSecretDetailField、可读资源/关联",
+          "writes": "普通字段导航；SSH独立窗口并audit/zero；普通secret切换掩码",
+          "lifetime": "同步UI，SSH临时raw在展示返回后擦除；普通raw复制生命周期不同",
+          "error": "缺行/空值早退；SSH读失败审计error并提示",
+          "common": "可共享安全取值/复制底层",
+          "separate": "显示、导航、复制与签发不是一个操作，不能合并确认语义"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-UiControls.cpp",
+          "line": 257,
+          "detail": "读取1MiB内有NUL非空Unicode文本，确认后写edit。"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp",
+          "line": 306,
+          "detail": "network/link/reference分支与SSH审计独立；不调用通用粘贴。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp",
+          "line": 585,
+          "detail": "Paste按钮按对应edit调用，保存仍由草稿提交流程负责。"
+        }
+      ]
+    },
+    {
+      "id": "DR05",
+      "title": "DPI更新与控件度量寿命",
+      "symbolIds": [
+        "src/pipeline/L2-Common/L2_3-UiDpi.cpp:105:definition:5906",
+        "src/pipeline/L2-Common/L2_3-UiDpi.cpp:29:definition:1456",
+        "src/pipeline/L2-Common/L2_3-UiDpi.cpp:73:definition:4027"
+      ],
+      "branches": [
+        {
+          "trigger": "WM_DPICHANGED",
+          "reads": "48..768有效dpi、root更新标记、建议rect",
+          "writes": "先置标记/dpi→refresh控件→通知→owned tooltip→font/布局→建议位置→结束宽度→重画",
+          "lifetime": "同步枚举；Metrics通过window property与subclass保存，WM_NCDESTROY释放",
+          "error": "无window/越界/reentry早退；OS调用失败保持现有行为",
+          "common": "现有UpdateDpi已统一跨页面流程",
+          "separate": "不能把模态独立dpi当作owned tooltip一起强改"
+        },
+        {
+          "trigger": "RefreshControl类分派",
+          "reads": "ListView列宽、ComboDrop/itemHeight、EditMargins、Tooltip宽",
+          "writes": "按原有理尺寸缩放，保留last区分用户改动",
+          "lifetime": "DpiScope每控件；Combo宽等最终布局后FinishControl才应用",
+          "error": "未知类只刷新字体",
+          "common": "纯Metric.Scale可共享",
+          "separate": "各控件消息不同；当前值与初始有理值不能只做百分比累乘"
+        },
+        {
+          "trigger": "RefreshOwned",
+          "reads": "owner HWND与枚举窗口类",
+          "writes": "仅owner对应的tooltip更新CredWindowDpi和控制度量",
+          "lifetime": "别的模态窗自行收WM_DPICHANGED",
+          "error": "不匹配则无副作用",
+          "common": "共用RefreshControl",
+          "separate": "不把所有owned窗口统一缩放"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-UiDpi.cpp",
+          "line": 105,
+          "detail": "完整顺序与两段Combo宽恢复已展开。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-UiDpi.cpp",
+          "line": 29,
+          "detail": "按控件类保存原始有理度量。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-UiDpi.cpp",
+          "line": 73,
+          "detail": "仅Tooltip分支进入RefreshControl。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-UiDpi.cpp",
+          "line": 20,
+          "detail": "Cleanup在WM_NCDESTROY删除Metrics。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-UiDpi.cpp",
+          "line": 59,
+          "detail": "FinishControl布局完成后应用Combo dropped width。"
+        }
+      ]
+    },
+    {
+      "id": "DR06",
+      "title": "本地化目录加载与缓存",
+      "symbolIds": [
+        "src/pipeline/L2-Common/L2_3-UiLocale.cpp:16:definition:545",
+        "src/pipeline/L2-Common/L2_3-UiLocale.cpp:17:lambda:630"
+      ],
+      "branches": [
+        {
+          "trigger": "Catalog第一次调用",
+          "reads": "WorkspaceResource(ui_text)、严格ParseWorkspaceJson、id/中英label",
+          "writes": "构造map并合成显示文本",
+          "lifetime": "函数静态const目录持有全部wstring；lambda只是其一次性初始化",
+          "error": "空字段/重复id/空目录抛异常；不提供容错空目录",
+          "common": "可以共用JSONL读取但目录验证保留",
+          "separate": "lambda与Catalog是包裹/被包裹关系，不是两份独立实现"
+        },
+        {
+          "trigger": "后续Catalog调用",
+          "reads": "已初始化静态对象",
+          "writes": "不重新读资源",
+          "lifetime": "返回const借用引用，直到进程静态销毁",
+          "error": "首次初始化异常可使后续调用重试，不能提前缓存失败空值",
+          "common": "现有缓存就是复用",
+          "separate": "不可与动态配置热加载合并寿命"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-UiLocale.cpp",
+          "line": 16,
+          "detail": "首次静态初始化，随后借用const目录。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-UiLocale.cpp",
+          "line": 17,
+          "detail": "展开owner后确认其只有这份静态构造算法。"
+        }
+      ]
+    },
+    {
+      "id": "DR07",
+      "title": "详情/页面/主窗滚动几何",
+      "symbolIds": [
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:240:definition:10352",
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderViewLayout.cpp:27:definition:1298",
+        "src/pipeline/L5-Workspace/L5-AppWindow.cpp:130:definition:7868",
+        "src/pipeline/L5-Workspace/L5-AppWindow.cpp:194:definition:13114",
+        "src/pipeline/L5-Workspace/L5-AppWindow.cpp:204:definition:13714",
+        "src/pipeline/L5-Workspace/L5-AppWindow.cpp:479:definition:31842"
+      ],
+      "branches": [
+        {
+          "trigger": "详情重排",
+          "reads": "group collapsed、字段/资源高度、viewport",
+          "writes": "先算内容和clamp→SetScrollInfo→重取宽度→ChildLayout放置/隐藏→Apply",
+          "lifetime": "detail_laying_out重入标记；控件归原页面持有",
+          "error": "无state/host/fields或重入直接返回",
+          "common": "可提取轴范围/钳制算术与声明式尺寸",
+          "separate": "不能搬用主窗两轴/page clip逻辑或忽略SetScrollInfo改变宽度"
+        },
+        {
+          "trigger": "LayoutFolder",
+          "reads": "workspace/collection、contract/工具项、响应宽高",
+          "writes": "域专用toolbar/table/detail尺寸；调用LayoutDetailChildren",
+          "lifetime": "同步borrow FolderViewState",
+          "error": "无统一异常屏蔽；当前type错误不能默默吞掉",
+          "common": "可共享Workspace几何及小按钮行布局",
+          "separate": "Git三动作、权限history、代理start等含不同语义与控件存在性"
+        },
+        {
+          "trigger": "LayoutApp及ScrollApp",
+          "reads": "activepage/sidebar/demo提示/position与Win32 scroll request",
+          "writes": "两pass重算可用rect、axis clamp、clip region、page move、sidebar/重绘",
+          "lifetime": "laying_out防同步重入；SetWindowRgn成功转移region给系统",
+          "error": "未知scroll请求仅重排；失效window的后果不扩展处理",
+          "common": "可以抽纯AxisLayout/请求→候选位置映射",
+          "separate": "滚动无效内容边界、主页/普通页minimum、clip/repaint顺序保留"
+        },
+        {
+          "trigger": "RevealFocus",
+          "reads": "当前page子孙focus实际屏幕rect",
+          "writes": "超出viewport才加scroll并LayoutApp",
+          "lifetime": "临时RECT，不持有focus",
+          "error": "无state/非子控件早退",
+          "common": "可共享算出越界dx/dy纯函数",
+          "separate": "sidebar和ContentTop有主窗特定语义；非所有焦点都应自动滚动"
+        },
+        {
+          "trigger": "WorkArea",
+          "reads": "MonitorFromWindow默认primary",
+          "writes": "返回monitor工作区",
+          "lifetime": "值对象",
+          "error": "GetMonitorInfo失败当前返回零初始化rcWork",
+          "common": "可复用现有monitor定位接口但需保留失败/默认monitor",
+          "separate": "不能与nearest-monitor且有fallback的模态定位直接互换"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp",
+          "line": 240,
+          "detail": "SetScrollInfo后再读宽度是防中间帧要求。"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderViewLayout.cpp",
+          "line": 27,
+          "detail": "active_collection概览与Git/permission/proxy分别有实际控件布局。"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-AppWindow.cpp",
+          "line": 130,
+          "detail": "完整两pass scrollbar→move/clip→repaint→navigation流程。"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-AppWindow.cpp",
+          "line": 194,
+          "detail": "只更新候选position，实际clamp委托LayoutApp。"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-AppWindow.cpp",
+          "line": 204,
+          "detail": "viewport留导航栏与top，滚动由LayoutApp统一钳制。"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-AppWindow.cpp",
+          "line": 479,
+          "detail": "primary fallback和失败值不同于其他定位。"
+        }
+      ]
+    },
+    {
+      "id": "DR08",
+      "title": "代理观察、动作与开发空间状态渲染",
+      "symbolIds": [
+        "src/pipeline/L3_3-Proxy/L4_3_3-ProxyRuntime.cpp:111:definition:7977",
+        "src/pipeline/L3_3-Proxy/L4_3_4-AiAccessTray.cpp:18:definition:1359",
+        "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp:110:definition:6838",
+        "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.cpp:123:definition:8903",
+        "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.cpp:203:definition:15061",
+        "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.cpp:155:definition:12178",
+        "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.cpp:224:lambda:16547"
+      ],
+      "branches": [
+        {
+          "trigger": "代理Summary/RenderStatus",
+          "reads": "known/busy/running/owned/started_here/pending_restart以及选定实例",
+          "writes": "只更新状态文本与buttons；支持runtime与legacy controller两源",
+          "lifetime": "读取借用runtime，回调内不保存跨刷新行指针",
+          "error": "unknown保留最后状态但不可当已确认ON/OFF",
+          "common": "可共用格式化/按钮绑定壳",
+          "separate": "启动需valid，停止用held owned身份，不因磁盘配置变化阻止Stop"
+        },
+        {
+          "trigger": "Control/ProxyActions",
+          "reads": "busy/valid、用户Stop确认、编辑结果",
+          "writes": "调StartSelected/StopSelected或Begin；设置timer/禁用控件；编辑只标pending_restart",
+          "lifetime": "lambda同步捕获state/HWND，须在页面寿命内调用",
+          "error": "用户取消不执行；legacy busy早退，runtime只让Start依赖valid",
+          "common": "公共动作绑定/反馈已有入口",
+          "separate": "不能把编辑保存直接重启；health只审计历史不是授权证明"
+        },
+        {
+          "trigger": "PaintModule",
+          "reads": "配置current_rows、selected、controller busy、manifest和双状态",
+          "writes": "复用RenderRecordList，设置字段和window/account操作可用性",
+          "lifetime": "row只在当前渲染borrow；配置状态和运行状态分别拥有",
+          "error": "未知/manifest不匹配禁用；渲染不执行应用",
+          "common": "可共享表格/状态标签纯呈现",
+          "separate": "账号登录和窗口开关两个不同状态机，不合并成ProxyState"
+        },
+        {
+          "trigger": "Tray Notify",
+          "reads": "management模式、operation/owner/icon",
+          "writes": "Shell_NotifyIcon或注入test_shell",
+          "lifetime": "HWND是回调目标，图标借用共享资源",
+          "error": "返回shell是否成功，无进程启停",
+          "common": "可共享固定NOTIFYICONDATA构造",
+          "separate": "两个uID/message/文案是显式模式，不需要业务泛型"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_3-ProxyRuntime.cpp",
+          "line": 111,
+          "detail": "Unknown先于Busy，随后RunningCount。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_4-AiAccessTray.cpp",
+          "line": 18,
+          "detail": "只发托盘通知，不执行代理或账号动作。"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp",
+          "line": 110,
+          "detail": "完整渲染及能力按钮条件已展开。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.cpp",
+          "line": 123,
+          "detail": "runtime实例归属和legacy快照分支独立。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.cpp",
+          "line": 203,
+          "detail": "动作回调由DispatchContractAction同步触发，health为历史。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.cpp",
+          "line": 155,
+          "detail": "Stop不依赖磁盘valid而Start依赖；legacy另有Busy/SetTimer。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.cpp",
+          "line": 224,
+          "detail": "只读最新审计1行，没有allow能力。"
+        }
+      ]
+    },
+    {
+      "id": "DR09",
+      "title": "受管账号宿主与客户端身份/释放",
+      "symbolIds": [
+        "src/pipeline/L3_6-Isolation/L4_6_3-ManagedWorkspace.ps1:30:definition:2292",
+        "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceHost.cpp:100:definition:4678",
+        "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceHost.cpp:212:definition:12464",
+        "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceHost.cpp:257:definition:16067",
+        "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceHost.cpp:271:definition:17168",
+        "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceHost.cpp:359:definition:25129",
+        "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceRuntime.ps1:33:definition:2281",
+        "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceRuntime.ps1:52:definition:3632"
+      ],
+      "branches": [
+        {
+          "trigger": "管理侧Start-ManagedWorkspaceAccount",
+          "reads": "metadata record、Read密码、Context runtime",
+          "writes": "转SecureString/PSCredential后以指定账号启动Host，最多60次Status轮询",
+          "lifetime": "finally Dispose进程观测对象和SecureString，不终止运行宿主",
+          "error": "密码不可读/子退出/6秒未确认分别抛错",
+          "common": "PS进程/JSON I/O可抽原语",
+          "separate": "登录凭据与Host窗口启动分层，不能用普通cmd启动替换"
+        },
+        {
+          "trigger": "Host启动",
+          "reads": "Manager SID/account与当前ProcessIdentity",
+          "writes": "仅给owner进程查询/同步和token查询权；创建本地first-instance安全管道",
+          "lifetime": "Host拥有pipe及workspaces；descriptor/ACL/SID局部释放",
+          "error": "SID不符、ACL/管道失败中止",
+          "common": "身份事实查询/owner资源可单独共享",
+          "separate": "不能把管理者凭SID映射成被管用户，不能授terminate/duplicate_token"
+        },
+        {
+          "trigger": "Host请求循环",
+          "reads": "AuthenticatedRequest、每次Manager、owner tuple、tracked PID creation",
+          "writes": "各operation分支StartWindow/Focus/CloseWindows；Close为WM_CLOSE并等待；构造双状态回执",
+          "lifetime": "workspaces按profile维护；每请求Refresh、每发关闭前再核验",
+          "error": "异常回固定code+unknown；未确认窗口/未清空进程不伪报关闭成功",
+          "common": "可以共享消息/读写/Result构造和PID事实",
+          "separate": "账号结束需所有同logon进程退出，窗口关闭不等账号注销"
+        },
+        {
+          "trigger": "Client调用",
+          "reads": "manager owner与server PID/SID/binary",
+          "writes": "Connect、验证server、RememberLogon、send/receive；logon_releasing等待Host再查LSA",
+          "lifetime": "Client只query/synchronize不拥有目标进程生命周期",
+          "error": "缺pipe只有确认无其他logon/旧LUID已消失才能signed_out；busy不可等同OFF",
+          "common": "同一进程身份查询可共享",
+          "separate": "server缺失/owner不符/旧logon未释放不可接受为普通transport failure"
+        },
+        {
+          "trigger": "StartWindow环境与子进程",
+          "reads": "launch SID/account/profile/editor/project/environment",
+          "writes": "逐键保存父环境、设置→CreateProcess→restore→核验same logon",
+          "lifetime": "try/catch均restore；process/thread局部Handle释放，进程仍运行",
+          "error": "创建/identity不符抛代码，环境失败还原已改项",
+          "common": "句柄owner与显式ChildEnvironment可设计",
+          "separate": "父环境短暂更改→显式env块是并发行为改变，不是无条件同义提取"
+        },
+        {
+          "trigger": "运行时代码装配",
+          "reads": "读取manifest/profile、account与current SID、代码文件hash",
+          "writes": "ready则校验逐文件hash；缺runtime仅在Start时staging复制再rename",
+          "lifetime": "新目录按版本，不覆盖历史安装；hash对象Dispose",
+          "error": "不可信ACL/已存在目标/文件不匹配失败；不重写ACL",
+          "common": "可共享hash和只增文件安装步骤",
+          "separate": "可读配置并非允许自动安装；Status不能触发安装"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_3-ManagedWorkspace.ps1",
+          "line": 30,
+          "detail": "Read密码→启动→60x100ms状态→finally仅Dispose，不Terminate。"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceHost.cpp",
+          "line": 100,
+          "detail": "路径大小写相等短路，否则逐字节equal；它不是签名/信任验证。"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceHost.cpp",
+          "line": 212,
+          "detail": "全部环境恢复和创建后token核对。"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceHost.cpp",
+          "line": 257,
+          "detail": "rights由Host两个调用点严格传查询权。"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceHost.cpp",
+          "line": 271,
+          "detail": "完整6动作、owner/track/close/logon判断已读。"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceHost.cpp",
+          "line": 359,
+          "detail": "缺pipe与释放等待完整分支已读。"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceRuntime.ps1",
+          "line": 33,
+          "detail": "ACL验证后只创建新版本目录，不覆盖。"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceRuntime.ps1",
+          "line": 52,
+          "detail": "Read只构造/验证Context，没有安装副作用。"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceHost.cpp",
+          "line": 66,
+          "detail": "TokenIdentity、SameLogon、Owned、CloseWindows构成实际身份与PID复用边界。"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceHost.cpp",
+          "line": 176,
+          "detail": "CloseWindows只发WM_CLOSE并复核创建时间，不Terminate。"
+        }
+      ]
+    },
+    {
+      "id": "DR10",
+      "title": "工作区导航与异步选夹",
+      "symbolIds": [
+        "src/pipeline/L5-Workspace/L5-AppWindow.cpp:244:definition:16379",
+        "src/pipeline/L5-Workspace/L5-AppWindow.cpp:363:definition:24498",
+        "src/pipeline/L5-Workspace/L5-AppWindow.cpp:534:definition:35944",
+        "src/pipeline/L5-Workspace/L5-InitializationGuide.cpp:65:definition:4580",
+        "src/pipeline/L5-Workspace/L5-InitializationGuide.cpp:120:definition:9421",
+        "src/pipeline/L5-Workspace/L5-AppWindow.cpp:329:definition:22442",
+        "src/pipeline/L5-Workspace/L5-InitializationGuide.cpp:54:definition:3720",
+        "src/pipeline/L5-Workspace/L5-AppWindow.cpp:317:definition:21690",
+        "src/pipeline/L5-Workspace/L5-AppWindow.cpp:464:definition:31165",
+        "src/pipeline/L5-Workspace/L5-AppWindow.cpp:90:definition:4702",
+        "src/pipeline/L5-Workspace/L5-AppWindow.cpp:452:definition:30447"
+      ],
+      "branches": [
+        {
+          "trigger": "Navigate/Back/OpenCollection",
+          "reads": "feature/index/history/currentfolder、CanLeave/approved",
+          "writes": "验证/选择源→离开确认→建页或reuse→Replace→history→投影→layout/focus",
+          "lifetime": "页由PageLayer持有；source变化销毁旧development页；回退成功才pop",
+          "error": "invalid/busy/ToolLayer或用户取消早退；加载失败不完成导航",
+          "common": "路径选择与通用page owner已有复用",
+          "separate": "Navigate/Back/OpenCollection对history和approved含义不同，不能合成一个goto"
+        },
+        {
+          "trigger": "RefreshNavigation",
+          "reads": "当前feature/object、集合文件和现有list/text/top",
+          "writes": "只在labels/selection变化重建列表，恢复同来源top，更新button属性和path",
+          "lifetime": "vector替换后保存新navigation_files；文本由list复制",
+          "error": "没有业务写入；依赖feature合法，由导航调用方保证",
+          "common": "可共享最小差异list更新",
+          "separate": "核心overview偏移与路径来源优先级留装配层"
+        },
+        {
+          "trigger": "OpenFolder/PollFolder",
+          "reads": "只拥有credentials路径的闭包、ReadTask mailbox",
+          "writes": "Start只调Repository.Load；Take后ApplyGuide，失败恢复workspace_directory",
+          "lifetime": "后台不捕获HWND/state；UI线程Poll拿结果；关闭仅Cancel",
+          "error": "启动失败提示；load失败显示；ApplyGuide失败回滚选项",
+          "common": "共用ReadTask已有正确寿命",
+          "separate": "不能把此任务与可终止外部进程任务合并"
+        },
+        {
+          "trigger": "EnsureCoreWorkspace/Pick/Choices/OnboardingNeedsGuide",
+          "reads": "demo/onboarding状态/selected folder",
+          "writes": "未完成展示guide；必要时创建workspace；成功后RecordGuide；Choices依mode填项",
+          "lifetime": "同步guide拥有State；完成标记单独写",
+          "error": "取消/模板/坏json/大于4096/未知状态都不能标完成",
+          "common": "可共享检测纯函数和路径选择",
+          "separate": "选择已有/新建/体验/跳过有不同副作用与完成含义"
+        },
+        {
+          "trigger": "ShowTrayMenu",
+          "reads": "两托盘模式、runtime摘要",
+          "writes": "CreatePopupMenu→Track→Destroy→WM_NULL→延后WM_COMMAND",
+          "lifetime": "菜单只活在调用栈；业务command延后处理",
+          "error": "window disabled早退；菜单取消command0不发动作",
+          "common": "菜单壳可共享",
+          "separate": "不在菜单绘制时执行启停"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L5-Workspace/L5-AppWindow.cpp",
+          "line": 244,
+          "detail": "所有导航确认、folder切换、页面替换、history与focus顺序。"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-AppWindow.cpp",
+          "line": 363,
+          "detail": "比较labels及file身份，避免每轮重建。"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-AppWindow.cpp",
+          "line": 534,
+          "detail": "demo早退，未完成guide，创建/Apply成功才RecordGuide。"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-InitializationGuide.cpp",
+          "line": 65,
+          "detail": "已有验证与新建可创建目录分支不同。"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-InitializationGuide.cpp",
+          "line": 120,
+          "detail": "单行严格schema/终态判断，损坏统一需guide。"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-AppWindow.cpp",
+          "line": 329,
+          "detail": "Back先CanLeave且成功后pop。"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-InitializationGuide.cpp",
+          "line": 54,
+          "detail": "新建步骤和四选项是两模式，不操作业务。"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-AppWindow.cpp",
+          "line": 317,
+          "detail": "同一集合无需重排，history仅有变化才push。"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-AppWindow.cpp",
+          "line": 464,
+          "detail": "Take在UI线程消费结果；Apply失败回滚选项。"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-AppWindow.cpp",
+          "line": 90,
+          "detail": "Track返回command后先释放menu，延后post。"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-AppWindow.cpp",
+          "line": 452,
+          "detail": "worker按值路径加载，没有view捕获。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-UiReadTask.h",
+          "line": 54,
+          "detail": "ReadTask Start按值捕获read/mailbox、Cancel丢结果、Take完成后释放。"
+        }
+      ]
+    },
+    {
+      "id": "DR11",
+      "title": "账号元数据与引用预备事务",
+      "symbolIds": [
+        "src/pipeline/L3_6-Isolation/L4_6_1-DesktopAccount.cpp:141:definition:9462",
+        "src/pipeline/L3_6-Isolation/L4_6_1-DesktopAccount.cpp:51:definition:3068",
+        "src/pipeline/L3_6-Isolation/L4_6_1-DesktopAccount.cpp:150:lambda:10202",
+        "src/pipeline/L3_6-Isolation/L4_6_1-DesktopAccount.cpp:18:definition:944"
+      ],
+      "branches": [
+        {
+          "trigger": "mappings/resolve只读解析",
+          "reads": "app/id契约、四映射、全夹id唯一、活动引用",
+          "writes": "返回metadata；read_secret显式才加password",
+          "lifetime": "row/file借用本次FolderLoad，禁止跨reload",
+          "error": "映射保留字段/secret分类/重复ID/删除/设备AI失配返回固定failure",
+          "common": "唯一定位、字段分类可用已有低层",
+          "separate": "metadata验证和操作系统账号认证不能合并"
+        },
+        {
+          "trigger": "prepare引用计划",
+          "reads": "device/AI合法且不同、所需实体集合",
+          "writes": "inspect清空结果后判断复用/待创建；计划不写",
+          "lifetime": "拟创建value副本；重复函数lambda绑定本次load/result",
+          "error": "歧义/只读/错实体/缺必填均失败",
+          "common": "可共享扫描事实和模板required验证",
+          "separate": "不恢复墓碑、不隐式授权，按实体政策仍领域独有"
+        },
+        {
+          "trigger": "prepare apply",
+          "reads": "锁前targets/按文件名排序锁",
+          "writes": "锁后load/inspect一致才逐个append，累积created后audit",
+          "lifetime": "所有锁活到函数结束；多文件不是整体原子事务",
+          "error": "中途失败返回实际created而不伪报全回滚；audit错误不撤销",
+          "common": "锁/append已有共享，可提取计划比较",
+          "separate": "不能用万能save掩盖部分成功；创建引用不等价签发grant"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-DesktopAccount.cpp",
+          "line": 141,
+          "detail": "plan/apply分离，锁后重验以及created部分结果。"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-DesktopAccount.cpp",
+          "line": 51,
+          "detail": "全部分支含store_secret/read_secret政策已读。"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-DesktopAccount.cpp",
+          "line": 150,
+          "detail": "lambda owner为prepare_desktop_references，每次inspect主动清空重算。"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-DesktopAccount.cpp",
+          "line": 18,
+          "detail": "仅密码映射可secret，四字段不可重名/只读/保留元数据。"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-DesktopAccount.cpp",
+          "line": 90,
+          "detail": "execute锁前resolve后按文件持锁，再load/resolve/revision/map一致性核验。"
+        },
+        {
+          "file": "src/pipeline/L0-Pre/L0-Cli.cpp",
+          "line": 561,
+          "detail": "CLI是显式prepare入口，不由UI绘制触发。"
+        }
+      ]
+    },
+    {
+      "id": "DR12",
+      "title": "工作区配置草稿与初始化",
+      "symbolIds": [
+        "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp:207:definition:15592",
+        "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp:261:lambda:19766",
+        "src/pipeline/L3_6-Isolation/L4_6_1-IsolationSetup.cpp:176:definition:12536",
+        "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp:64:definition:3124",
+        "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp:381:definition:28513",
+        "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp:243:definition:18454",
+        "src/pipeline/L3_6-Isolation/L4_6_1-IsolationSetup.cpp:47:lambda:3274"
+      ],
+      "branches": [
+        {
+          "trigger": "Defaults新草稿",
+          "reads": "活动device/AI/账号集合、代理唯一候选、LOCALAPPDATA",
+          "writes": "只构造draft/new ids，不写磁盘",
+          "lifetime": "局部FolderLoad，生成candidate只用于编辑",
+          "error": "多候选留空；缺device/AI生成metadata id",
+          "common": "可共享查询，默认策略有领域所有者",
+          "separate": "不能将新草稿默认回填已有记录，不能从首个候选猜选"
+        },
+        {
+          "trigger": "Edit保存回调/SaveRow",
+          "reads": "before复制、fields限制、references、当前rev",
+          "writes": "绝对path/必填/已应用只读→账号引用覆盖→EnsureStore→reload→CAS append",
+          "lifetime": "ShowFieldDialog同步期间借用捕获；保存后清planready和runtime观察",
+          "error": "验证错误返回文字保留草稿；latest rev不符workspace_changed",
+          "common": "共用FieldDialog/writer；字段提取可共享",
+          "separate": "保存≠Apply，applied只读及设备账号绑定必须重验"
+        },
+        {
+          "trigger": "EnsureStore/legacy setup存计划",
+          "reads": "目标目录和已有contract",
+          "writes": "仅缺失时CREATE_NEW写contract/data；legacy写独立setup plan",
+          "lifetime": "文件Handle使用后关闭；不覆盖已有用户文件",
+          "error": "创建写失败与reload契约失败分别报错；legacycatch固定write_failed",
+          "common": "创建缺失文本原语可共用",
+          "separate": "若改为事务/修复已有半文件属行为改进；当前不回滚部分创建"
+        },
+        {
+          "trigger": "Delete配置",
+          "reads": "row/applied/controller/windows/account状态",
+          "writes": "确认后append tombstone并清selected/plan重新load",
+          "lifetime": "只删配置记录不清理OS账号或profile",
+          "error": "应用配置未确认stopped/signed_out则阻止",
+          "common": "共享append_delete",
+          "separate": "删除配置不能等于卸载账号/ACL"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp",
+          "line": 207,
+          "detail": "逐候选政策和新ID生成，不写真实账号。"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp",
+          "line": 261,
+          "detail": "所属Edit在同步dialog生效；只读逐字段比较。"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-IsolationSetup.cpp",
+          "line": 176,
+          "detail": "扫描时逐条校验目录/manifest大小和同源关系，无候选转到ShowIsolationSetup，有候选打开同步模态。"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp",
+          "line": 64,
+          "detail": "CREATE_NEW与现存contract载入，不自动覆盖。"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp",
+          "line": 381,
+          "detail": "applied+任何未关闭/注销状态阻止删除。"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp",
+          "line": 243,
+          "detail": "reload+latest revision匹配后走共享append。"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-IsolationSetup.cpp",
+          "line": 47,
+          "detail": "legacy setup保存独立id=isolation计划，不执行Apply。"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp",
+          "line": 253,
+          "detail": "Edit先复制before，ShowFieldDialog成功后重置plan观察状态。"
+        }
+      ]
+    },
+    {
+      "id": "DR13",
+      "title": "记录动作与同步回调寿命",
+      "symbolIds": [
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp:306:definition:15497",
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp:218:definition:11429",
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp:124:definition:6500",
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp:201:definition:10667",
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp:248:definition:13059",
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp:82:lambda:4406",
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp:67:lambda:3598",
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp:113:lambda:5971"
+      ],
+      "branches": [
+        {
+          "trigger": "通用新增/编辑",
+          "reads": "ActiveFile/SelectedCurrent与adapter",
+          "writes": "先domain adapter；否则只读阻止→ShowRecordDialog→writer/commands→Reload",
+          "lifetime": "同步UI捕获state，行/contract复制进dialog周期；不能转后台保留裸指针",
+          "error": "取消不提交；失败原草稿留窗；投影写前ResolveCurrentRecord重读源",
+          "common": "同步编辑上下文已共用",
+          "separate": "微lambda不是独立业务实现，不能为统计少函数消灭边界"
+        },
+        {
+          "trigger": "显式显示/网络/资源/权限导航",
+          "reads": "非墓碑行、secret标记、稳定reference",
+          "writes": "SSH复制/展示audit或ShellExecute/同步SendMessage到根",
+          "lifetime": "WorkspacePermissionRequest/ReferenceRequest栈值仅同步消息有效",
+          "error": "缺行/限制/菜单取消早退；外部打开失败仅提示",
+          "common": "可共享安全选择器/链接渲染",
+          "separate": "只读网络导航不等于秘密揭示或授权写入"
+        },
+        {
+          "trigger": "Undo确认",
+          "reads": "当前commands.Last与reload busy",
+          "writes": "确认后UndoLast，成功Reload以Git/history特有key定位",
+          "lifetime": "UndoLast内部持锁/CAS，不借用旧snapshot写",
+          "error": "无历史/忙返回，撤销失败显示domain error",
+          "common": "确认壳可共用",
+          "separate": "不能把Undo实现为旧行覆盖，不能撤销secret/权限字段"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp",
+          "line": 306,
+          "detail": "完整显式reveal与普通导航分支。"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp",
+          "line": 218,
+          "detail": "资源多选、copy_only、ShellExecute分别处理。"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp",
+          "line": 124,
+          "detail": "真正Undo委托commands，展示只做确认与结果。"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp",
+          "line": 201,
+          "detail": "secret network禁止显示，非普通open全放行。"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp",
+          "line": 248,
+          "detail": "先只读检查再限定ai-binding，同步发稳定ID。"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp",
+          "line": 82,
+          "detail": "CommandAdd的同步保存lambda，writer优先否则append_create。"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp",
+          "line": 67,
+          "detail": "DispatchWorkspaceEdit同步context.resolve，不可保留state到后台。"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp",
+          "line": 113,
+          "detail": "CommandEdit的空validator是submit_editor_draft协议占位，不是缺失业务验证。"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp",
+          "line": 44,
+          "detail": "ResolveCurrentRecord对投影row的file/id/rev/updated_ts重读核对。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-EditCommands.cpp",
+          "line": 33,
+          "detail": "Remember/UndoLast只登记允许撤销的字段，写入仍走领域用例。"
+        }
+      ]
+    },
+    {
+      "id": "DR14",
+      "title": "投影选中项恢复的局部守卫",
+      "symbolIds": [
+        "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.cpp:51:definition:2879",
+        "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.cpp:48:definition:2566"
+      ],
+      "branches": [
+        {
+          "trigger": "ProjectionSelection构造",
+          "reads": "列表selected item/top与state.rows",
+          "writes": "保存object_name",
+          "lifetime": "只borrow HWND/State，作用于同步load函数作用域",
+          "error": "无selection保留空name",
+          "common": "可共享列表恢复数据结构",
+          "separate": "同名多行仍按现有最后匹配政策，不把object_name换成新ID"
+        },
+        {
+          "trigger": "离开同步作用域析构",
+          "reads": "更新后的rows/runtime/top",
+          "writes": "重建RenderRecordList；runtime有行时恢复selection/top",
+          "lifetime": "构造对象不拥有list/window，只保证同步借用；析构会触Win32",
+          "error": "empty或nonruntime无需滚动；不是异常吞噬器",
+          "common": "可抽无业务过滤的selection-preserver",
+          "separate": "不能让析构跨window销毁或异步函数返回"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.cpp",
+          "line": 51,
+          "detail": "析构重建UI并保留按object_name选中/旧top，有真实副作用。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.cpp",
+          "line": 48,
+          "detail": "只缓存同步调用前选择，不复制runtime所有权。"
+        }
+      ]
+    },
+    {
+      "id": "DR15",
+      "title": "计划、请求构造与正式授权的阶段区别",
+      "symbolIds": [
+        "src/pipeline/L3_2-Permissions/L4_2_1-AiBindings.cpp:117:definition:4529",
+        "src/pipeline/L3_3-Proxy/L4_3_1-ServiceApi.cpp:587:definition:23630",
+        "src/pipeline/L3_3-Proxy/L4_3_2-GatewayAuthorization.mjs:10:definition:790",
+        "src/pipeline/L1-Core/L1-GrantEvaluation.cpp:201:definition:7546"
+      ],
+      "branches": [
+        {
+          "trigger": "plan_ai_grants",
+          "reads": "目录实体/active binding/profile/scope/model/资源rev",
+          "writes": "生成draft grants与warnings，不写授权",
+          "lifetime": "本次聚合快照所有权在plan函数；返回owned JSON",
+          "error": "单binding错误warning后继续，输入/缺契约全局失败",
+          "common": "profile能力/字节词法可共享",
+          "separate": "计划内空allowed_devices/capabilities视不约束，不能替代运行时明示授权"
+        },
+        {
+          "trigger": "build_service_http_request",
+          "reads": "policy及input、秘密材料",
+          "writes": "白名单/相对路径/headers/body/query校验→最后注入auth→owned request",
+          "lifetime": "返回request副本由调用方发送；保持body原字节",
+          "error": "固定code; stream:null在前置允许后value<bool>仍可能抛类型错，单列现行边界",
+          "common": "可共享纯词法/编码和bearer/header构造",
+          "separate": "它不执行网络/授权，不能用Node URL接受范围直接替换"
+        },
+        {
+          "trigger": "Node authorize",
+          "reads": "route.enforce_auth、active identity/binding、now、CLI grant",
+          "writes": "route模型→identity→binding/placement→grant；拒绝写HTTP，grant拒绝审计",
+          "lifetime": "工厂借查询/输出回调，每请求重查，不缓存allow",
+          "error": "不启用enforce_auth走既定兼容分支；grantCheck读取parsed.allow而非直接检测status",
+          "common": "共用跨语言测试向量/解析事实",
+          "separate": "Node配置身份与Broker HMAC不一样；CLI检查不能从按钮可用性替代"
+        },
+        {
+          "trigger": "evaluate_grants",
+          "reads": "已验证store/request/policy及trusted now",
+          "writes": "顺序检验static/revoke/time/epoch/policy/constraints；任一grant可allow，否则排序诊断",
+          "lifetime": "纯值计算，无I/O写入",
+          "error": "usage2/load失败/default11/denial12/13各类；诊断近似候选不能授权",
+          "common": "scope/model子集原语已有共享",
+          "separate": "计划、预览和最终授权返回类型/信任来源不同，禁止合成万能CanExecute"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_1-AiBindings.cpp",
+          "line": 117,
+          "detail": "完整scope/resource/profile/model校验及生成draft；不写grant。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_1-ServiceApi.cpp",
+          "line": 587,
+          "detail": "完整输入到最终request及auth注入时点。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayAuthorization.mjs",
+          "line": 10,
+          "detail": "Node工厂返回同步authorize，placement与grant子命令分层；enforce_auth兼容路径。"
+        },
+        {
+          "file": "src/pipeline/L1-Core/L1-GrantEvaluation.cpp",
+          "line": 201,
+          "detail": "allow早返回与denial选择顺序完整展开。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-Gateway.mjs",
+          "line": 184,
+          "detail": "授权与prepare成功后才创建上游。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_1-ServiceApi.cpp",
+          "line": 773,
+          "detail": "input.value(stream,false)在null时会按JSON库类型错误抛出，不能默改false。"
+        }
+      ]
+    },
+    {
+      "id": "DR16",
+      "title": "只读引用图遍历与保密标签",
+      "symbolIds": [
+        "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp:125:definition:10181"
+      ],
+      "branches": [
+        {
+          "trigger": "via/recursive/through",
+          "reads": "当前contract/row与完整source、active visits",
+          "writes": "构造目标列表，via最多一层；recursive BFS按file/id去重；through按file/id/field防环",
+          "lifetime": "只持本次FolderLoad对象指针；返回owned target含稳定身份",
+          "error": "缺中间关系/循环跳过；不加载外部路径",
+          "common": "可抽图遍历框架/visited记录",
+          "separate": "relation含领域schema语义，不能把via/through当普通继承"
+        },
+        {
+          "trigger": "direct/inverse/wildcard/array/project/fallback",
+          "reads": "Restricted、字段匹配、目标实体唯一与墓碑",
+          "writes": "安全标签与物理来源；数组/通配要求全部可解析否则返回空",
+          "lifetime": "临时direct/scalar/fallback副本仅递归调用中存在",
+          "error": "受限字段返回空；数组坏类型/缺目标整个分支失败",
+          "common": "共用已存在field/unique_row查询",
+          "separate": "不允许部分返回改变当前all-or-nothing；project标签保护与inverse字段权限必须保留"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp",
+          "line": 125,
+          "detail": "完整via/recursive/through/project/inverse/wildcard/array/fallback所有分支已读。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp",
+          "line": 19,
+          "detail": "Restricted把secret/hidden分开取规则，并禁止受限标签和关联字段。"
+        }
+      ]
+    }
+  ],
+  "resolutions": [
+    {
+      "kind": "function",
+      "id": "src/pipeline/L1-Core/L1-StreamRedactor.cpp:25:definition:1132",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR01"
+      ],
+      "reason": "Emit的false/异常使redactor终止并丢尾；Node write=false是回压，需要等待，不可同接口映射。",
+      "proposal": "保留C++ Sink布尔协议，共用失败测试向量。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L1-Core/L1-StreamRedactor.cpp:39:definition:1888",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR01"
+      ],
+      "reason": "Push维护KMP前缀与覆盖区间，Node使用最长模式扫描且替换标记不同；两者不能逐函数等价替换。",
+      "proposal": "分别保留实现，以跨块/重叠/终止契约共同反例约束。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_2-Platform.cpp:158:definition:6583",
+      "decision": "design-choice",
+      "matrixIds": [
+        "DR02"
+      ],
+      "reason": "完整过程证明它是无超时cmd合并流捕获，部分WinAPI错误不单独回传；改造成通用强错误进程API会改变现有Git行为。",
+      "proposal": "U08先选择保留适配包装或定义新ProcessResult后逐消费者迁移。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-UiControls.cpp:127:definition:6254",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DR03"
+      ],
+      "reason": "track/thumb几何和GDI恢复可分离，on/disabled/focus的布局与按钮业务状态不需统一。",
+      "proposal": "在同绘图层提取局部圆角/选择对象owner，保留DrawToggle入口。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-UiControls.cpp:257:definition:12097",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR04"
+      ],
+      "reason": "仅可用密码edit、确认、有界NUL文本、清undo与临时擦除共同构成秘密粘贴语义，不能替换成普通clipboard读取。",
+      "proposal": "仅考虑提取有界Unicode读取；确认和密码控件操作仍在本入口。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-UiDpi.cpp:105:definition:5906",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DR05"
+      ],
+      "reason": "UpdateDpi已是各主/模态/页面的共同更新流程，顺序确保Combo宽在布局后恢复。",
+      "proposal": "复用现有UpdateDpi，不再重写另一套DPI循环。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-UiDpi.cpp:29:definition:1456",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DR05"
+      ],
+      "reason": "不同控件类使用不同消息，但原始有理尺寸Metric.Scale可在当前模块继续共用。",
+      "proposal": "保留控件分派，抽出重复度量访问而不改变保存/恢复时点。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-UiDpi.cpp:73:definition:4027",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR05"
+      ],
+      "reason": "仅tooltip继承owner DPI，模态有独立WM_DPICHANGED；扩大到所有owned窗口会双缩放。",
+      "proposal": "保持这一窄枚举过滤，调用现有RefreshControl。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-UiLocale.cpp:16:definition:545",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR06"
+      ],
+      "reason": "Catalog的静态初始化与返回引用生命周期明确；它不是动态配置加载器。",
+      "proposal": "共用底层严格JSON读取即可，保留目录级缓存和唯一性诊断。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-UiLocale.cpp:17:lambda:630",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR06"
+      ],
+      "reason": "lambda是Catalog唯一静态初始化，不是重复加载函数，移除会破坏一次性缓存语义。",
+      "proposal": "作为owner内部实现保留，不记新的待合并函数。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-UiTheme.cpp:214:definition:10896",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DR03"
+      ],
+      "reason": "颜色policy与GDI绘制分离可行，但high-contrast/primary/sidebar/danger分支必须显式保留。",
+      "proposal": "U10可抽局部Card/焦点描边和资源owner，不合并领域按钮态。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:240:definition:10352",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DR07"
+      ],
+      "reason": "轴范围计算可共享；SetScrollInfo后再取宽度和ChildLayout批量Apply不能重排。",
+      "proposal": "U06提取纯滚动范围/行geometry，保留detail重入标记及组折叠。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_3-FolderViewLayout.cpp:27:definition:1298",
+      "decision": "design-choice",
+      "matrixIds": [
+        "DR07"
+      ],
+      "reason": "各workspace工具项数量和history/scope政策嵌入布局，抽声明式区域能减少重复但需要确定领域布局描述接口。",
+      "proposal": "U06选择以adapter提供区域描述，或先只共享按钮行几何。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayResponse.mjs:6:definition:541",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR01"
+      ],
+      "reason": "createResponseHandler工厂只捕获单请求上下文并返回回调，内部函数与owner不是重复两份。",
+      "proposal": "保留创建/响应处理边界，跨语言只共用状态测试。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayResponse.mjs:7:lambda:697",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR01"
+      ],
+      "reason": "回压监听与EOF冲刷、destroy后不能end、成功审计在响应完成后，不能套C++ Sink false规则。",
+      "proposal": "保留Node异步处理；可以提取write/drain的小型Node helper。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayTransport.mjs:9:definition:622",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR01"
+      ],
+      "reason": "此函数只建立http/https或SOCKS连接并移交request，timeout/写body/error由Gateway入口负责。",
+      "proposal": "维持连接阶段和请求阶段两种owner，拒绝通用自动重试。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_3-ProxyRuntime.cpp:111:definition:7977",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DR08"
+      ],
+      "reason": "Summary纯格式化优先unknown再busy，实例数由runtime决定，可供各视图直接复用。",
+      "proposal": "继续调用已有Summary；共享显示片段不重新派生owned/运行事实。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_4-AiAccessTray.cpp:18:definition:1359",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DR08"
+      ],
+      "reason": "Notify只有两种固定托盘模式的payload差异，shell调用已允许注入，没持有运行态。",
+      "proposal": "如需新增托盘，只参数化id/icon/message/文案的构造，不建业务继承树。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp:110:definition:6838",
+      "decision": "design-choice",
+      "matrixIds": [
+        "DR08"
+      ],
+      "reason": "列表和detail可共用呈现，但账号与窗口是独立事实；通用runtime-view模型需显式两轴状态。",
+      "proposal": "U05明确配置状态与观察状态分离的展示模型，再复用公共列表和字段。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_6-Isolation/L4_6_3-ManagedWorkspace.ps1:30:definition:2292",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR09"
+      ],
+      "reason": "凭据读取与SecureString转换后跨账号启动Host，Dispose只释放观测句柄；超时不能杀持登录令牌宿主。",
+      "proposal": "保留受管账号Start流程；PS I/O壳可与RT01协调但不能统一终止策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceHost.cpp:100:definition:4678",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR09"
+      ],
+      "reason": "SameBinary先路径不区分大小写相等再逐字节比文件，目的是确认同实现，不是通用签名或可信文件判断。",
+      "proposal": "保留准确现行路径/内容规则，可只抽比较文件字节原语。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceHost.cpp:212:definition:12464",
+      "decision": "design-choice",
+      "matrixIds": [
+        "DR09"
+      ],
+      "reason": "父进程环境短暂改写再restore不是线程局部操作；改显式环境块会改变并发可见性，需独立设计。",
+      "proposal": "RT03设计ChildEnvironment并测试继承/缺失/空值后再替换；账号和logon校验保留。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceHost.cpp:257:definition:16067",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DR09"
+      ],
+      "reason": "局部descriptor/ACL/SID释放可共用owner，但调用者授予的进程/令牌权利集合不同。",
+      "proposal": "使用合适LocalFree owner，接口仍显式传rights，不扩大为统一全权ACL。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceHost.cpp:271:definition:17168",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR09"
+      ],
+      "reason": "Host负责安全pipe服务、逐次SID/profile/进程复验和6操作状态机；Broker的HMAC/run授权不能替代本登录身份。",
+      "proposal": "只抽pipe读写/Result/资源owner；保留CloseWindows确认和账号释放算法。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceHost.cpp:359:definition:25129",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR09"
+      ],
+      "reason": "Client的缺pipe分支必须检查旧LUID已释放；成功pipe还验证server SID/binary后才能信任结果。",
+      "proposal": "共用传输框架不能去掉身份检查或把ERROR_FILE_NOT_FOUND一律映射OFF。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceRuntime.ps1:33:definition:2281",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DR09"
+      ],
+      "reason": "只增hash版本安装可分离，trusted ACL先验证、禁止覆盖和staging rename是现行前置/写入顺序。",
+      "proposal": "U08可共用版本文件安装原语，保留仅Start调用及ACL政策在上层。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceRuntime.ps1:52:definition:3632",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DR09"
+      ],
+      "reason": "Read仅构造Context并校验现存代码hash，没有安装；metadata加载和code版本事实可独立复用。",
+      "proposal": "抽只读Context事实，不让Status隐式写runtime或修复ACL。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L5-Workspace/L5-AppWindow.cpp:130:definition:7868",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DR07"
+      ],
+      "reason": "两轴范围/clamp/viewport可抽纯geometry，实际page move、clip、两pass和重画依主窗顺序保留。",
+      "proposal": "U06以AxisLayout值对象计算，Win32副作用集中原主窗。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L5-Workspace/L5-AppWindow.cpp:194:definition:13114",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DR07"
+      ],
+      "reason": "ScrollApp仅把Win32请求转候选position，clamp在LayoutApp；可与其他scroll hosts共享请求算术。",
+      "proposal": "抽ScrollRequestToPosition时保留Px(32)、nTrackPos与页长参数。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L5-Workspace/L5-AppWindow.cpp:204:definition:13714",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DR07"
+      ],
+      "reason": "RevealFocus先限定当前page子控件，再由导航宽/top计算dx/dy；越界算术可重用。",
+      "proposal": "抽ViewportScrollDelta，检查目标身份和调用LayoutApp仍归主窗。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L5-Workspace/L5-AppWindow.cpp:479:definition:31842",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR07"
+      ],
+      "reason": "WorkArea使用primary默认且忽略GetMonitorInfo失败，不能直接换成nearest+fallback布局helper。",
+      "proposal": "与其它monitor helper合并前先固定返回失败/默认monitor策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L5-Workspace/L5-WelcomeUi.cpp:149:definition:9534",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DR03"
+      ],
+      "reason": "状态文字变更检测、tooltip和MSAA共用安全格式化可以抽，文本buffer寿命保留WelcomeState。",
+      "proposal": "U05共享状态描述值，tooltip/COM仅由当前控件更新。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L5-Workspace/L5-WelcomeUi.cpp:165:definition:11196",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DR03"
+      ],
+      "reason": "kind图元选择与笔刷保存恢复可隔离，绘制不访问业务状态。",
+      "proposal": "U10只抽重复图元与GDI owner；原各feature图标形状保留。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L5-Workspace/L5-WelcomeUi.cpp:187:definition:12897",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR03"
+      ],
+      "reason": "首页Paint仅绘制Measure结果和步骤/说明，无运行或配置动作，是特定页面的组合。",
+      "proposal": "保留组合，继续复用DrawCopy/Measure/字体等底层。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L5-Workspace/L5-WelcomeUi.cpp:219:definition:15499",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DR03"
+      ],
+      "reason": "ODT类型和ID选择业务外观，图形资源/双语块/焦点绘制可复用，不能用普通button一覆盖。",
+      "proposal": "U10提取局部公共绘制片段，保留ID到语义外观映射。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L5-Workspace/L5-AppWindow.cpp:244:definition:16379",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR10"
+      ],
+      "reason": "完整Navigate同时处理目录验证、离开确认、页重建、history、source绑定与focus，非纯page切换。",
+      "proposal": "共用PageLayer现有owner，领域目录选择/确认分派保留。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_6-Isolation/L4_6_1-DesktopAccount.cpp:141:definition:9462",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DR11"
+      ],
+      "reason": "inspect与锁后inspect重复是有意复验；可共享唯一实体查找和required预检，不应删第二次检查。",
+      "proposal": "U03/U05提取只读解析结果，保留排序持锁、targets一致、部分created返回。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L5-Workspace/L5-AppWindow.cpp:363:definition:24498",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DR10"
+      ],
+      "reason": "label/selection差异更新可共享，overview偏移与路径优先级是主窗领域规则。",
+      "proposal": "U05抽列表差异渲染，保留same_files决定top恢复。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.cpp:123:definition:8903",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR08"
+      ],
+      "reason": "runtime实例和legacy单controller状态来源不同，Stop与Start门槛不同，不能压成一个布尔状态。",
+      "proposal": "共用只读行/状态渲染入口，不改变held ownership与pending_restart说明。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp:207:definition:15592",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR12"
+      ],
+      "reason": "Defaults只构造新草稿，唯一候选才自动赋值、缺引用新ID且路线AI覆盖是创建政策。",
+      "proposal": "继续共用候选查询，默认值政策保留领域；不回填旧记录。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_6-Isolation/L4_6_1-DesktopAccount.cpp:51:definition:3068",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DR11"
+      ],
+      "reason": "全夹id唯一、mappings和活动引用是可复用查询事实，read_secret分支与store冲突仍领域特定。",
+      "proposal": "U05复用唯一定位，但不要跨load返回借用row。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.cpp:203:definition:15061",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR08"
+      ],
+      "reason": "每动作有不同busy/确认/写入/观察门槛，返回同步闭包已有ContractActionBinding，不是可合并业务函数。",
+      "proposal": "只共享action binding构造壳；保存后pending_restart不自动启停。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_6-Isolation/L4_6_1-DesktopAccount.cpp:150:lambda:10202",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DR11"
+      ],
+      "reason": "属于prepare的inspect，锁前锁后同一规则复用已存在；公共唯一查找可下沉。",
+      "proposal": "与36同一查询结果类型，保留每次清空和targets重算，不能缓存allow。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp:261:lambda:19766",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR12"
+      ],
+      "reason": "回调先路径/必填/只读复验再用指定账号覆盖绑定，最终SaveRow CAS；不能用UI控件readonly取代保存检查。",
+      "proposal": "共享字段验证片段；before复制与references借用保持同步对话寿命。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp:306:definition:15497",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR04",
+        "DR13"
+      ],
+      "reason": "普通导航、SSH秘密揭示和布尔掩码三个分支具有不同审计和清理，不能用统一OpenField直接替换。",
+      "proposal": "仅复用安全取值/路径跳转底层。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_6-Isolation/L4_6_1-IsolationSetup.cpp:176:definition:12536",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DR12"
+      ],
+      "reason": "受限manifest扫描与ShowIsolationSetup fallback可拆，筛选普通目录/非reparse/大小/同源是整体政策。",
+      "proposal": "抽只读manifest候选查询供多个页面；打开窗口及configure返回流程保留。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp:64:definition:3124",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DR12"
+      ],
+      "reason": "EnsureStore的CREATE_NEW小原语可复用，现存contract不覆盖/不修复与reload验证保留。",
+      "proposal": "U03复用缺失文件创建，错误映射在工作区域，不虚构整体事务。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp:218:definition:11429",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DR13"
+      ],
+      "reason": "多链接菜单选择、copy_only与ShellExecute已有清楚分支，可共用选择结果UI壳。",
+      "proposal": "U05共用Choice到动作包装，SSH只复制主机不执行shell。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_6-Isolation/L4_6_1-DesktopAccount.cpp:18:definition:944",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DR11"
+      ],
+      "reason": "四映射名称的平面/唯一/保留/secret分类校验可共享类型事实，密码必须secret是桌面域约束。",
+      "proposal": "U02抽字段分类结果，桌面映射schema和具体失败继续由mappings决定。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp:124:definition:6500",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR13"
+      ],
+      "reason": "undo先显示字段清单并确认，真正修改交给锁内UndoLast，Git定位键含历史revision。",
+      "proposal": "保留Undo领域用例，确认UI可复用但不能旧行覆盖或撤销秘密。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L5-Workspace/L5-AppWindow.cpp:534:definition:35944",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR10"
+      ],
+      "reason": "EnsureCoreWorkspace影响onboarding完成标记和首次创建，demo直接允许，与单纯目录校验不同。",
+      "proposal": "可共享只读ready判据，但RunGuide/ApplyGuide/RecordGuide顺序仍主窗拥有。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L5-Workspace/L5-InitializationGuide.cpp:65:definition:4580",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DR10"
+      ],
+      "reason": "已有/新建目录路径选择的纯候选检测可以共用，取消note和旧current不写完成标记。",
+      "proposal": "U07抽选择/验证结果值，保留选择模式与说明。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L5-Workspace/L5-InitializationGuide.cpp:120:definition:9421",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR10"
+      ],
+      "reason": "这是最多4096字节单行onboarding状态格式，不是普通JSON配置读取；未知内容必须返回需guide。",
+      "proposal": "保留严格完成判据，使用通用有界读取也不能放宽schema。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp:381:definition:28513",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR12"
+      ],
+      "reason": "删除applied配置须双状态确认关闭/注销；append墓碑不卸载真实账户或runtime。",
+      "proposal": "保留领域删除门槛，共用writer仅处理修订。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.cpp:155:definition:12178",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR08"
+      ],
+      "reason": "runtime Stop基于已持实例不依赖当前valid，legacy Begin需valid和busy；两者同名操作不代表同一前置条件。",
+      "proposal": "保持两模式适配，公共timer/feedback壳可单独抽。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp:243:definition:18454",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DR12"
+      ],
+      "reason": "reload/expected rev与共享append是清楚CAS边界，可重复使用统一配置save原语，但实体字段固定属于工作区。",
+      "proposal": "在完整错误矩阵后复用writer包装，不把saving当Apply。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L5-Workspace/L5-AppWindow.cpp:329:definition:22442",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR10"
+      ],
+      "reason": "Back成功Navigate后才pop history，失败保留历史；提前CanLeave防重复确认。",
+      "proposal": "共用NavigationEntry值对象即可，不能把Back映射为无条件Navigate。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_6-Isolation/L4_6_1-IsolationSetup.cpp:47:lambda:3274",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DR12"
+      ],
+      "reason": "legacy确认回调只创建setup计划，统一文件writer已调用；绝对path校验和固定error可包装。",
+      "proposal": "共享计划写入口时保留id、路径和catch错误，不偷偷执行系统Apply。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp:201:definition:10667",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR13"
+      ],
+      "reason": "只读network展示仍禁止secret网络字段并要求has_network_info，不是普通url打开。",
+      "proposal": "复用ShowNetworkDialog保留字段权限检查。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.cpp:224:lambda:16547",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR08"
+      ],
+      "reason": "该lambda是ProxyActions的health分支，只读历史审计，不能证明当前授权有效。",
+      "proposal": "保留历史标签/unknown反馈，不用健康摘要替代grantCheck。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L5-Workspace/L5-InitializationGuide.cpp:54:definition:3720",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DR10"
+      ],
+      "reason": "Choices为模式到label列表的纯映射后更新ListBox，可共享列表填充而保留初始选中0和Select副作用。",
+      "proposal": "U05使用已有list填充/差异更新，但创建与普通选择项仍领域声明。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L5-Workspace/L5-AppWindow.cpp:317:definition:21690",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR10"
+      ],
+      "reason": "OpenCollection只切换集合，保留同页面视口/焦点；成功Select之后才更新history，不同于新页面Navigate。",
+      "proposal": "保留导航专用方法，复用history entry构造。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L5-Workspace/L5-AppWindow.cpp:464:definition:31165",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR10"
+      ],
+      "reason": "Poll只在ReadTask完成后拿owned结果并Apply；失败恢复workspace_directory，不能把Take到empty当成功。",
+      "proposal": "保持主线程应用结果及选项回滚，后台只读层已有共用。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp:248:definition:13059",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR13"
+      ],
+      "reason": "限定可编辑ai-binding并发送稳定id的同步请求；不直接创建grant。",
+      "proposal": "保留领域限制，SendMessage对象不能存到异步消费者。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.cpp:51:definition:2879",
+      "decision": "design-choice",
+      "matrixIds": [
+        "DR14"
+      ],
+      "reason": "析构会重建列表和滚动，有真实UI副作用；可设计通用selection guard，但必须确保同步范围且同名匹配政策。",
+      "proposal": "U05决定显式Restore调用或窄同步guard；不能把此guard跨页面销毁。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L5-Workspace/L5-AppWindow.cpp:90:definition:4702",
+      "decision": "shared-core",
+      "matrixIds": [
+        "DR10"
+      ],
+      "reason": "菜单建立/选取/销毁/延后WM_COMMAND流程两模式相同，条目内容与启用条件不同。",
+      "proposal": "可复用PopupMenu已有壳，保留菜单动作延迟至释放之后。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L5-Workspace/L5-AppWindow.cpp:452:definition:30447",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR10"
+      ],
+      "reason": "worker只按值捕获credentials，界面标题在UI线程更新；ReadTask控制并发与取消，和外部进程控制不同。",
+      "proposal": "继续复用ReadTask，不引入窗口指针给worker。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.cpp:48:definition:2566",
+      "decision": "design-choice",
+      "matrixIds": [
+        "DR14"
+      ],
+      "reason": "构造与析构必须成对理解，它保存name/top而非稳定row key；泛化选择恢复接口应先明确key政策。",
+      "proposal": "与64同组决定selection guard接口，保留现在object_name最后匹配。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp:82:lambda:4406",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR13"
+      ],
+      "reason": "这是CommandAdd同步writer适配，优先注入writer否则append_create，不是缺少公共保存实现。",
+      "proposal": "保留窄callback边界，不让公共层依赖HWND或把它放后台。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp:67:lambda:3598",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR13"
+      ],
+      "reason": "context.resolve对投影行重读file/id/rev/updated_ts，捕获state只在同步adapter调用内有效。",
+      "proposal": "继续复用ResolveCurrentRecord；任何异步化先改为owned选择快照。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp:113:lambda:5971",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR13"
+      ],
+      "reason": "空lambda是submit_editor_draft的无附加校验占位，字段验证已在RecordDialog；它不是复制业务代码。",
+      "proposal": "保留或用既有默认参数简化，不新增空validator框架。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_2-Permissions/L4_2_1-AiBindings.cpp:117:definition:4529",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR15"
+      ],
+      "reason": "计划warnings逐绑定继续，结果仅draft grant；运行授权需可信now/请求且策略更严格，不能用plan结果放行。",
+      "proposal": "仅profile事实表/集合子集共用，保留规划、签发与每请求三阶段。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_1-ServiceApi.cpp:587:definition:23630",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR15"
+      ],
+      "reason": "它构造已受policy限制的请求值而不发送；方法/path/header/body/query先验证再注密，不能套宽松URL拼装。",
+      "proposal": "共享编码/词法原语，另列stream:null类型异常边界，不在复用中偷改错误。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayAuthorization.mjs:10:definition:790",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR15"
+      ],
+      "reason": "工厂返回每请求授权函数；identity/binding/placement/CLI grant次序、enforce_auth兼容分支与Broker可信来源不同。",
+      "proposal": "共同测试向量与事实解析可复用，正式授权入口保留。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp:125:definition:10181",
+      "decision": "design-choice",
+      "matrixIds": [
+        "DR16"
+      ],
+      "reason": "所有relation分支已展开：via/through/BFS/array/project各有去重和原子空结果政策；通用图引擎需要保留明确策略。",
+      "proposal": "U05先设计只读RelationResolver策略接口和失败矩阵，保留secret/hidden标签保护。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L1-Core/L1-GrantEvaluation.cpp:201:definition:7546",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "DR15"
+      ],
+      "reason": "任一有效grant可allow而denial按当前/最近排序；近似诊断跨action不跨主体，仅诊断不可授权。",
+      "proposal": "保留最终授权算法，复用CheckConstraints/子集原语；不和计划/预览合并。",
+      "remainingEvidence": []
+    }
+  ],
+  "designQuestions": [
+    {
+      "id": "DRQ01",
+      "question": "是否保留同步cmd兼容包装并另建有明确错误/超时语义的新进程API？",
+      "alternatives": [
+        "保留旧API，只抽资源owner",
+        "新建ProcessResult/策略型API，逐Git消费者迁移"
+      ],
+      "affectedIds": [
+        "src/pipeline/L2-Common/L2_2-Platform.cpp:158:definition:6583"
+      ]
+    },
+    {
+      "id": "DRQ02",
+      "question": "共享页面布局/状态展示应由领域adapter声明区域与两轴运行状态，还是只复用小几何函数？",
+      "alternatives": [
+        "先只提取纯几何与现有表格",
+        "定义有限布局/状态描述，仍由领域维护业务条件"
+      ],
+      "affectedIds": [
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderViewLayout.cpp:27:definition:1298",
+        "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp:110:definition:6838"
+      ]
+    },
+    {
+      "id": "DRQ03",
+      "question": "子进程环境应继续兼容现有短暂父环境更改，还是单列并发改进为显式环境块？",
+      "alternatives": [
+        "保留现行行为仅抽restore owner",
+        "显式ChildEnvironment，单独验证缺失/空值/继承"
+      ],
+      "affectedIds": [
+        "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceHost.cpp:212:definition:12464"
+      ]
+    },
+    {
+      "id": "DRQ04",
+      "question": "列表选择恢复应保留局部析构guard，还是改成显式恢复且先定义稳定身份？",
+      "alternatives": [
+        "窄同步guard并保留object_name规则",
+        "显式Restore接口，并另批讨论稳定key迁移"
+      ],
+      "affectedIds": [
+        "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.cpp:51:definition:2879",
+        "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.cpp:48:definition:2566"
+      ]
+    },
+    {
+      "id": "DRQ05",
+      "question": "关联解析是否值得统一为策略型只读图引擎？",
+      "alternatives": [
+        "保留现递归，提取重复唯一查询/匹配",
+        "显式RelationResolver策略，先建立各分支失败真值表"
+      ],
+      "affectedIds": [
+        "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp:125:definition:10181"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "DRF01",
+      "file": "src/pipeline/L3_3-Proxy/L4_3_1-ServiceApi.cpp",
+      "line": 773,
+      "detail": "stream字段前置检查仅拒非null非boolean，但后面input.value(\"stream\",false)遇显式null仍可抛类型异常；复用不得悄悄改为false。需独立决定兼容/修错，不声称本批已修。"
+    },
+    {
+      "id": "DRF02",
+      "file": "src/pipeline/L2-Common/L2_2-Platform.cpp",
+      "line": 158,
+      "detail": "同步捕获忽略SetHandleInformation以及ReadFile/GetExitCodeProcess的细分失败；true不代表完整输出或exit query成功。不应包装成已可靠无损采集。"
+    },
+    {
+      "id": "DRF03",
+      "file": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayAuthorization.mjs",
+      "line": 82,
+      "detail": "grantCheck检查result.error并解析stdout，以parsed.allow===true判定；与placementAllows还检查result.status===0的策略不同，若统一CLI helper需保留或单独修订。"
+    }
+  ],
+  "limits": [
+    "静态深审确认的是可共享边界与不能直接替换的分支差异，不是OS时序、像素或所有输入的运行等价证明。",
+    "没有运行真实账号、ACL、网络provider、UI或产品测试；未来实现时仍需按矩阵执行合成回归。",
+    "未修改产品或旧审阅；设计选择等待父代理合并后集中讨论，未声称用户批准。"
+  ]
+}

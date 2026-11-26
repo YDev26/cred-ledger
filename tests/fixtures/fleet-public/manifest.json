@@ -1,0 +1,77 @@
+{
+  "package_version": "credledger-aidm-s1-candidate/v1",
+  "schema": "credledger/fleet-public/v0",
+  "status": "local_synthetic_candidate_uncommitted_unpublished",
+  "generated_parameters": {
+    "source_id": "credledger-synthetic-v1",
+    "generated_at_utc": "2026-11-17T00:00:00Z",
+    "now_utc": "2026-11-17T00:30:00Z"
+  },
+  "frozen_basis": {
+    "version": "AIDM frozen v2 sections 1.1-1.7",
+    "sha256": "ba7ac6112c02df5752e89a6f14b88d86387579fdfbb001e11bdeeb40d52b9f49"
+  },
+  "files": [
+    {
+      "path": "devices.jsonl",
+      "bytes": 773,
+      "sha256": "6ff40d6f50cf39ee0e7f2b180f5f47c47646c14f80a290fa3cacbd6a1f6482d8"
+    },
+    {
+      "path": "ai-identities.jsonl",
+      "bytes": 1124,
+      "sha256": "1505e2483d6ba679f9b681d983fe80663491d5ca6f0e031b0b1a19662241bac2"
+    },
+    {
+      "path": "services.jsonl",
+      "bytes": 277,
+      "sha256": "003aae4ff1a58704a409080d6899ac19a62c119d6525a77e1745e4385ed2ef3c"
+    },
+    {
+      "path": "folder-contract.jsonl",
+      "bytes": 232,
+      "sha256": "6b4a9bfb6043d80d975922a10be4886e25cfb8b3a0e67e6da38b6afef9a7969c"
+    },
+    {
+      "path": "fleet.synthetic.json",
+      "bytes": 2134,
+      "sha256": "7dc6c7c370f60b5dcfd0ff95a5de3e824f869e38f8cf9f01016d99defd29e9fa"
+    },
+    {
+      "path": "fleet-public-v0.schema.json",
+      "bytes": 3116,
+      "sha256": "d510a1305a204faa662273c566646e75389e41bbed3c626fdbd5ba99fbfcd4ce"
+    },
+    {
+      "path": "policy.synthetic.json",
+      "bytes": 190,
+      "sha256": "8fbc4398402dff61eff7956ffff81b48d5fb84c1578db843f681ff902fbf8796"
+    },
+    {
+      "path": "naming.synthetic.json",
+      "bytes": 999,
+      "sha256": "852ce590a0e0eb70ede0890cbc446b9fff22f256526bc9cf63379b5e984dcc00"
+    }
+  ],
+  "producer_files": [
+    {
+      "path": "scripts/setup/project-fleet-public.ps1",
+      "sha256": "45a26cd5bb76c9c18360c4002740e814ac9559e0e6bca7fff8b8b3bb781ca682"
+    },
+    {
+      "path": "scripts/checks/verify-fleet-public.ps1",
+      "sha256": "baaaf821f6e83885c0354fb7c50b775dc52571419367ac71c98fc765c713acb8"
+    },
+    {
+      "path": "scripts/checks/fleet-public-contract.mjs",
+      "sha256": "9ea9f5dd45bd34a8ec9d47452f8c71fd5b8ca670a02fd4295f2c6ffd5ed33dd8"
+    }
+  ],
+  "trust": {
+    "signature": "applicable_unfinished",
+    "trust_roots": "applicable_unfinished",
+    "independent_digest_delivery": "unfinished",
+    "consumer_acceptance": "unfinished",
+    "deployment": "not_performed"
+  }
+}

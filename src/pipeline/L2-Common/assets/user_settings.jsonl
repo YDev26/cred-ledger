@@ -1,0 +1,7 @@
+{"v":1,"kind":"object","id":"user_settings","label":{"zh-CN":"用户设置","en-US":"User settings"},"adapter":"user_settings"}
+{"v":1,"kind":"field","id":"settings.navigation_width","key":"workspace.navigation_width","label":{"zh-CN":"导航宽度（逻辑像素）","en-US":"Navigation width (logical pixels)"},"type":"integer","access":"editable","view":["list","details","editor"],"required":true,"sensitive":false,"min":180,"max":360}
+{"v":1,"kind":"field","id":"settings.show_concepts","key":"permissions.show_concepts","label":{"zh-CN":"默认展开权限说明","en-US":"Expand permission concepts by default"},"type":"boolean","access":"editable","view":["details","editor"],"required":true,"sensitive":false}
+{"v":1,"kind":"action","id":"settings.save","label":{"zh-CN":"保存用户设置","en-US":"Save preferences"},"command":"settings.save"}
+{"v":1,"kind":"action","id":"settings.edit","label":{"zh-CN":"编辑偏好…","en-US":"Edit preference…"},"command":"settings.edit"}
+{"v":1,"kind":"action","id":"settings.defaults","label":{"zh-CN":"本次默认","en-US":"Session defaults"},"command":"settings.defaults"}
+{"v":1,"kind":"action","id":"settings.repair","label":{"zh-CN":"修复配置","en-US":"Repair configuration"},"command":"settings.repair"}

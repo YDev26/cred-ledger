@@ -1,0 +1,1825 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "id": "S01",
+      "title": "从JSON取得字符串",
+      "decision": "保留差异／部分可复用",
+      "shared": "读取字段并处理缺失和类型。",
+      "differences": "json_string只读顶层；field_raw支持Pointer和类型展示；ReadString通常将错误返回调用方；审计Text还调用Clean脱敏，不能替换成原值读取。",
+      "target": "L2 json_string已供state读取复用；严格解析保留领域诊断。",
+      "verify": "缺失、null、数字、对象、Pointer、秘密哨兵。",
+      "members": [
+        [
+          "L2_1-FolderModel.cpp",
+          "json_string",
+          "共享原值读取"
+        ],
+        [
+          "L2_1-FolderProjection.cpp",
+          "field_raw",
+          "展示类型转换"
+        ],
+        [
+          "L4_2_1-Grants.cpp",
+          "ReadString",
+          "事件schema解析"
+        ],
+        [
+          "L4_3_2-Broker.cpp",
+          "ReadString,ReadRunId",
+          "签名请求解析"
+        ],
+        [
+          "L2_3-WorkspaceContract.cpp",
+          "String",
+          "非空及NUL拒绝"
+        ],
+        [
+          "L2_1-AuditView.cpp",
+          "Text",
+          "脱敏输出"
+        ]
+      ]
+    },
+    {
+      "id": "S02",
+      "title": "布尔值和能力状态读取",
+      "decision": "严格读取已共享／领域判据保留",
+      "shared": "必须是JSON布尔true才允许下一动作。",
+      "differences": "Flag和B已合并为json_true；SuccessfulScript仍核对code/exit_code，WorkspaceCanStart/Close保留合法状态。",
+      "target": "共用L2 json_true；不把异常类型处理不同的obj.value布尔读取一起替换。",
+      "verify": "字符串true、数字1、缺字段、失败exit_code和未知状态。",
+      "members": [
+        [
+          "L2_1-FolderModel.cpp",
+          "json_true",
+          "共享严格布尔读取"
+        ],
+        [
+          "L4_6_1-WorkspaceModule.cpp",
+          "SuccessfulScript",
+          "界面读取"
+        ],
+        [
+          "L4_6_1-WorkspaceController.cpp",
+          "WorkspaceCanStart,WorkspaceCanClose",
+          "运行能力边界"
+        ],
+        [
+          "L4_3_3-GatewayController.h",
+          "CanStart,CanStop",
+          "代理状态边界"
+        ]
+      ]
+    },
+    {
+      "id": "S03",
+      "title": "数字／时间输入转换",
+      "decision": "保留领域范围",
+      "shared": "从JSON或文字读取整数，拒绝异常或溢出。",
+      "differences": "端口1..65535、UTC秒、CLI选项和显示默认值的允许范围不同；错误码与是否允许缺失也不同。",
+      "target": "低层类型转换可复用，范围和默认保留。",
+      "verify": "负数、边界、溢出、浮点、带尾字符。",
+      "members": [
+        [
+          "L2_2-CliSupport.cpp",
+          "parse_integer_option",
+          "CLI整数"
+        ],
+        [
+          "L2_1-NetworkView.cpp",
+          "GetPort",
+          "端口"
+        ],
+        [
+          "L2_1-AuditView.cpp",
+          "Number",
+          "审计数字"
+        ],
+        [
+          "L4_2_1-Grants.cpp",
+          "ReadInt",
+          "授权数值"
+        ],
+        [
+          "L4_2_3-PermissionDialog.cpp",
+          "ReadEpoch",
+          "授权时间显示"
+        ],
+        [
+          "L0-Cli.cpp",
+          "parse_expected_revision",
+          "修订"
+        ]
+      ]
+    },
+    {
+      "id": "S04",
+      "title": "字符串集合读取",
+      "decision": "保留差异／可共享类型核验",
+      "shared": "得到字符串数组并处理非法项。",
+      "differences": "field_strings跳过非字符串；grant和broker拒绝非法数组；权限表单额外拒绝重复与通配符。宽松投影不能代替严格输入。",
+      "target": "保留宽松/严格两个明确接口，不用单个容错函数覆盖。",
+      "verify": "混合数组、重复、空值、通配符。",
+      "members": [
+        [
+          "L2_1-FolderProjection.cpp",
+          "field_strings",
+          "宽松展示"
+        ],
+        [
+          "L4_2_1-Grants.cpp",
+          "ReadStringArray",
+          "严格事件"
+        ],
+        [
+          "L4_3_2-Broker.cpp",
+          "ReadStringArray",
+          "严格请求"
+        ],
+        [
+          "L4_2_3-PermissionForms.cpp",
+          "Tokens,ModelsFromText",
+          "编辑输入"
+        ]
+      ]
+    },
+    {
+      "id": "S05",
+      "title": "大小写归一与比较",
+      "decision": "待核对后复用",
+      "shared": "不区分大小写的匹配与归一。",
+      "differences": "ASCII协议规则、C locale字节转换和Windows宽字符路径大小写不同；IP/DNS校验也不能简单转小写。",
+      "target": "ASCII用途复用L1；Windows路径留平台层。",
+      "verify": "非ASCII、空字节、大小写、路径分隔符。",
+      "members": [
+        [
+          "L1-Text.h",
+          "lower_ascii,to_lower_ascii",
+          "通用ASCII/locale接口"
+        ],
+        [
+          "L4_1_3-FolderUi.cpp",
+          "LowerCopy",
+          "GUI搜索"
+        ],
+        [
+          "L2_1-NetworkView.cpp",
+          "StartsWithLower",
+          "网络过滤"
+        ],
+        [
+          "L4_4_2-SshKey.cpp",
+          "equals_ignore_case",
+          "Windows文件"
+        ],
+        [
+          "L4_3_3-ProxyRuntime.cpp",
+          "Key",
+          "配置路径去重"
+        ],
+        [
+          "L4_4_1-HostPolicy.cpp",
+          "normalize_auth_host,auth_hosts_match",
+          "授权host"
+        ]
+      ]
+    },
+    {
+      "id": "S06",
+      "title": "分隔文字与裁边",
+      "decision": "保留协议差异",
+      "shared": "裁边、按分隔符拆项。",
+      "differences": "CLI CSV、权限输入空项/重复策略、双语分行和HTTP协议裁边不同；不能统一成默认丢空项。",
+      "target": "trim_text已有共享；分隔器需显式策略后才提取。",
+      "verify": "空项、尾分隔、CRLF、制表符、重复。",
+      "members": [
+        [
+          "L1-Text.h",
+          "trim_text",
+          "四字符裁边"
+        ],
+        [
+          "L2_1-FolderModel.cpp",
+          "trim_copy",
+          "C空白"
+        ],
+        [
+          "L0-Cli.cpp",
+          "split_csv",
+          "命令数组"
+        ],
+        [
+          "L4_2_3-GrantScopeDialog.cpp",
+          "Split",
+          "约束输入"
+        ],
+        [
+          "L5-WelcomeUi.cpp",
+          "Split",
+          "双语文案"
+        ]
+      ]
+    },
+    {
+      "id": "S07",
+      "title": "稳定ID与文件名校验",
+      "decision": "保留领域差异",
+      "shared": "排除非法字符、越界和不安全文件名。",
+      "differences": "实体ID、placement键、Windows设备名、模型ID及文件名编码约束不同；合法ID并不自动合法路径。",
+      "target": "仅相同字符原语复用。",
+      "verify": "DOS保留名、Unicode、斜杠、空值、长度。",
+      "members": [
+        [
+          "L4_1_2-EntityWrite.cpp",
+          "ValidId,ValidPlacementId",
+          "实体"
+        ],
+        [
+          "L4_4_2-SshKey.cpp",
+          "is_simple_key_filename,is_safe_key_name,is_reserved_dos_name,has_bad_filename_char",
+          "密钥文件"
+        ],
+        [
+          "L2_1-FolderModel.cpp",
+          "safe_jsonl_name",
+          "集合文件"
+        ],
+        [
+          "L2_1-FolderSupport.cpp",
+          "seed_filename_id",
+          "编码非拒绝"
+        ],
+        [
+          "L1-ModelPolicy.h",
+          "valid_model_id",
+          "模型协议"
+        ],
+        [
+          "L4_2_1-RouteReadiness.cpp",
+          "Identifier",
+          "路由需求"
+        ]
+      ]
+    },
+    {
+      "id": "S08",
+      "title": "UTF8与宽字符转换",
+      "decision": "共享已有能力／宿主边界保留",
+      "shared": "Win32文本编码转换。",
+      "differences": "L2函数和UI W包装已有共用；独立WorkspaceHost不链接完整core，Wide的失败异常属于其协议。",
+      "target": "产品GUI复用Platform，独立宿主保留窄实现或以后独立库。",
+      "verify": "非法UTF8、空文字、代理对。",
+      "members": [
+        [
+          "L2_2-Platform.cpp",
+          "utf8_to_wide,wide_to_utf8",
+          "共享实现"
+        ],
+        [
+          "L2_3-UiDialogSupport.h",
+          "W",
+          "便捷包装"
+        ],
+        [
+          "L4_1_3-FolderViewState.h",
+          "W",
+          "私有视图包装"
+        ],
+        [
+          "L4_6_1-WorkspaceModule.cpp",
+          "W",
+          "局部包装"
+        ],
+        [
+          "L4_6_3-WorkspaceHost.cpp",
+          "Wide,Utf8",
+          "独立宿主"
+        ]
+      ]
+    },
+    {
+      "id": "S09",
+      "title": "子进程参数引用",
+      "decision": "已合并两处／其余保留边界",
+      "shared": "Windows argv引用双引号和尾部反斜杠。",
+      "differences": "GatewayController与WorkspaceController原实现同义，已共用quote_process_argument；Git的窄字符cmd命令与独立宿主不直接替换。",
+      "target": "L2 quote_process_argument，独立宿主后续可抽轻量平台库。",
+      "verify": "CommandLineToArgvW往返，空串、空格、反斜杠、内嵌引号、Unicode。",
+      "members": [
+        [
+          "L2_2-Platform.cpp",
+          "quote_process_argument",
+          "共享实现"
+        ],
+        [
+          "L4_4_2-GitConfig.cpp",
+          "Quote,ConfigPrefix",
+          "cmd命令"
+        ],
+        [
+          "L4_6_3-WorkspaceHost.cpp",
+          "Quote",
+          "独立宿主argv"
+        ],
+        [
+          "L4_3_3-GatewayController.cpp",
+          "Begin",
+          "已复用调用者"
+        ],
+        [
+          "L4_6_1-WorkspaceController.cpp",
+          "Begin",
+          "已复用调用者"
+        ]
+      ]
+    },
+    {
+      "id": "S10",
+      "title": "时间解析和格式",
+      "decision": "保留输入契约",
+      "shared": "解析、比较或显示时间。",
+      "differences": "严格UTC-Z、审计带偏移、日期显示和本地时间语义不同；Node毫秒与C++秒不可直接混用。",
+      "target": "严格解析复用L1；权限两窗FormatUtc已共享；本地时间显示保留独立语义。",
+      "verify": "闰年、非法日、偏移、秒/毫秒、过期边界。",
+      "members": [
+        [
+          "L1-Utc.cpp",
+          "parse_utc_rfc3339",
+          "严格UTC秒"
+        ],
+        [
+          "L2_1-AuditView.cpp",
+          "Timestamp",
+          "审计偏移"
+        ],
+        [
+          "L2_1-FolderProjection.cpp",
+          "parse_rfc3339_utc,is_date_only,format_local,format_timestamp_local",
+          "本地展示"
+        ],
+        [
+          "L2_1-FolderSupport.cpp",
+          "today_iso,now_iso8601_utc",
+          "当前时间"
+        ],
+        [
+          "L4_3_2-GatewayRequest.mjs",
+          "bindingExpiry",
+          "Node严格UTC毫秒"
+        ],
+        [
+          "L4_2_3-PermissionDuration.h",
+          "FormatUtc",
+          "两权限窗口共享UTC格式"
+        ]
+      ]
+    },
+    {
+      "id": "S11",
+      "title": "读取JSON或文件快照",
+      "decision": "待提取有限读取原语",
+      "shared": "打开文件、限制大小、保留错误或原始字节。",
+      "differences": "配置快照CAS、偏好缺失默认、审计尾读取、账号manifest和原始文本显示有不同限制。原始字节不能经JSON重序列化。",
+      "target": "可共享bounded read；不存在/空/损坏策略由调用者保留。",
+      "verify": "过大、空文件、读取失败、BOM、替换竞态。",
+      "members": [
+        [
+          "L2_2-CliSupport.cpp",
+          "read_json_object_file",
+          "CLI对象"
+        ],
+        [
+          "L4_3_1-GatewayConfig.cpp",
+          "Read,load_gateway_config",
+          "原字节快照"
+        ],
+        [
+          "L4_5_1-UserConfig.cpp",
+          "Read,LoadUserConfig",
+          "偏好缺失默认"
+        ],
+        [
+          "L4_2_2-GrantWrite.cpp",
+          "ReadRaw",
+          "事件CAS"
+        ],
+        [
+          "L4_6_3-WorkspaceHost.cpp",
+          "ReadJson",
+          "宿主manifest"
+        ],
+        [
+          "L4_1_3-RawDialog.cpp",
+          "ShowRawText",
+          "只读原文"
+        ]
+      ]
+    },
+    {
+      "id": "S12",
+      "title": "JSONL解析与schema",
+      "decision": "保留领域验证／复用词法",
+      "shared": "逐行JSON解析、版本和成员校验。",
+      "differences": "JsonlReader允许调用者处理坏行；ParseWorkspaceJson拒重复成员；grant事件链、普通修订和偏好schema不同。",
+      "target": "已有JsonlReader与严格JSON解析器；不可用宽松载入代替授权验证。",
+      "verify": "重复键、坏行、BOM、空行、未知成员、链断裂。",
+      "members": [
+        [
+          "L2_1-JsonlReader.cpp",
+          "Next",
+          "流词法"
+        ],
+        [
+          "L2_3-WorkspaceContract.cpp",
+          "ParseWorkspaceJson,ParseWorkspaceContract,Members,Require",
+          "UI声明"
+        ],
+        [
+          "L2_1-FolderModel.cpp",
+          "parse_contract_line,load_file_rows",
+          "目录"
+        ],
+        [
+          "L4_2_1-Grants.cpp",
+          "ParseEvent,BuildGrants",
+          "授权schema/链"
+        ],
+        [
+          "L4_5_1-UserConfig.cpp",
+          "ParseUserPreferences",
+          "偏好schema"
+        ]
+      ]
+    },
+    {
+      "id": "S13",
+      "title": "按实体或ID定位唯一当前记录",
+      "decision": "已有共享／部分可收敛",
+      "shared": "在快照中找对象并拒歧义。",
+      "differences": "是否包含墓碑判歧义、是否要求active、返回物理文件还是聚合副本不同。多个本地Find包装应优先委托已有定位。",
+      "target": "L2 find_unique_row/find_current_row/find_entity_file。",
+      "verify": "重复ID、墓碑、跨文件、空ID、非active。",
+      "members": [
+        [
+          "L2_1-SnapshotQuery.cpp",
+          "find_unique_id",
+          "唯一当前"
+        ],
+        [
+          "L2_1-SnapshotQuery.h",
+          "find_unique_row",
+          "通用匹配"
+        ],
+        [
+          "L2_1-FolderProjection.cpp",
+          "find_current_row,find_entity_file,find_folder_file",
+          "共享定位"
+        ],
+        [
+          "L4_1_2-EntityWrite.cpp",
+          "FindUniqueCurrent,FindEntityCurrent,FindService",
+          "写前定位"
+        ],
+        [
+          "L4_3_1-ServiceApi.cpp",
+          "FindUnique",
+          "服务"
+        ],
+        [
+          "L4_2_2-HumanGrant.cpp",
+          "ActiveRow",
+          "授权主体"
+        ],
+        [
+          "L4_6_1-DesktopAccount.cpp",
+          "active_reference",
+          "受管账号"
+        ]
+      ]
+    },
+    {
+      "id": "S14",
+      "title": "状态筛选与资源候选",
+      "decision": "保留策略／待共享遍历",
+      "shared": "收集当前有效行或关联资源。",
+      "differences": "初始化接受空/active/present；运行要求明确active；placement的present是位置事实不是主体激活。",
+      "target": "遍历和唯一定位复用，状态策略具名保留。",
+      "verify": "draft、空状态、删除、过期、错误来源。",
+      "members": [
+        [
+          "L2_1-SnapshotQuery.cpp",
+          "row_state_active,workspace_seed_rows,query_folder_rows",
+          "通用筛选"
+        ],
+        [
+          "L4_2_1-AiBindings.cpp",
+          "PlacedCredentials",
+          "计划资源"
+        ],
+        [
+          "L4_3_1-GatewayConfig.cpp",
+          "gateway_route_choices,gateway_config_files",
+          "中转候选"
+        ],
+        [
+          "L4_2_3-AiHttpDialog.cpp",
+          "ListHttpCredentials",
+          "HTTP候选"
+        ]
+      ]
+    },
+    {
+      "id": "S15",
+      "title": "路径解析／归一与资源查找",
+      "decision": "共享已有接口",
+      "shared": "区分相对路径、程序目录、配置目录和用户目录。",
+      "differences": "config_path按配置父目录、portable_path只序列化、runtime_resource按分发目录；真实路径身份另行验证。",
+      "target": "Platform已有实现，避免各GUI重造查找。",
+      "verify": "跨盘、相对路径、Unicode、工作目录变化。",
+      "members": [
+        [
+          "L2_2-Platform.cpp",
+          "config_path,portable_path,expand_home,executable_directory,runtime_resource",
+          "共享路径"
+        ],
+        [
+          "L5-WorkspaceSeed.cpp",
+          "WorkspaceCredentials",
+          "外层容器识别"
+        ],
+        [
+          "L4_3_2-GatewayConfig.mjs",
+          "resolveGatewayPaths",
+          "Node同类契约"
+        ],
+        [
+          "L4_3_3-ProxyRuntime.cpp",
+          "Key",
+          "runtime去重"
+        ]
+      ]
+    },
+    {
+      "id": "S16",
+      "title": "路径安全与reparse边界",
+      "decision": "部分可复用／不可削弱",
+      "shared": "拒绝越界或reparse路径，检查真实目标。",
+      "differences": "path_exists_without_reparse只查当前路径属性；SshKey检查受管目录；PowerShell检查祖先与ACL，强弱检查不能互换。",
+      "target": "Plain/PlainPath已合并L2属性查询；完整安全策略留领域。",
+      "verify": "不存在、联接、符号链接、根目录、父路径逃逸。",
+      "members": [
+        [
+          "L2_2-Platform.cpp",
+          "path_exists_without_reparse",
+          "存在且非重解析点属性查询"
+        ],
+        [
+          "L4_6_1-WorkspaceModule.cpp",
+          "ManifestValid",
+          "manifest"
+        ],
+        [
+          "L4_4_2-SshKey.cpp",
+          "is_reparse_point,validate_existing_keys_dir,resolve_managed_key_path",
+          "密钥边界"
+        ],
+        [
+          "L2_1-FolderModel.cpp",
+          "file_is_direct_child",
+          "集合子文件"
+        ],
+        [
+          "L4_6_3-WorkspaceRuntime.ps1",
+          "Assert-WorkspacePath",
+          "启动链"
+        ],
+        [
+          "L4_6_2-DesktopRuntime.ps1",
+          "Test-DesktopChild",
+          "目录包含"
+        ]
+      ]
+    },
+    {
+      "id": "S17",
+      "title": "文件锁与资源释放",
+      "decision": "保留领域锁／共享底层",
+      "shared": "取得独占所有权并RAII释放。",
+      "differences": "普通文件锁和grant目标分区锁错误码、路径校验及写入步骤不同；不能因此共享授权事务。",
+      "target": "底层句柄所有权可以独立抽取，锁协议不改。",
+      "verify": "并发、超时/忙、异常退出、目标变化。",
+      "members": [
+        [
+          "L2_1-FolderModel.cpp",
+          "Acquire,~FolderWriteSession",
+          "普通记录锁"
+        ],
+        [
+          "L4_2_2-GrantWrite.cpp",
+          "Acquire,~GrantFileLock",
+          "grant锁"
+        ],
+        [
+          "L4_6_3-WorkspaceHost.cpp",
+          "ProcessIdentity,Owned",
+          "WIL句柄调用方，身份校验保留"
+        ],
+        [
+          "L2_1-AuditView.cpp",
+          "~SourceHandles",
+          "审计来源固定"
+        ]
+      ]
+    },
+    {
+      "id": "S18",
+      "title": "快照相等与乐观并发",
+      "decision": "保留比较范围",
+      "shared": "确认编辑以来对象没有变化。",
+      "differences": "普通rev、授权尾事件、完整字节、GUI呈现快照是不同相等关系；same_permission还是方向性子集，不能当等价。",
+      "target": "不要统一成一个万能Equal/CAS。",
+      "verify": "同rev异字节、不同链尾、字段政策变化、墓碑。",
+      "members": [
+        [
+          "L2_1-FolderProjection.cpp",
+          "same_folder_snapshot",
+          "显示快照"
+        ],
+        [
+          "L2_1-EditCommands.cpp",
+          "Same",
+          "撤销字段"
+        ],
+        [
+          "L4_4_3-GitHelperUi.cpp",
+          "SameConfig",
+          "执行前配置"
+        ],
+        [
+          "L4_2_2-GrantWrite.cpp",
+          "CheckCas",
+          "尾事件"
+        ],
+        [
+          "L4_1_2-EntityWrite.cpp",
+          "CheckRevision",
+          "实体rev"
+        ],
+        [
+          "L4_2_2-GrantUseCase.cpp",
+          "same_permission,permission_within",
+          "方向性范围"
+        ]
+      ]
+    },
+    {
+      "id": "S19",
+      "title": "配置和实体持久化",
+      "decision": "已有共享／保留写入语义",
+      "shared": "校验、加锁、重读、写入、回传错误。",
+      "differences": "普通append、snapshot备份、授权事件写入、偏好替换和AI已应用只读不同。保存不自动执行外部动作。",
+      "target": "L2 writer复用；领域校验与副作用留L3。",
+      "verify": "取消、冲突、备份失败、部分写入、权限拒绝。",
+      "members": [
+        [
+          "L2_1-FolderModel.cpp",
+          "append_create,append_update,append_delete,append_restore,save_config_record",
+          "公共修订"
+        ],
+        [
+          "L4_3_1-GatewayConfig.cpp",
+          "save_gateway_config",
+          "字节CAS/备份"
+        ],
+        [
+          "L4_4_2-GitConfig.cpp",
+          "save_git_helper_draft",
+          "Git草稿"
+        ],
+        [
+          "L4_5_1-UserConfig.cpp",
+          "SaveUserConfig",
+          "偏好替换"
+        ],
+        [
+          "L4_6_1-WorkspaceModule.cpp",
+          "SaveRow",
+          "开发空间"
+        ],
+        [
+          "L4_1_2-EntityWrite.cpp",
+          "CommitEntityWrite",
+          "实体提交"
+        ]
+      ]
+    },
+    {
+      "id": "S20",
+      "title": "初始化已有资料和缺失文件",
+      "decision": "已共用写入／领域派生保留",
+      "shared": "只建立缺失目标、保留已有数据。",
+      "differences": "分区已有事件、Git多ID、代理多路由、空白目录模板均不同；初始化不是运行授权。",
+      "target": "seed_text_file/seed_config_records共用，三领域派生L3，L5编排。",
+      "verify": "重复初始化字节不变、锁冲突、空模板、多个ID。",
+      "members": [
+        [
+          "L2_1-FolderSupport.cpp",
+          "seed_text_file",
+          "缺失文本"
+        ],
+        [
+          "L2_1-FolderModel.cpp",
+          "seed_config_records",
+          "缺失配置"
+        ],
+        [
+          "L4_2_1-Grants.cpp",
+          "seed_grant_partitions",
+          "已有事件分区"
+        ],
+        [
+          "L4_4_2-GitConfig.cpp",
+          "seed_git_configs",
+          "Git资料"
+        ],
+        [
+          "L4_3_1-GatewayConfig.cpp",
+          "seed_gateway_configs",
+          "代理资料"
+        ],
+        [
+          "L5-WorkspaceSeed.cpp",
+          "CreateCredentialFolder,CreateDemoFolder,InitializeWorkspaceFiles,PrepareWorkspaceFiles",
+          "编排"
+        ]
+      ]
+    },
+    {
+      "id": "S21",
+      "title": "ID、随机数与令牌生成",
+      "decision": "安全用途需区分",
+      "shared": "生成不冲突标识。",
+      "differences": "broker_random_hex用于认证占位；NewId/NewAccountName用于标识，不一定满足秘密熵；文件名时间戳不应当令牌。",
+      "target": "可以统一非秘密ID来源；不得降级认证随机数。",
+      "verify": "失败传播、碰撞、长度、秘密不写日志。",
+      "members": [
+        [
+          "L4_3_2-BrokerAuth.cpp",
+          "broker_random_hex,broker_random_nonce",
+          "认证随机数"
+        ],
+        [
+          "L4_2_3-PermissionDialog.cpp",
+          "RandomId",
+          "授权ID"
+        ],
+        [
+          "L4_6_1-WorkspaceModule.cpp",
+          "NewId,NewAccountName",
+          "本地标识"
+        ],
+        [
+          "L4_6_2-DesktopRuntime.ps1",
+          "New-DesktopPassword",
+          "密码生成"
+        ]
+      ]
+    },
+    {
+      "id": "S22",
+      "title": "秘密清零及异常寿命",
+      "decision": "字符串清零已共享／其他副本保留领域清理",
+      "shared": "使用后擦除拥有的秘密缓冲区。",
+      "differences": "CLI局部字符串、Broker认证材料、HTTP缓冲和PowerShell SecureString不同；只擦一个副本不等于其他副本清除。",
+      "target": "ScopedSecretWipe借用当前字符串，upsert副本和PowerShell秘密仍单独清理。",
+      "verify": "成功、提前返回、抛异常、移动复制、平台实现。",
+      "members": [
+        [
+          "L0-Cli.cpp",
+          "command_credential_upsert",
+          "CLI秘密"
+        ],
+        [
+          "L4_3_2-BrokerCli.cpp",
+          "broker_cli_sign",
+          "签名密钥"
+        ],
+        [
+          "L4_3_2-BrokerAuth.cpp",
+          "verify_broker_auth",
+          "认证密钥"
+        ],
+        [
+          "L4_3_2-BrokerHttpUseCase.cpp",
+          "Execute",
+          "HTTP秘密"
+        ],
+        [
+          "L4_4_2-GitConfig.cpp",
+          "ClearSecret",
+          "Git校验后"
+        ],
+        [
+          "L2_2-Platform.cpp",
+          "~ScopedSecretWipe",
+          "唯一借用字符串清零实现"
+        ]
+      ]
+    },
+    {
+      "id": "S23",
+      "title": "秘密展示、复制与清理",
+      "decision": "已有共享／待减少界面包装",
+      "shared": "按契约决定掩码、显式展示、复制与倒计时。",
+      "differences": "ssh文件需真实读取、普通secret来自JSON；审计记录和Clipboard序列号保护不能省略。",
+      "target": "CopyFileField/FileFieldCopyValue和Platform剪贴板共用；R02以field_or_child_matches统一六处字面子路径匹配，保留PermissionProjection的hidden精确匹配。",
+      "verify": "隐藏字段、掩码不回写、用户后续剪贴板不误清。",
+      "members": [
+        [
+          "L2_3-WorkspaceFields.cpp",
+          "CopyFileField,FileFieldCopyValue,AuditFileReveal",
+          "字段操作"
+        ],
+        [
+          "L4_1_3-FolderController.cpp",
+          "ToggleShow,CopyField,AuditGuiReveal",
+          "详情操作"
+        ],
+        [
+          "L2_1-FolderProjection.cpp",
+          "field_display,field_matches,field_or_child_matches,is_secret_field,is_readonly_field,is_hidden_field",
+          "掩码与各字段限制集合的公共匹配"
+        ],
+        [
+          "L2_3-WorkspaceFields.cpp",
+          "Restricted",
+          "引用路径的秘密与隐藏限制"
+        ],
+        [
+          "L2_3-FieldDialog.cpp",
+          "CanRemoveField",
+          "删除保护仍先检查必填与只读"
+        ],
+        [
+          "L2_1-NetworkView.cpp",
+          "field_is_web_link",
+          "链接动作保留秘密与隐藏拒绝"
+        ],
+        [
+          "L4_2_3-PermissionProjection.cpp",
+          "Restricted",
+          "权限展示hidden只作字段匹配，不增加子路径规则"
+        ],
+        [
+          "L2_2-Platform.cpp",
+          "clipboard_write_text,clipboard_clear_if_sequence,should_clear_clipboard",
+          "系统剪贴板"
+        ],
+        [
+          "L4_1_3-FolderUi.cpp",
+          "ClearClipboard,ReadDetailValue",
+          "视图读取"
+        ]
+      ]
+    },
+    {
+      "id": "S24",
+      "title": "日志清洗、轮转与审计事件",
+      "decision": "保留审计语义／可共用低层",
+      "shared": "限制输出长度、敏感字段、控制字符并写日志。",
+      "differences": "调试日志、凭证操作审计、HTTP请求审计格式及失败处理不同。不能删审计或把错误原文直接回显。",
+      "target": "清洗原语可复用，schema与必需事件保留。",
+      "verify": "秘密哨兵、UTF8截断、换行、并发轮转。",
+      "members": [
+        [
+          "L2_2-Log.cpp",
+          "SanitizeText,SanitizeName,IsSecretKey,MaybeRotateLocked,LogWriteVector",
+          "运行日志"
+        ],
+        [
+          "L2_1-FolderAudit.cpp",
+          "SanitizeNote,append_folder_audit,append_folder_audit_to",
+          "资料审计"
+        ],
+        [
+          "L2_1-AuditView.cpp",
+          "Clean,export_request_audit",
+          "审计展示"
+        ],
+        [
+          "L4_3_2-BrokerHttpUseCase.cpp",
+          "audit_http",
+          "HTTP审计"
+        ],
+        [
+          "L4_3_2-Broker.cpp",
+          "Audit",
+          "Broker审计"
+        ],
+        [
+          "L2_1-FolderSupport.cpp",
+          "rotate_file_backup",
+          "日志与审计共用单备份轮转"
+        ]
+      ]
+    },
+    {
+      "id": "S25",
+      "title": "流式和整段脱敏",
+      "decision": "跨语言保留／共用测试向量",
+      "shared": "过滤秘密及编码变体，处理跨块。",
+      "differences": "StreamRedactor和Node responseRedactor跨块缓存；RedactHttpSecret等缓冲模式可整段替换；失败终态不能省略。",
+      "target": "不为共享每个字节引入跨进程RPC，统一反例。",
+      "verify": "块边界、重叠命中、编码变体、sink拒绝、Abort。",
+      "members": [
+        [
+          "L1-StreamRedactor.cpp",
+          "Push,Finish,Abort,DrainOne,Emit",
+          "C++流"
+        ],
+        [
+          "L4_3_2-GatewayResponseRedactor.mjs",
+          "responseRedactor",
+          "Node流"
+        ],
+        [
+          "L4_3_2-BrokerHttpUseCase.cpp",
+          "HttpSecretPatterns,RedactHttpSecret,ReplaceAll",
+          "缓冲脱敏"
+        ],
+        [
+          "L4_3_2-Broker.cpp",
+          "Redact",
+          "非流响应"
+        ]
+      ]
+    },
+    {
+      "id": "S26",
+      "title": "授权范围包含与实际判定",
+      "decision": "保留职责",
+      "shared": "主体、资源、动作和模型范围对照。",
+      "differences": "permission_within/route readiness用于预览；evaluate_grants含时效、修订和身份；提示就绪不代表allow。",
+      "target": "基础集合子集可共用，最终判定不能由UI替代。",
+      "verify": "方向性子集、过期、修订、scope、未知模型。",
+      "members": [
+        [
+          "L1-GrantEvaluation.cpp",
+          "evaluate_grants,CheckPolicy,CheckConstraints,IdentityMatch,StaticMatch",
+          "最终授权"
+        ],
+        [
+          "L4_2_2-GrantUseCase.cpp",
+          "permission_within,same_permission,permission_already_granted",
+          "候选/提示"
+        ],
+        [
+          "L4_2_1-RouteReadiness.cpp",
+          "check_route_scope",
+          "静态范围"
+        ],
+        [
+          "L4_2_2-GrantWrite.cpp",
+          "grant_models_subset,grant_scope_subset",
+          "收窄"
+        ]
+      ]
+    },
+    {
+      "id": "S27",
+      "title": "绑定、设备和placement前置条件",
+      "decision": "保留信任边界／统一用例",
+      "shared": "匹配身份、设备、资源、操作和期限。",
+      "differences": "GUI候选、签发规划、Broker认证和Node每请求校验的输入可信来源不同；空设备与明确设备不同。",
+      "target": "共享快照查询，规则对等用共同反例验证。",
+      "verify": "失配run/设备、draft、缺placement、过期、坏来源。",
+      "members": [
+        [
+          "L4_3_1-GatewayConfig.cpp",
+          "gateway_route_choices",
+          "只读候选"
+        ],
+        [
+          "L4_2_1-AiBindings.cpp",
+          "plan_ai_grants,PlacedCredentials,ProfileActions",
+          "签发规划"
+        ],
+        [
+          "L4_3_2-BrokerAuth.cpp",
+          "FindBinding,verify_broker_auth",
+          "认证"
+        ],
+        [
+          "L4_3_1-HttpAccessPolicy.cpp",
+          "check_http_binding_limits",
+          "请求范围"
+        ],
+        [
+          "L4_2_1-Placements.cpp",
+          "check_placement",
+          "位置"
+        ],
+        [
+          "L4_3_2-GatewayAuthorization.mjs",
+          "createAuthorizationStages,authorizeRoute",
+          "Node逐请求"
+        ]
+      ]
+    },
+    {
+      "id": "S28",
+      "title": "模型ID、模型证据与catalog解析",
+      "decision": "协议差异待统一",
+      "shared": "确定实际请求模型及允许范围。",
+      "differences": "model-service ID与真实model不同；C++普通路由与Node引用路由不对等；Opaque不能当无限制。",
+      "target": "保持模型格式规则，先契约对等再共用引用流程。",
+      "verify": "catalog草稿、非法模型、未知payload、body模型失配。",
+      "members": [
+        [
+          "L1-ModelPolicy.h",
+          "valid_model_id",
+          "C++格式"
+        ],
+        [
+          "L4_3_2-GatewayModelPolicy.mjs",
+          "validModelId",
+          "Node格式"
+        ],
+        [
+          "L4_3_1-HttpAccessPolicy.cpp",
+          "inspect_http_model,check_http_model_wire",
+          "C++证据"
+        ],
+        [
+          "L4_3_2-GatewayReferences.mjs",
+          "resolveReferenceRoute",
+          "catalog路由"
+        ],
+        [
+          "L4_3_2-GatewayRequest.mjs",
+          "parseModel",
+          "Node证据"
+        ]
+      ]
+    },
+    {
+      "id": "S29",
+      "title": "构造上游请求与注入认证",
+      "decision": "分层类似／平台不同",
+      "shared": "白名单路径、headers、body和认证注入。",
+      "differences": "C++ServiceApi和Node prepareUpstream接受结构不同；broker签名输入和NodeURL输入不同；不得扩宽允许路径。",
+      "target": "契约测试对齐，避免复制GUI拼请求。",
+      "verify": "SSRF、编码路径、非法header、认证覆盖、模型wire。",
+      "members": [
+        [
+          "L4_3_1-ServiceApi.cpp",
+          "parse_service_api,build_service_http_request,load_service_api",
+          "服务策略"
+        ],
+        [
+          "L4_3_2-GatewayPreparation.mjs",
+          "prepareUpstream",
+          "Node请求"
+        ],
+        [
+          "L4_3_2-GatewayRequest.mjs",
+          "safeRequestTarget,endpointFor,readBody",
+          "Node输入"
+        ],
+        [
+          "L4_3_1-HttpTransportPolicy.h",
+          "configure_http_transport",
+          "传输选项"
+        ]
+      ]
+    },
+    {
+      "id": "S30",
+      "title": "HTTP传输与响应终态",
+      "decision": "保留平台适配",
+      "shared": "超时、响应headers、流输出和失败。",
+      "differences": "WinHTTP与Node transport平台不同；缓冲成功与已发header后的流错误协议不同。",
+      "target": "共同接口/测试，不合并平台实现。",
+      "verify": "超时、重定向、截断、错误后禁止成功终态。",
+      "members": [
+        [
+          "L4_3_2-WinHttpTransport.cpp",
+          "Send,ParseResponseHeaders,QueryRawHeaders",
+          "WinHTTP"
+        ],
+        [
+          "L4_3_2-GatewayTransport.mjs",
+          "openUpstream",
+          "Node传输"
+        ],
+        [
+          "L4_3_2-GatewayResponse.mjs",
+          "createResponseHandler",
+          "Node响应"
+        ],
+        [
+          "L4_3_2-BrokerHttpUseCase.cpp",
+          "HandleHttpStream,execute_buffered_http,FilterResponseHeaders,StreamFailureCode",
+          "Broker响应"
+        ]
+      ]
+    },
+    {
+      "id": "S31",
+      "title": "异步脚本任务Begin/Poll",
+      "decision": "可共享进程原语／生命周期保留",
+      "shared": "启动隐藏进程，定时收集状态和结果。",
+      "differences": "GatewayController超时/析构终止控制脚本；WorkspaceController仅释放观察、不能终止应用中的外部工作。不能合并析构策略。",
+      "target": "argv已共用；可再提取显式策略的句柄和结果文件原语。",
+      "verify": "超时、销毁、失败结果、残留文件、不误杀外部工作。",
+      "members": [
+        [
+          "L4_3_3-GatewayController.cpp",
+          "Begin,Poll,~GatewayController",
+          "代理控制脚本"
+        ],
+        [
+          "L4_6_1-WorkspaceController.cpp",
+          "Begin,Poll,~WorkspaceController",
+          "隔离工作"
+        ],
+        [
+          "L2_3-UiReadTask.h",
+          "Start,Take,Cancel",
+          "内存邮箱"
+        ]
+      ]
+    },
+    {
+      "id": "S32",
+      "title": "运行状态、意图和能力派生",
+      "decision": "保留领域状态机",
+      "shared": "unknown/busy/start/stop与按钮可用性。",
+      "differences": "ProxyState区分owned/newly_started；开发空间账号和窗口双状态；不能把unknown当stopped或把窗口关闭当注销。",
+      "target": "共同状态显示原语可提取，状态转换各自保留。",
+      "verify": "失败、未知、重复点击、账号ON窗口OFF。",
+      "members": [
+        [
+          "L1-ProxyState.cpp",
+          "begin_proxy_command,merge_proxy_observation,reject_proxy_command,next_proxy_command,request_proxy_stop",
+          "代理纯状态"
+        ],
+        [
+          "L4_3_3-GatewayController.cpp",
+          "ParseGatewaySnapshot",
+          "代理观察解析"
+        ],
+        [
+          "L4_6_1-WorkspaceController.cpp",
+          "DisableUnverified,WorkspaceCanStart,WorkspaceCanClose",
+          "能力"
+        ],
+        [
+          "L4_6_1-WorkspaceModule.cpp",
+          "RuntimeStatus,StatusText,OperationDone",
+          "双状态显示"
+        ]
+      ]
+    },
+    {
+      "id": "S33",
+      "title": "进程身份与归属核验",
+      "decision": "必须保留强边界",
+      "shared": "确认进程属于选定配置/受管账号。",
+      "differences": "代理监听端口/创建时间与用户登录SID/token不同；单看PID不能证明归属。",
+      "target": "事实查询可共享，ownership判据领域自有。",
+      "verify": "PID复用、异账号、外部端口占用、进程重启。",
+      "members": [
+        [
+          "L4_3_3-GatewayProcess.ps1",
+          "Find-OwnedProcess,Listening",
+          "代理实例"
+        ],
+        [
+          "L4_6_3-WorkspaceHost.cpp",
+          "Owned,Created,SameLogon,ProcessIdentity,SameBinary",
+          "登录宿主"
+        ],
+        [
+          "L4_6_3-WorkspaceRuntime.ps1",
+          "Get-WorkspaceProcesses,Test-WorkspaceIdentity,Get-WorkspaceStatus",
+          "脚本身份"
+        ]
+      ]
+    },
+    {
+      "id": "S34",
+      "title": "列表搜索和筛选",
+      "decision": "部分可共享查询",
+      "shared": "按字段/类型/搜索词保留行。",
+      "differences": "secret不能进搜索；权限有效过滤、Git全局/仓库、网络字段和审计分页有不同谓词。",
+      "target": "query_folder_rows和安全搜索串已有共享；专用谓词保留。",
+      "verify": "秘密哨兵、大小写、删除/历史、scope、空查询。",
+      "members": [
+        [
+          "L2_1-SnapshotQuery.cpp",
+          "query_folder_rows,folder_search_text",
+          "共享查询"
+        ],
+        [
+          "L4_1_3-FolderUi.cpp",
+          "MatchesFilter,PopulateTable",
+          "主表"
+        ],
+        [
+          "L2_1-NetworkView.cpp",
+          "network_endpoint_matches",
+          "网络"
+        ],
+        [
+          "L2_1-AuditView.cpp",
+          "Match,read_request_audits",
+          "审计"
+        ],
+        [
+          "L0-Cli.cpp",
+          "matches_filter",
+          "CLI列表"
+        ]
+      ]
+    },
+    {
+      "id": "S35",
+      "title": "按设备和关系投影主表",
+      "decision": "已有统一宿主／保留投影",
+      "shared": "将领域对象转可读列，保留物理来源。",
+      "differences": "权限按事件有效期，Git保留全历史，代理多路由可跨设备；不能同一套current规则。",
+      "target": "WorkspaceAdapter已有共用管道，各领域保持投影函数。",
+      "verify": "相同来源多投影、历史、设备空组、删除还原。",
+      "members": [
+        [
+          "L4_2_3-PermissionProjection.cpp",
+          "ProjectPermissionFolder",
+          "授权视图"
+        ],
+        [
+          "L4_4_3-GitProjection.cpp",
+          "ProjectGitFolder",
+          "Git视图"
+        ],
+        [
+          "L4_3_4-ProxyProjection.cpp",
+          "ProjectProxyFolder,ProjectProxyStatus",
+          "代理视图"
+        ],
+        [
+          "L2_3-UiControls.cpp",
+          "RenderRecordList",
+          "公共渲染"
+        ],
+        [
+          "L4_6_1-WorkspaceModule.cpp",
+          "PaintModule",
+          "独立开发空间列表"
+        ]
+      ]
+    },
+    {
+      "id": "S36",
+      "title": "字段定义、派生与合并",
+      "decision": "可继续收敛手写字段",
+      "shared": "按schema/记录确定字段类型、顺序和可编辑性。",
+      "differences": "WorkspaceModule/FormField局部手写，通用ProjectFileFields来源契约；强制只读和应用后限制不可被默认值覆盖。",
+      "target": "MakeEditableField已供代理与开发空间共享；必填、已应用只读、枚举选项仍由领域设置。",
+      "verify": "必填、隐藏、只读、未知字段、应用后编辑。",
+      "members": [
+        [
+          "L2_3-WorkspaceContract.cpp",
+          "MakeEditableField,MergeWorkspaceField,ProjectFileFields,WorkspaceFolderViewContract",
+          "共享定义"
+        ],
+        [
+          "L2_1-FolderProjection.cpp",
+          "derive_table_fields,derive_detail_fields,derive_edit_fields",
+          "记录派生"
+        ],
+        [
+          "L4_6_1-WorkspaceModule.cpp",
+          "FormFields",
+          "开发空间手写"
+        ],
+        [
+          "L4_2_3-PermissionForms.cpp",
+          "FormField",
+          "授权手写"
+        ],
+        [
+          "L4_2_3-PermissionDialog.cpp",
+          "IssuanceField",
+          "签发表单"
+        ]
+      ]
+    },
+    {
+      "id": "S37",
+      "title": "字段值到控件及控件到JSON",
+      "decision": "已有共享／减少重复读取",
+      "shared": "双向转换并保留JSON类型。",
+      "differences": "只读跳过、secret未变保留、无选择与默认第一项必须区分。不要让每个表单独立parse。",
+      "target": "ReadContractFieldValue/SetContractFieldValue和EditorDraft为统一转换入口。",
+      "verify": "boolean/number/array、invalid输入、未选项、masked秘密。",
+      "members": [
+        [
+          "L2_3-WorkspaceFields.cpp",
+          "SetContractFieldValue,ReadContractFieldValue,CreateContractField",
+          "共享控件"
+        ],
+        [
+          "L2_1-EditorDraft.cpp",
+          "convert_editor_value,convert_editor_fields",
+          "共享转换"
+        ],
+        [
+          "L2_1-FolderProjection.cpp",
+          "parse_edited_value",
+          "原类型解析"
+        ],
+        [
+          "L2_3-FieldDialog.cpp",
+          "ReadDraft",
+          "完整草稿"
+        ]
+      ]
+    },
+    {
+      "id": "S38",
+      "title": "二级编辑器与分步表单",
+      "decision": "已共享／领域回调保留",
+      "shared": "表单、返回、保存、取消、错误留草稿。",
+      "differences": "记录编辑、代理三步和系统配置只是输入规则不同；真实保存和应用不能混成通用Save。",
+      "target": "统一ShowFieldDialog；继续删除重复壳代码。",
+      "verify": "取消无写入、返回保留、错误后窗口不关、最终确认。",
+      "members": [
+        [
+          "L2_3-FieldDialog.cpp",
+          "ShowFieldDialog,ShowStep,StepError",
+          "共用表单"
+        ],
+        [
+          "L4_1_3-RecordDialog.cpp",
+          "ShowRecordDialog",
+          "普通记录适配"
+        ],
+        [
+          "L4_3_4-GatewayEditor.cpp",
+          "Guided,ShowGatewayEditor",
+          "代理适配"
+        ],
+        [
+          "L4_6_1-WorkspaceModule.cpp",
+          "Edit",
+          "开发空间"
+        ],
+        [
+          "L4_5_2-UserSettingsPage.cpp",
+          "EditPreference",
+          "偏好"
+        ],
+        [
+          "L4_6_1-IsolationSetup.cpp",
+          "ShowIsolationSetup",
+          "隔离计划"
+        ]
+      ]
+    },
+    {
+      "id": "S39",
+      "title": "窗口消息、布局与销毁",
+      "decision": "只能提取共通壳",
+      "shared": "窗口创建、尺寸、颜色、按钮、销毁。",
+      "differences": "不同页面内容/生命周期不同；大量Proc相似骨架不代表整个流程可合并。",
+      "target": "已共用RunModal/CreateWorkspacePage/theme；重复消息片段按需要抽取。",
+      "verify": "重复打开/关闭、焦点、主题、句柄释放。",
+      "members": [
+        [
+          "L2_3-AuditDialog.cpp",
+          "Proc",
+          "审计窗"
+        ],
+        [
+          "L4_2_3-PermissionForms.cpp",
+          "Proc",
+          "授权窗"
+        ],
+        [
+          "L4_2_3-RouteRequirementDialog.cpp",
+          "Proc",
+          "需求窗"
+        ],
+        [
+          "L4_3_4-GatewayDialog.cpp",
+          "Proc",
+          "运行工具"
+        ],
+        [
+          "L4_4_3-GitHelperUi.cpp",
+          "Proc",
+          "Git工具"
+        ],
+        [
+          "L4_6_1-WorkspaceModule.cpp",
+          "Proc",
+          "开发空间页"
+        ]
+      ]
+    },
+    {
+      "id": "S40",
+      "title": "滚动和子控件布局",
+      "decision": "已有底层复用／布局策略保留",
+      "shared": "计算范围、移动控件、失效重绘。",
+      "differences": "FieldDialog固定底栏、UiModal整页滚动、Folder详情子宿主、主窗横纵滚动拥有者不同。不能套同一偏移。",
+      "target": "ChildLayout和DPI/测量共用，滚动范围归宿主。",
+      "verify": "反向滚动、旧像素、剪裁、DPI、固定底栏。",
+      "members": [
+        [
+          "L2_3-UiControls.cpp",
+          "Apply,Place,Hide,LayoutButtons",
+          "批量控件"
+        ],
+        [
+          "L2_3-UiModal.cpp",
+          "ScrollChildren,SetScroll,SetHorizontal",
+          "整页"
+        ],
+        [
+          "L2_3-FieldDialog.cpp",
+          "LayoutFieldDialog,ScrollFieldDialog",
+          "固定底栏"
+        ],
+        [
+          "L4_1_3-FolderUi.cpp",
+          "LayoutDetailChildren,ScrollDetail",
+          "详情"
+        ],
+        [
+          "L5-AppWindow.cpp",
+          "ScrollApp,LayoutApp,RevealFocus",
+          "主窗"
+        ],
+        [
+          "L2_3-WorkspaceUi.cpp",
+          "LayoutPrimaryPanel,PrimaryPanel",
+          "列表详情布局"
+        ]
+      ]
+    },
+    {
+      "id": "S41",
+      "title": "草稿关闭确认与取消",
+      "decision": "单一所有者已实现／继续核对调用",
+      "shared": "未保存更改的保存、放弃、继续编辑。",
+      "differences": "模态壳和编辑器不能同时弹确认；只读页没有草稿；外部运行关闭不等于取消保存。",
+      "target": "ModalDraftOwner与ResolveWorkspaceDraft；状态由草稿拥有者判断。",
+      "verify": "一次确认、取消不退出、保存失败留窗。",
+      "members": [
+        [
+          "L2_3-WorkspaceUi.cpp",
+          "ResolveWorkspaceDraft",
+          "共用确认"
+        ],
+        [
+          "L2_3-UiModal.cpp",
+          "RunModal,ModalStyleProc",
+          "壳"
+        ],
+        [
+          "L2_3-FieldDialog.cpp",
+          "FieldProc",
+          "草稿所有者"
+        ],
+        [
+          "L5-AppWindow.cpp",
+          "CanLeave,CloseManagement",
+          "主窗离开"
+        ]
+      ]
+    },
+    {
+      "id": "S42",
+      "title": "可读引用选择与稳定身份",
+      "decision": "待进一步共享选择器",
+      "shared": "显示昵称/关系，保存稳定ID。",
+      "differences": "依赖来源、歧义、秘密标签、不同业务过滤条件不同；默认第一个不等于用户选择。",
+      "target": "FileFieldReferences/ChooseFileReference与option_labels共用。",
+      "verify": "重名昵称、跨文件歧义、删除、不泄漏秘密。",
+      "members": [
+        [
+          "L2_3-WorkspaceFields.cpp",
+          "ResolveReferences,FileFieldReferences,ChooseFileReference",
+          "通用关系"
+        ],
+        [
+          "L2_1-SnapshotQuery.cpp",
+          "folder_reference_label",
+          "标签"
+        ],
+        [
+          "L4_3_4-GatewayEditor.cpp",
+          "BuildChoices,Nick,MatchRoute",
+          "代理可读选择"
+        ],
+        [
+          "L4_2_3-PermissionProjection.cpp",
+          "ReferenceLabel,DeviceLabel",
+          "权限标签"
+        ],
+        [
+          "L4_6_1-WorkspaceModule.cpp",
+          "Defaults,FormFields",
+          "开发空间选择"
+        ]
+      ]
+    },
+    {
+      "id": "S43",
+      "title": "功能动作路由与适配",
+      "decision": "已解耦／待收敛展示分支",
+      "shared": "从用户命令路由至领域动作。",
+      "differences": "菜单ID、领域命令和后台投影不同；适配器不能偷偷带上另一个领域权限。",
+      "target": "AppActions和WorkspaceAdapter，L5装配。",
+      "verify": "当前页面上下文、取消、重复设置、错误返回。",
+      "members": [
+        [
+          "L2_3-AppActions.cpp",
+          "FeatureForCommand,ForwardAppAction,CreateAppActions",
+          "动作定义"
+        ],
+        [
+          "L4_1_3-FolderController.cpp",
+          "DispatchWorkspaceEdit,CommandAdd,CommandEdit",
+          "共享控制器"
+        ],
+        [
+          "L4_2_3-PermissionProjection.cpp",
+          "PermissionWorkspaceAdapter",
+          "权限"
+        ],
+        [
+          "L4_3_4-ProxyProjection.cpp",
+          "ProxyWorkspaceAdapter",
+          "代理"
+        ],
+        [
+          "L4_4_3-GitProjection.cpp",
+          "GitWorkspaceAdapter",
+          "Git"
+        ],
+        [
+          "L5-AppWindow.cpp",
+          "AdapterFor,OpenFeatureTool",
+          "装配"
+        ]
+      ]
+    },
+    {
+      "id": "S44",
+      "title": "默认值和工作区首次创建",
+      "decision": "部分可复用／保留来源优先级",
+      "shared": "生成合理草稿并保护已存在配置。",
+      "differences": "个人偏好默认、首次向导完成状态、开发空间引用和代理默认不是同一schema；不能用默认覆盖旧值。",
+      "target": "契约默认与现有生成入口，进一步减少手写默认字段。",
+      "verify": "缺失、旧值、损坏、跳过/未完成、多个候选。",
+      "members": [
+        [
+          "L5-InitializationGuide.cpp",
+          "OnboardingNeedsGuide,SaveOnboardingState,ExistingResult",
+          "首次状态"
+        ],
+        [
+          "L4_5_1-UserConfig.cpp",
+          "LoadUserConfig,DefaultUserConfigPath",
+          "偏好来源"
+        ],
+        [
+          "L4_6_1-WorkspaceModule.cpp",
+          "Defaults",
+          "开发空间草稿"
+        ],
+        [
+          "L5-WorkspaceSeed.cpp",
+          "CanCreateWorkspace,CanCreateCredentialFolder",
+          "预检"
+        ]
+      ]
+    },
+    {
+      "id": "S45",
+      "title": "错误对象、固定代码与用户反馈",
+      "decision": "保留协议对象／可共用格式化",
+      "shared": "失败变成固定code或用户消息。",
+      "differences": "Broker wire错误、grant写入错误、运行unknown与GUI文案不同；不把内部异常/secret回传。",
+      "target": "共用Result原则，协议各自编码。",
+      "verify": "异常类型、未知code、输入秘密不回显。",
+      "members": [
+        [
+          "L4_3_2-BrokerProtocol.h",
+          "broker_denial,broker_success",
+          "Broker协议"
+        ],
+        [
+          "L4_3_2-BrokerAuth.cpp",
+          "Failure",
+          "认证错误"
+        ],
+        [
+          "L4_2_2-GrantWrite.cpp",
+          "Failure,FromStoreError",
+          "写事件"
+        ],
+        [
+          "L4_6_1-WorkspaceController.cpp",
+          "Failure",
+          "运行错误"
+        ],
+        [
+          "L4_6_1-DesktopAccount.cpp",
+          "failure",
+          "账号错误"
+        ],
+        [
+          "L2_3-WorkspaceUi.cpp",
+          "WorkspaceFeedback",
+          "UI反馈"
+        ],
+        [
+          "L4_6_3-WorkspaceHost.cpp",
+          "ErrorCode,Result",
+          "宿主协议"
+        ]
+      ]
+    },
+    {
+      "id": "S46",
+      "title": "签发／续期／撤销的确认后重验",
+      "decision": "已有用例共享／页面仅适配",
+      "shared": "预览候选、确认、重读、再校验、最终写入。",
+      "differences": "AI范围、人工身份和续期撤销不同；执行不应复用展示时缓存allow。",
+      "target": "issue_reviewed_permission/issue_human_permission；GUI不直接再造写入链。",
+      "verify": "确认期间修订变化、取消、尾事件冲突。",
+      "members": [
+        [
+          "L4_2_2-GrantUseCase.cpp",
+          "issue_reviewed_permission,issue_human_permission,revalidate_ai_permission",
+          "共享用例"
+        ],
+        [
+          "L4_2_3-PermissionDialog.cpp",
+          "IssueGrant,HumanGrant,RevokeGrant,RenewalPlan",
+          "界面适配"
+        ],
+        [
+          "L4_2_2-GrantWrite.cpp",
+          "issue_grant,revoke_grant,WriteGrantEvent",
+          "最终写入"
+        ]
+      ]
+    },
+    {
+      "id": "S47",
+      "title": "Git预览／应用／移除",
+      "decision": "已有共享／保留显式外部动作",
+      "shared": "计划、用户确认、冲突检查、执行及反馈。",
+      "differences": "保存配置不写Git；移除不能强制依赖已删除的秘密；权限与代理没有同一副作用。",
+      "target": "GitUseCase作为UI/CLI共同入口。",
+      "verify": "取消、已有不同helper、全局/仓库、移除无秘密。",
+      "members": [
+        [
+          "L4_4_1-GitUseCase.cpp",
+          "install_git_helper,remove_git_helper",
+          "共享用例"
+        ],
+        [
+          "L4_4_2-GitConfig.cpp",
+          "BuildGitHelperPlan,ApplyGitHelper,RemoveGitHelper",
+          "平台执行"
+        ],
+        [
+          "L4_4_3-GitHelperUi.cpp",
+          "Install,Uninstall,ShowPlan,Dependencies",
+          "UI适配"
+        ],
+        [
+          "L0-Cli.cpp",
+          "command_folder_git_config",
+          "CLI适配"
+        ]
+      ]
+    },
+    {
+      "id": "S48",
+      "title": "受管账号资料与原生访问",
+      "decision": "共享账号源／平台边界保留",
+      "shared": "从同一资料找到设备、AI、账号，读取或保存所需凭据。",
+      "differences": "元数据定位、明文读取、系统登录是不同授权动作；不得因资料存在自动创建/登录。",
+      "target": "DesktopAccount是统一资料入口，脚本和宿主调用固定CLI。",
+      "verify": "关系冲突、只读元数据、秘密stdin、缺记录。",
+      "members": [
+        [
+          "L4_6_1-DesktopAccount.cpp",
+          "resolve,mappings,desktop_account,prepare_desktop_references",
+          "资料源"
+        ],
+        [
+          "L4_6_2-DesktopRuntime.ps1",
+          "Invoke-DesktopAccount,Invoke-DesktopReferencePrepare",
+          "CLI适配"
+        ],
+        [
+          "L4_6_3-ManagedWorkspace.ps1",
+          "Start-ManagedWorkspaceAccount,Invoke-ManagedWorkspaceNative",
+          "宿主适配"
+        ],
+        [
+          "L0-Cli.cpp",
+          "command_desktop_account,command_desktop_reference_prepare",
+          "CLI路由"
+        ]
+      ]
+    },
+    {
+      "id": "S49",
+      "title": "环境变量暂存、子进程和恢复",
+      "decision": "子进程环境已共享／启动身份保留",
+      "shared": "继承并覆盖私有Unicode环境块，保留父环境。",
+      "differences": "Broker Git临时环境与独立账号宿主的编辑器环境不能共用身份；环境恢复必须异常安全。",
+      "target": "ChildEnvironment供Broker和独立宿主使用；不合并身份、权限或进程终止策略。",
+      "verify": "创建失败、抛异常、原变量不存在、Unicode。",
+      "members": [
+        [
+          "L4_3_2-Broker.cpp",
+          "RunGitLsRemote",
+          "Broker Git"
+        ],
+        [
+          "L4_6_3-WorkspaceHost.cpp",
+          "StartWindow",
+          "账号宿主"
+        ],
+        [
+          "L2_2-Platform.cpp",
+          "run_command_capture,get_env_utf8",
+          "平台适配"
+        ],
+        [
+          "L2_2-ChildEnvironment.h",
+          "ChildEnvironment,~ChildEnvironment,Set,Erase",
+          "私有子进程环境，不修改父环境"
+        ]
+      ]
+    },
+    {
+      "id": "S50",
+      "title": "生命周期资源清理",
+      "decision": "保留所有权／待轻量RAII",
+      "shared": "退出/失败释放句柄、字体、托盘、提示对象。",
+      "differences": "有的释放观察，有的必须终止自己启动的控制脚本；不可通过统一析构误杀运行应用。",
+      "target": "只提取无业务副作用的资源owner，生命周期决策留领域。",
+      "verify": "重复关闭、部分初始化、异步未完成、借用资源。",
+      "members": [
+        [
+          "L2_3-UiTheme.cpp",
+          "~Resources",
+          "GDI"
+        ],
+        [
+          "L5-WelcomeUi.cpp",
+          "~Fonts",
+          "首页字体"
+        ],
+        [
+          "L4_3_4-AiAccessTray.cpp",
+          "~AiAccessTray",
+          "托盘"
+        ],
+        [
+          "L4_2_3-PermissionHelp.cpp",
+          "~PermissionTooltips",
+          "提示"
+        ],
+        [
+          "L2_3-UiReadTask.h",
+          "~ReadTask,~ReadWorkers",
+          "邮箱worker"
+        ],
+        [
+          "L4_3_3-GatewayController.cpp",
+          "~GatewayController",
+          "控制脚本"
+        ],
+        [
+          "L4_6_1-WorkspaceController.cpp",
+          "~WorkspaceController",
+          "观察句柄"
+        ]
+      ]
+    }
+  ]
+}

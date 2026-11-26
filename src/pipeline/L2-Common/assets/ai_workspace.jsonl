@@ -1,0 +1,2 @@
+{"v":1,"kind":"object","id":"ai_workspace","label":{"zh-CN":"AI 开发空间","en-US":"AI Workspace"},"adapter":"ai_workspace"}
+{"v":1,"kind":"field","id":"ai_workspace.name","key":"name","label":{"zh-CN":"配置名称","en-US":"Configuration"},"type":"string","access":"read_only","view":["list","details"],"required":false,"sensitive":false}

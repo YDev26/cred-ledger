@@ -1,0 +1,34 @@
+[
+  {
+    "program": "aidm-chat",
+    "identity": "ai-aidm-chat",
+    "binding": "bind-aidm-chat-device-fixture-worker",
+    "placeholder": "cred-local-aidm-chat",
+    "route": "/cred/aidm-chat/v1",
+    "home": "D:\\secure\\aidm-chat-cred"
+  },
+  {
+    "program": "aidm-kb",
+    "identity": "ai-aidm-kb",
+    "binding": "bind-aidm-kb-device-fixture-worker",
+    "placeholder": "cred-local-aidm-kb",
+    "route": "/cred/aidm-kb/v1",
+    "home": "D:\\secure\\aidm-kb-cred"
+  },
+  {
+    "program": "aidm-workflow",
+    "identity": "ai-aidm-workflow",
+    "binding": "bind-aidm-workflow-device-fixture-worker",
+    "placeholder": "cred-local-aidm-workflow",
+    "route": "/cred/aidm-workflow/v1",
+    "home": "D:\\secure\\aidm-workflow-cred"
+  },
+  {
+    "program": "aidm-shadow",
+    "identity": "ai-aidm-shadow",
+    "binding": "bind-aidm-shadow-device-fixture-worker",
+    "placeholder": "cred-local-aidm-shadow",
+    "route": "/cred/aidm-shadow/v1",
+    "home": "D:\\secure\\aidm-shadow-cred"
+  }
+]

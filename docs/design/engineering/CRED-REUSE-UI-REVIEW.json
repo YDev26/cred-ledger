@@ -1,0 +1,1013 @@
+{
+  "scope": "UI、字段控件、投影、二级窗口、导航和草稿；复核S34–S43、S45–S46。仅审阅和设计，未改变产品或执行UI。S44/S47交由运行时代理。",
+  "reviewedGroups": [
+    {
+      "id": "S34",
+      "verdict": "partial",
+      "reason": "GUI与CLI可共用安全查询原语，但搜索的字符规则与审计过滤不同。GUI现已调用folder_search_text和query_folder_rows，不建议另造一套查询框架。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-SnapshotQuery.cpp",
+          "line": 33,
+          "detail": "query_folder_rows只处理墓碑、kind及过期边界"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-SnapshotQuery.cpp",
+          "line": 49,
+          "detail": "folder_search_text排除秘密字段"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp",
+          "line": 196,
+          "detail": "MatchesFilter在安全文本上用宽字符大小写匹配"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp",
+          "line": 514,
+          "detail": "PopulateTable还含权限/Git专用筛选"
+        }
+      ]
+    },
+    {
+      "id": "S35",
+      "verdict": "retain",
+      "reason": "权限事件、Git全历史、代理跨设备投影有不同身份与时间语义；保留独立投影器，继续复用WorkspaceAdapter和RenderRecordList。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionProjection.cpp",
+          "line": 61,
+          "detail": "正式事件与presentation分离"
+        },
+        {
+          "file": "src/pipeline/L3_4-Git/L4_4_3-GitProjection.cpp",
+          "line": 39,
+          "detail": "all_rows构造包含原file/key/rev的视图键"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_4-ProxyProjection.cpp",
+          "line": 36,
+          "detail": "按每条路由设备建立可多归属视图"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-UiControls.cpp",
+          "line": 239,
+          "detail": "共享行渲染入口已存在"
+        }
+      ]
+    },
+    {
+      "id": "S36",
+      "verdict": "partial",
+      "reason": "可把手写ContractField的共同初始化集中；字段来源、权限及applied限制不可合并。ProjectFileFields和MergeWorkspaceField已有契约合并语义。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceContract.cpp",
+          "line": 118,
+          "detail": "MergeWorkspaceField只收紧secret/required/read_only"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceContract.cpp",
+          "line": 119,
+          "detail": "ProjectFileFields按键/集合匹配并保留顺序"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_4-GatewayEditor.cpp",
+          "line": 83,
+          "detail": "Guided局部add重复初始化key/label/type/access"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp",
+          "line": 167,
+          "detail": "FormFields局部add重复同一初始化，额外required/read_only按领域设置"
+        }
+      ]
+    },
+    {
+      "id": "S37",
+      "verdict": "retain",
+      "reason": "控件读写、纯值转换、草稿合成是上下游步骤而非重复实现。ReadDraft已调用ReadContractFieldValue，后者调用convert_editor_value；保留现有分层，继续清除绕行调用。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp",
+          "line": 55,
+          "detail": "SetContractFieldValue保留空选择、秘密占位和多行格式"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp",
+          "line": 70,
+          "detail": "ReadContractFieldValue保留只读skip、loopback端口和列表模式"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp",
+          "line": 309,
+          "detail": "ReadDraft只读取当前步骤且跳过折叠高级字段"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-EditorDraft.cpp",
+          "line": 7,
+          "detail": "convert_editor_value是无HWND的类型转换"
+        }
+      ]
+    },
+    {
+      "id": "S38",
+      "verdict": "retain",
+      "reason": "各编辑器已复用ShowFieldDialog；领域验证/CAS保存/创建路径不可合并为万能Save。共享步骤导航继续由FieldDialog负责。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp",
+          "line": 699,
+          "detail": "ShowFieldDialog管理共同字段窗口和modal生命周期"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_4-GatewayEditor.cpp",
+          "line": 74,
+          "detail": "Guided构造三步骤和领域save回调"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp",
+          "line": 257,
+          "detail": "Edit对已应用配置复验只读字段并调用SaveRow"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-RecordDialog.cpp",
+          "line": 12,
+          "detail": "普通记录桥接契约字段到共享编辑器"
+        }
+      ]
+    },
+    {
+      "id": "S39",
+      "verdict": "retain",
+      "reason": "Proc共同主题、DPI、窗口壳已在RunModal/PageStyle复用；领域消息如启停、授权预览不可合并成巨型通用窗口过程。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-UiModal.cpp",
+          "line": 43,
+          "detail": "ModalStyleProc处理主题、滚动和可选草稿确认"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceUi.cpp",
+          "line": 64,
+          "detail": "PageStyle处理共享主页面主题"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionForms.cpp",
+          "line": 178,
+          "detail": "权限表单保留模型选择/预览同步"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.cpp",
+          "line": 239,
+          "detail": "运行窗口保留代理操作消息"
+        }
+      ]
+    },
+    {
+      "id": "S40",
+      "verdict": "partial",
+      "reason": "ChildLayout已共用批量移动与重绘。滚动clamp几行相似但坐标、视口来源与固定底栏不同，不单独增加框架；可在继续出现重复时提取纯计算。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-UiControls.cpp",
+          "line": 41,
+          "detail": "ChildLayout::Apply是共同重绘出口"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp",
+          "line": 252,
+          "detail": "ScrollFieldDialog用scrollbar page并复用测量，重排排除固定底栏"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp",
+          "line": 298,
+          "detail": "ScrollDetail以detail_host客户区为视口"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-UiModal.cpp",
+          "line": 18,
+          "detail": "ScrollChildren移动普通modal的全部子窗口"
+        }
+      ]
+    },
+    {
+      "id": "S41",
+      "verdict": "retain",
+      "reason": "相同确认交互已集中ResolveWorkspaceDraft；FieldDialog自管草稿，普通modal可代理。必须保持一个草稿一个确认所有者，不合并所有关闭路径。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceUi.cpp",
+          "line": 57,
+          "detail": "默认取消；save实际成功才离开"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-UiModal.cpp",
+          "line": 49,
+          "detail": "resolving保护防止递归确认"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp",
+          "line": 428,
+          "detail": "FieldProc自管字段草稿"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-AppWindow.cpp",
+          "line": 314,
+          "detail": "CanLeave在主工作区切换前处理当前草稿"
+        }
+      ]
+    },
+    {
+      "id": "S42",
+      "verdict": "partial",
+      "reason": "应共享显示键与稳定保存值的控件封装，不能复用一个领域候选筛选。现有昵称读取保护不一致，直接替换会改变安全/标签格式；先明确显示策略。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp",
+          "line": 125,
+          "detail": "ResolveReferences支持via/recursive/through并检查秘密/隐藏字段"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp",
+          "line": 206,
+          "detail": "ChooseFileReference按file+id返回稳定对象"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_4-GatewayEditor.cpp",
+          "line": 28,
+          "detail": "Nick仅检查name秘密标记"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-SnapshotQuery.cpp",
+          "line": 27,
+          "detail": "folder_reference_label直接读取name且格式含id"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp",
+          "line": 183,
+          "detail": "设备/身份/账号候选仍是专用过滤"
+        }
+      ]
+    },
+    {
+      "id": "S43",
+      "verdict": "partial",
+      "reason": "Adapter已隔离project/edit/runtime，但共享FolderUi仍根据workspace名字解释权限/Git标记。可把可见性谓词移入领域适配器，主表只提供视图过滤选项。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceAdapter.h",
+          "line": 20,
+          "detail": "当前adapter有project/present/runtime/edit，无row predicate"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp",
+          "line": 521,
+          "detail": "主表直接解释_permissions/Git内部派生标记"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionProjection.cpp",
+          "line": 18,
+          "detail": "权限适配器可持有自己的筛选语义"
+        },
+        {
+          "file": "src/pipeline/L3_4-Git/L4_4_3-GitProjection.cpp",
+          "line": 16,
+          "detail": "Git适配器可持有history/global筛选"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-AppWindow.cpp",
+          "line": 75,
+          "detail": "L5仅负责选择适配器"
+        }
+      ]
+    },
+    {
+      "id": "S45",
+      "verdict": "retain",
+      "reason": "底层Result原则可以一致，协议错误对象/退出码与UI反馈不同；WorkspaceFeedback只是控件写入，不能代替领域失败对象或自动展示secret。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceUi.cpp",
+          "line": 55,
+          "detail": "WorkspaceFeedback只写指定反馈控件"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_2-GrantWrite.cpp",
+          "line": 81,
+          "detail": "Failure是授权写入结果"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerProtocol.h",
+          "line": 9,
+          "detail": "broker_denial保持协议对象"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.cpp",
+          "line": 10,
+          "detail": "脚本失败是runtime观察结果"
+        }
+      ]
+    },
+    {
+      "id": "S46",
+      "verdict": "retain",
+      "reason": "issue_reviewed_permission已复用确认后的重新读取验证；AI签发、人类签发、撤销的参数和CAS不同。不要因按钮路径相似把用例混成一个模式函数。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_2-GrantUseCase.cpp",
+          "line": 64,
+          "detail": "审核后签发再校验当前状态"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_2-GrantUseCase.cpp",
+          "line": 72,
+          "detail": "人类权限独立用例"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp",
+          "line": 373,
+          "detail": "IssueGrant构造AI候选和审核回调"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp",
+          "line": 434,
+          "detail": "HumanGrant使用人类身份约束"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp",
+          "line": 524,
+          "detail": "RevokeGrant是独立撤销事件"
+        }
+      ]
+    }
+  ],
+  "reviewedPairs": [
+    {
+      "id": "P-043e6c9d88d571fc",
+      "verdict": "retain",
+      "reason": "两处都是CB_GETCURSEL单行包装；确实等价，但没有独立复杂规则，保留局部包装或直接使用现有Win32调用，不新增跨模块业务接口。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp",
+          "line": 130,
+          "detail": "cred::ui::<anonymous-namespace>::Selection；已读取函数体及调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionForms.cpp",
+          "line": 76,
+          "detail": "cred::ui::<anonymous-namespace>::Selected；已读取函数体及调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-29a2585c55ffd5ab",
+      "verdict": "retain",
+      "reason": "相同iscntrl单字节谓词分别服务type_view selector与自定义字段名；外层验证不同，保留标准库原语调用。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderModel.cpp",
+          "line": 180,
+          "detail": "cred::<anonymous-namespace>::<lambda>；已读取函数体及调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+          "line": 254,
+          "detail": "cred::<lambda>；已读取函数体及调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-4fcc2f0cebd1d8c5",
+      "verdict": "retain",
+      "reason": "相同iscntrl谓词分别服务required_fields声明与自定义字段名；单谓词不足以合并完整校验。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderModel.cpp",
+          "line": 296,
+          "detail": "cred::<anonymous-namespace>::<lambda>；已读取函数体及调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+          "line": 254,
+          "detail": "cred::<lambda>；已读取函数体及调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-81273bd65f6a4229",
+      "verdict": "retain",
+      "reason": "相同file+id去重谓词，前者收集可选引用，后者递归展开数组引用；保留不同生命周期的局部集合，不为一行去重新建框架。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp",
+          "line": 558,
+          "detail": "cred::ui::<anonymous-namespace>::<lambda>；已读取函数体及调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp",
+          "line": 190,
+          "detail": "cred::ui::<anonymous-namespace>::<lambda>；已读取函数体及调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-aa80596894e6dcfd",
+      "verdict": "partial",
+      "reason": "FormFields与Defaults重复判定账号集合形状；可先共享命名的集合判据，候选列表保留去重和已选值、默认选择保留优先文件名/唯一性策略。需与runtime设计合并。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp",
+          "line": 194,
+          "detail": "cred::ui::<anonymous-namespace>::<lambda>；已读取函数体及调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp",
+          "line": 220,
+          "detail": "cred::ui::<anonymous-namespace>::<lambda>；已读取函数体及调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-bac7163db8595ac3",
+      "verdict": "partial",
+      "reason": "readonly与hidden列表使用同一字段及子路径匹配谓词；可按UI-02抽取，readonly前置派生检查必须保留。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+          "line": 62,
+          "detail": "cred::<lambda>；已读取函数体及调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+          "line": 174,
+          "detail": "cred::<anonymous-namespace>::<lambda>；已读取函数体及调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-ece60a640a31d3e4",
+      "verdict": "retain",
+      "reason": "Contains同样调用std::find，但UI集合包含与Broker认证上下文不同；仅一行标准库封装，无需新增跨层框架，不能合并外层规则。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-GrantScopeDialog.cpp",
+          "line": 52,
+          "detail": "cred::ui::<anonymous-namespace>::Contains；已读取函数体及调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerAuth.cpp",
+          "line": 43,
+          "detail": "cred::<anonymous-namespace>::Contains；已读取函数体及调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-0b6e88639b10b474",
+      "verdict": "retain",
+      "reason": "结构归一化掩盖Audit与Folder枚举及pending与invalidated不同字段；这是不同订阅者响应，不是等价回调。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-AuditDialog.cpp",
+          "line": 105,
+          "detail": "cred::ui::<anonymous-namespace>::<lambda>；已读取函数体及调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp",
+          "line": 911,
+          "detail": "cred::ui::folder::<lambda>；已读取函数体及调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-143ea97e7fbc0c18",
+      "verdict": "retain",
+      "reason": "isdigit与iscntrl为不同字符分类，结构分数1.0是误报；例如数字1在前者真后者假。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+          "line": 51,
+          "detail": "cred::<lambda>；已读取函数体及调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+          "line": 254,
+          "detail": "cred::<lambda>；已读取函数体及调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-17726c60949c3324",
+      "verdict": "retain",
+      "reason": "isspace与iscntrl为不同字符分类，空格前者真后者假；不能按结构相同替换。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderModel.cpp",
+          "line": 39,
+          "detail": "cred::<anonymous-namespace>::<lambda>；已读取函数体及调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+          "line": 254,
+          "detail": "cred::<lambda>；已读取函数体及调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-20735970832eb8b5",
+      "verdict": "retain",
+      "reason": "字段名控制字符拒绝与JSONL空白识别语义不同；空格必须分别允许/裁边处理。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+          "line": 254,
+          "detail": "cred::<lambda>；已读取函数体及调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-JsonlReader.cpp",
+          "line": 19,
+          "detail": "cred::pipeline::<lambda>；已读取函数体及调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-25bab515518d668c",
+      "verdict": "retain",
+      "reason": "同一解析器through分支和数组分支使用file+id局部去重；保留查询路径和循环访问状态，不合并外层流程。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp",
+          "line": 156,
+          "detail": "cred::ui::<anonymous-namespace>::<lambda>；已读取函数体及调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp",
+          "line": 190,
+          "detail": "cred::ui::<anonymous-namespace>::<lambda>；已读取函数体及调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-27bb7c9fe9158aab",
+      "verdict": "retain",
+      "reason": "isspace与isdigit含义不同；数字字符、空格是明确反例。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderModel.cpp",
+          "line": 39,
+          "detail": "cred::<anonymous-namespace>::<lambda>；已读取函数体及调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+          "line": 51,
+          "detail": "cred::<lambda>；已读取函数体及调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-37bfa7428e1dccbf",
+      "verdict": "retain",
+      "reason": "iscntrl与isdigit含义不同；控制字符与数字是明确反例。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderModel.cpp",
+          "line": 180,
+          "detail": "cred::<anonymous-namespace>::<lambda>；已读取函数体及调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+          "line": 51,
+          "detail": "cred::<lambda>；已读取函数体及调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-5f6368db991631c1",
+      "verdict": "retain",
+      "reason": "字段编辑候选与through引用路径都按file+id去重但资料来源不同；共用现有FileFieldReferences，不抽一个空泛去重框架。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp",
+          "line": 558,
+          "detail": "cred::ui::<anonymous-namespace>::<lambda>；已读取函数体及调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp",
+          "line": 156,
+          "detail": "cred::ui::<anonymous-namespace>::<lambda>；已读取函数体及调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-64d9616dc860f843",
+      "verdict": "retain",
+      "reason": "is_required_field检查契约必填/键集合；StepContains检查当前步骤普通/高级字段集合。两个OR-of-find的结构一致不代表用途或输入可互换。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+          "line": 65,
+          "detail": "cred::is_required_field；已读取函数体及调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp",
+          "line": 98,
+          "detail": "cred::ui::<anonymous-namespace>::StepContains；已读取函数体及调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-7444981f7d116fe3",
+      "verdict": "partial",
+      "reason": "secret和hidden列表共享匹配机制，但它们的政策含义不同。抽取UI-02的底层匹配谓词，保留两个具名入口及各自集合。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+          "line": 54,
+          "detail": "cred::is_secret_field；已读取函数体及调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+          "line": 172,
+          "detail": "cred::<anonymous-namespace>::is_hidden_field；已读取函数体及调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-99c92e80d6b60a8f",
+      "verdict": "retain",
+      "reason": "isdigit与isspace分类不同，结构分数不是等价证据。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+          "line": 51,
+          "detail": "cred::<lambda>；已读取函数体及调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-JsonlReader.cpp",
+          "line": 19,
+          "detail": "cred::pipeline::<lambda>；已读取函数体及调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-d3c48c969d0c6557",
+      "verdict": "retain",
+      "reason": "required_fields控制字符拒绝与数字后缀通配检查不同，禁止合并。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderModel.cpp",
+          "line": 296,
+          "detail": "cred::<anonymous-namespace>::<lambda>；已读取函数体及调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+          "line": 51,
+          "detail": "cred::<lambda>；已读取函数体及调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-e019904fe48c43cf",
+      "verdict": "partial",
+      "reason": "两处完全相同的字段/子路径匹配表达式可进入UI-02，列表仍分别是secret和readonly。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+          "line": 56,
+          "detail": "cred::<lambda>；已读取函数体及调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+          "line": 62,
+          "detail": "cred::<lambda>；已读取函数体及调用上下文。"
+        }
+      ]
+    }
+  ],
+  "proposals": [
+    {
+      "id": "UI-01",
+      "title": "手写字段共同初始化",
+      "verdict": "direct",
+      "members": [
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_4-GatewayEditor.cpp",
+          "name": "Guided::<lambda add>",
+          "line": 83
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp",
+          "name": "FormFields::<lambda add>",
+          "line": 167
+        }
+      ],
+      "interface": "在L2_3-WorkspaceContract.h/.cpp增加 ContractField MakeEditableField(std::string key, WorkspaceLabel label, std::string type = \"string\"); 仅赋key、label、type、access=\"editable\"，其他成员沿用默认值；不自动赋id、views、required、collection或options。",
+      "owner": "src/pipeline/L2-Common/L2_3-WorkspaceContract.cpp",
+      "migration": [
+        "先加入小工厂并用两消费者现有输入核对产物逐字段相等。",
+        "Guided的局部add保留push_back语句但由MakeEditableField构造，不复制初始化。",
+        "FormFields的局部add用同一工厂，required及applied只读条件仍在领域层设置。",
+        "核对引用、其他初始化位点；仅语义完全相同的位点才使用，FormField/IssuanceField无label的转换描述不强行迁移。"
+      ],
+      "preserve": [
+        "id与views仍默认空，避免意外参与契约路由",
+        "参数字符串大小写、双语label、字段顺序、enum options不变",
+        "applied只读复验和领域save回调不变"
+      ],
+      "tests": [
+        "纯构造字段与旧局部lambda结果逐字段相等，包括所有默认成员",
+        "现有--guided-editor新建/编辑/返回/取消与--ai-workspace-module已应用只读用例"
+      ],
+      "dependencies": [
+        "无产品行为变更；先实现再单独测两消费者"
+      ],
+      "status": "proposed-not-implemented"
+    },
+    {
+      "id": "UI-02",
+      "title": "字段限制匹配公共谓词",
+      "verdict": "partial",
+      "members": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+          "name": "is_secret_field",
+          "line": 54
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+          "name": "is_readonly_field",
+          "line": 59
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+          "name": "is_hidden_field",
+          "line": 172
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp",
+          "name": "Restricted",
+          "line": 19
+        }
+      ],
+      "interface": "在L2_1-FolderModel.h声明 bool field_or_child_matches(const std::string& pattern,const std::string& field); 实现保持 field_matches(pattern,field) || (!field.empty() && field.front()=='/' && field.rfind(\"/\"+pattern+\"/\",0)==0)。只替换相同谓词，不改变field_matches本身。",
+      "owner": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+      "migration": [
+        "先固定exact/numeric-star/child-pointer等旧表达式真值表。",
+        "secret、hidden、readonly列表any_of及WorkspaceFields隐藏列表改调用公共谓词。",
+        "is_readonly_field前置派生/引用判断原顺序保留。",
+        "PermissionProjection::Restricted仅用field_matches处理hidden；保留原实现并登记差异，不能直接强行套用新增子路径匹配。"
+      ],
+      "preserve": [
+        "星号仅数字尾缀、0禁止和JSON Pointer前缀的现有精确定义",
+        "不把字符串前缀匹配扩大成任意正则/任意嵌套通配符",
+        "禁止通过统一显示规则扩大secret可搜索/可复制范围",
+        "子路径分支拼接字面pattern：secret-*不匹配/secret-1/x；不对JSON Pointer做~0/~1解码，不扩展成通用glob。"
+      ],
+      "tests": [
+        "模式name/name-*/secret与name-1/name-0/name-abc、/secret/token、secretary及空字段真值表",
+        "现有字段隐藏/只读/引用/复制合成测试；增加嵌套secret不会进引用标签反例",
+        "额外固定空pattern、以/开头pattern、~0/~1字面转义、secret-*与/secret-1/x不匹配，以及/secret-*/x字面前缀行为；与旧表达式逐项相等。"
+      ],
+      "dependencies": [
+        "基础代理需确认L2 predicate归属；与label安全策略设计分开"
+      ],
+      "status": "proposed-not-implemented"
+    },
+    {
+      "id": "UI-03",
+      "title": "主表可见性规则移入领域适配器",
+      "verdict": "partial",
+      "members": [
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp",
+          "name": "PopulateTable",
+          "line": 514
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionProjection.cpp",
+          "name": "PermissionWorkspaceAdapter",
+          "line": 18
+        },
+        {
+          "file": "src/pipeline/L3_4-Git/L4_4_3-GitProjection.cpp",
+          "name": "GitWorkspaceAdapter",
+          "line": 16
+        }
+      ],
+      "interface": "WorkspaceAdapter增加 std::function<bool(const FolderRow&, const WorkspaceViewFilter&)> visible；WorkspaceViewFilter含bool include_history和int scope_selection=0。scope_selection只传现有控件索引，含义完全由领域适配器解释；空回调表示true。",
+      "owner": "src/pipeline/L2-Common/L2_3-WorkspaceAdapter.h",
+      "migration": [
+        "FolderUi仍先用query_folder_rows排除墓碑，构造include_history=show_deleted及scope_selection=git_scope。只迁移PopulateTable现有谓词，本阶段不宣称所有Git专用控件布局也已解耦。",
+        "权限visible仅在!include_history时要求_permission_effective。Git visible先保留_git_current条件，再保持scope_selection非0时比较_git_global==(scope_selection==1)的原规则。",
+        "把主表两段workspace名字if删除，按adapter.visible统一调用，随后保留MatchesFilter与渲染。",
+        "L5只选择adapter，旧工具动作和runtime所有权暂不迁移。"
+      ],
+      "preserve": [
+        "历史开关语义、Git无效scope显示、空适配器普通记录行为",
+        "先当前行筛选再搜索，选择保留与行身份不变",
+        "回调同步纯读，不捕获HWND或runtime，后台project生命周期不变",
+        "scope_selection精确保留：0不过滤、1仅global、其余所有非0（含CB_ERR=-1）只保留non-global；不clamp也不将非法值改为0。",
+        "_permission_effective/_git_current/_git_global仍调用原obj.value(key,false)：缺键false；已有null/string/number可能抛nlohmann类型异常。此提取不使用json_true替代，不吞异常。"
+      ],
+      "tests": [
+        "旧/新谓词对权限effective、墓碑、Git current/global、三个scope的笛卡尔真值表逐项相等",
+        "现有--proxy-ui、--git-ui、权限主表/历史以及适配边界检查",
+        "静态边界检查禁止FolderUi继续包含_permission_effective/_git_current/_git_global解释分支",
+        "scope_selection逐项覆盖-1、0、1、2、3及其它非0值，比较原谓词和新回调返回结果。",
+        "对三个派生bool字段分别覆盖缺失、true、false、null、string、number；原路径抛异常时新路径须同样抛异常，不能以false掩盖。"
+      ],
+      "dependencies": [
+        "只传当前视图值，适配器解释scope索引；不创造跨领域的虚构Primary/Secondary语义。",
+        "只移已存在筛选，不新增权限或主表功能",
+        "FR01严格布尔getter只用于已严格读取的调用点；不得扩展到本方案现有obj.value布尔读取。"
+      ],
+      "status": "proposed-not-implemented"
+    }
+  ],
+  "limitations": [
+    "进入职责组不代表全部成员逐行审计；本报告证据列只列实际核对的函数和调用点。",
+    "本轮没有运行UI、编译或测试，tests仅为替换后的验收设计。",
+    "粗筛候选分数1.0也可能只是标识符重命名后的结构相同，字符分类/事件种类等语义差异已逐对记录。"
+  ],
+  "sourceHashes": {
+    "src/pipeline/L2-Common/L2_1-EditorDraft.cpp": "01f1605295196637154a805542f76001ebe8d1f09950899b5d534df2652bf4b0",
+    "src/pipeline/L2-Common/L2_1-FolderProjection.cpp": "d942cb22770b58eb07a38e3da347dd3d0be5baba179b8b927b949b2c7a31221d",
+    "src/pipeline/L2-Common/L2_1-SnapshotQuery.cpp": "a9fa926c6c1fee7ccd6d888d06089af11d651445c1d60f1c41b5e6fcaba2bb96",
+    "src/pipeline/L2-Common/L2_3-FieldDialog.cpp": "8e97dcd03f1838cad7ffce2a212aeb148d359d8bbb2533d3803b5c254a98c2f9",
+    "src/pipeline/L2-Common/L2_3-UiControls.cpp": "37c550cc64dbfa4798da8020b0df907406dc57b3fa995886da00436c56b595f7",
+    "src/pipeline/L2-Common/L2_3-UiModal.cpp": "3cb98a2e9ad6ded44c69f4d058e686f3c4ed5cdb1bfafb7fd195089c7ee82bef",
+    "src/pipeline/L2-Common/L2_3-WorkspaceAdapter.h": "7bf6964fda2650466176310443de8e4efd07c2be4116cade1d4f2ea7d985b36c",
+    "src/pipeline/L2-Common/L2_3-WorkspaceContract.cpp": "7352a07194b83997ee518e2170dfaf87bc7e363cad7cd389dce94ad99e7932f2",
+    "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp": "bcdbf16b263250a57efdf28c3a86ada2fdeb9dc21678b4b8ab4b11947057da1b",
+    "src/pipeline/L2-Common/L2_3-WorkspaceUi.cpp": "918f769966d2fe4f4e92fb8c9fab45dca60361fe9e49f5c77749a1f8dd8cc7f7",
+    "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp": "5733c0fcd117e37964f2b22ede13f67a71e0ef33bc702c9250fad174146a72e2",
+    "src/pipeline/L3_1-Credentials/L4_1_3-RecordDialog.cpp": "3dd43c36633786b84d1005dfc6c39d2033a80c97a59463211cca3919056c6cb2",
+    "src/pipeline/L3_2-Permissions/L4_2_2-GrantUseCase.cpp": "c91b09cad2a6f441d179170f02c85ba668c129c5c34dfd27ea82c8df7b179a7a",
+    "src/pipeline/L3_2-Permissions/L4_2_2-GrantWrite.cpp": "ed86cccd423e65d8b8372b94d08d990a3bad1b582a042aa7f0705bfbdcf05887",
+    "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp": "3a8aeb064c0174b7f062a425fa374defadcc4e934f4a61d4c5bac7377c55c6a3",
+    "src/pipeline/L3_2-Permissions/L4_2_3-PermissionForms.cpp": "38560785fc737c449ad3f95da246202e3d21f8119aa194d650989aa65fd704ac",
+    "src/pipeline/L3_2-Permissions/L4_2_3-PermissionProjection.cpp": "eeb3b49c03671f6357d4d26b006bcc4e8806279f541fbce5981c8885ea7f9b6d",
+    "src/pipeline/L3_3-Proxy/L4_3_2-BrokerProtocol.h": "7fd7bc4ce76de1a4fadfcc5419ad52ac55e5b20d5bde9e164f68d3881cd449bb",
+    "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.cpp": "4901c5f5201caed5442e78e74361825627f818b5037ad82086ae76370eab4ceb",
+    "src/pipeline/L3_3-Proxy/L4_3_4-GatewayEditor.cpp": "93670cd6e4fec976061232e6f5df760ab489ef5a308ad8c62576596199503e32",
+    "src/pipeline/L3_3-Proxy/L4_3_4-ProxyProjection.cpp": "3f80ba0e08ae79101944c2b00499be562d199459c595c2532fffc35fd3cb0158",
+    "src/pipeline/L3_4-Git/L4_4_3-GitProjection.cpp": "8eb624fb45d90535da6b6a07d71ea95a5c6339b8d159ad58a3c5abfbb4a62016",
+    "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.cpp": "80ff78a387cdccac7f78d4efde34fce982ee710b4df4e39b31c3fc49ec83453a",
+    "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp": "0655188ccbfda13b69baf5f64a3cfd301208f64083d2056cc38225f62a54ff54",
+    "src/pipeline/L5-Workspace/L5-AppWindow.cpp": "76ef346c51dbceb9c6f293fec242a7df64cca2eb01588413c5549f8b00221e77",
+    "src/pipeline/L2-Common/L2_1-FolderModel.cpp": "a252991636c155e16fa02251993649a4de979ddf7b781591db005c79693b066e",
+    "src/pipeline/L3_2-Permissions/L4_2_3-GrantScopeDialog.cpp": "60b0bbf8e74897802dfeca39e09c86845032e34e5ca0cca1dfdccb0054e2d1fa",
+    "src/pipeline/L3_3-Proxy/L4_3_2-BrokerAuth.cpp": "9f96621c1a8e6acc904685b1cf04949b60083d0d5479cf585795c6cda4529708",
+    "src/pipeline/L2-Common/L2_3-AuditDialog.cpp": "402a299900fa519e5685b8dddf6c82d74fc309a311468a5bacc880d610c48874",
+    "src/pipeline/L2-Common/L2_1-JsonlReader.cpp": "74289c057ba44470811df4e886c9df3dd9c4a5ad9eec24fefde2b77397af20ad"
+  },
+  "behaviorIssues": [
+    {
+      "id": "UI-B01",
+      "status": "needs-separate-behavior-review",
+      "title": "引用昵称保密判据不一致",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-SnapshotQuery.cpp",
+          "line": 27,
+          "detail": "folder_reference_label读取name而不先检查secret/hidden；输出格式为name (id)。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_4-GatewayEditor.cpp",
+          "line": 28,
+          "detail": "Nick检查name的secret标记但不检查hidden；输出仅name。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp",
+          "line": 169,
+          "detail": "ResolveReferences标签路径经Restricted检查秘密与隐藏。"
+        }
+      ],
+      "reason": "这是展示安全语义与格式差异，不是可直接替换的等价重复。统一保护会改变旧行为，必须作为独立修正设计与测试，不混入等价抽取。"
+    }
+  ],
+  "candidateCoverage": {
+    "assigned": 605,
+    "reviewed": 20,
+    "pending": 585,
+    "meaning": "只对reviewedPairs所列20对给出源码结论，其余585对仍待核对。"
+  },
+  "crossReviews": [
+    {
+      "proposal": "FR01",
+      "verdict": "direct",
+      "reason": "UI调用方核对通过。Flag与B均只接受JSON boolean true；数组/null/数字/string的find不能产生有效成员。替换严格getter可保持现有能力判据；不得把SuccessfulScript的code/exit_code条件一并简化。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp",
+          "line": 43,
+          "detail": "B是find/is_boolean/get<bool>；仅true放行"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp",
+          "line": 44,
+          "detail": "SuccessfulScript还检查固定code和整数exit_code==0"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.cpp",
+          "line": 19,
+          "detail": "Flag含object guard，之后严格bool"
+        }
+      ]
+    },
+    {
+      "proposal": "FR02",
+      "verdict": "direct",
+      "reason": "State的对象/缺键/非字符串行为与json_string完全相同，UI及Poll消费者保持固定state键和状态白名单即可；不能用field_raw将数值转成字符串。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.cpp",
+          "line": 22,
+          "detail": "State缺失/非对象/非字符串返回空"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderModel.cpp",
+          "line": 31,
+          "detail": "json_string相同对象和字符串约束"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.cpp",
+          "line": 115,
+          "detail": "Poll校验还依赖state非空，替换需覆盖此调用点"
+        }
+      ]
+    },
+    {
+      "proposal": "FR03",
+      "verdict": "direct",
+      "reason": "同一权限领域的两处Time格式字符串、time_t转换、tm零初始化和gmtime_s/strftime序列一致，公共头位置合适且两消费者已include。允许输入域内直接复用；不要借此把CRT失败行为转换为异常或空哨兵。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp",
+          "line": 124,
+          "detail": "原Time使用32字节缓冲和%Y-%m-%dT%H:%M:%SZ"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionForms.cpp",
+          "line": 114,
+          "detail": "相同格式和API，仅变量命名/换行不同"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp",
+          "line": 406,
+          "detail": "产生issued_at/not_before/expires_at"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionForms.cpp",
+          "line": 143,
+          "detail": "另一处事件时间同样来源于now/expiry"
+        }
+      ]
+    },
+    {
+      "proposal": "FR04",
+      "verdict": "direct",
+      "reason": "Plain/PlainPath均要求属性查询成功且没有REPARSE位；false既可能不存在也可能查询失败，重构必须保留。UI还单独检查绝对路径、父目录和manifest内容，这些不能被新helper替代。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-IsolationSetup.cpp",
+          "line": 70,
+          "detail": "GetFileAttributesW失败false，拒绝reparse"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp",
+          "line": 48,
+          "detail": "同一属性规则"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp",
+          "line": 95,
+          "detail": "ManifestValid附加absolute/父目录/自身检查"
+        }
+      ]
+    }
+  ],
+  "crossReviewResponses": [
+    {
+      "reviewer": "reuse_runtime",
+      "proposal": "UI-01",
+      "disposition": "accepted",
+      "change": "确认工厂只赋key/label/type/access，required/readonly及全部其它默认值仍由原调用者保留。"
+    },
+    {
+      "reviewer": "reuse_runtime",
+      "proposal": "UI-02",
+      "disposition": "accepted",
+      "change": "保留子路径字面pattern拼接；新增secret-*与/secret-1/x、空pattern、/前缀和~0/~1反例，不递归应用glob。"
+    },
+    {
+      "reviewer": "reuse_runtime",
+      "proposal": "UI-03",
+      "disposition": "accepted",
+      "change": "明确scope的0/1/所有其它非0行为并覆盖CB_ERR=-1；保留obj.value缺失false及已存在错误类型的异常，不以strict bool替代。"
+    }
+  ],
+  "reviewSnapshot": {
+    "docs/guide/function-index.json": "dc79a9cdf95e641bf048ed8bb137cbd49589053579e3dab660bf4d97db1a5be2",
+    "docs/guide/reuse-candidates.json": "42170ae0219039c0a4461526d944152d329087224b0c68ea200396541c03c71c"
+  }
+}

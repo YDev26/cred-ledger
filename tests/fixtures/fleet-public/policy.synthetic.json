@@ -1,0 +1,10 @@
+{
+  "tailnet_ipv4_cidr": "100.64.0.0/10",
+  "service_url_schemes": [
+    "http",
+    "https"
+  ],
+  "max_age_seconds": 3600,
+  "max_future_skew_seconds": 0,
+  "max_document_bytes": 262144
+}

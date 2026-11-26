@@ -1,0 +1,2 @@
+{"id":"service-fixture","name":"Synthetic service","kind":"gateway","url":"https://gateway.example.invalid/cred/aidm-chat/v1?SYNTHETIC-QUERY-SECRET-9137#synthetic","api":{"auth":{"secret":"SYNTHETIC-API-SECRET-9137"}}}
+{"id":"service-unavailable","name":"","kind":"","url":""}

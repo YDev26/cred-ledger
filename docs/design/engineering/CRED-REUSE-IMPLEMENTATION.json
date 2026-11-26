@@ -1,0 +1,1378 @@
+{
+  "version": 1,
+  "baselineFile": "docs/guide/reuse-review-baseline.json",
+  "baselineSha256": "7185d01567780c965302837b5b236dcd860bff834ae8627ee5274b0bbbc129d1",
+  "entries": [
+    {
+      "id": "FR01",
+      "title": "严格JSON布尔读取",
+      "status": "verified",
+      "verification": [
+        "json_true类型反例和非对象输入通过；管线91项通过。",
+        "开发空间17项：原能力和双状态判据通过。"
+      ],
+      "sources": {
+        "src/pipeline/L2-Common/L2_1-FolderModel.cpp": "72d5077b28f3793d5c08d792c45c21dcfa67921b27f3a3ef1876e167fcda48fc",
+        "src/pipeline/L2-Common/L2_1-FolderModel.h": "6fc64b6d67b822a6018ed0e79486ff1d0f0f233201e3bd43cbaadca7178cadc5",
+        "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.cpp": "6c99657f6b888136af0a869550ef4832c2b4380fad48f372323cf401d7ae8b15",
+        "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp": "0ac67e2cc381a9a9dfb80d7c18f34b7683d31c9f0a41f7b25a2bd6a6d2d85abf"
+      }
+    },
+    {
+      "id": "FR02",
+      "title": "state复用json_string",
+      "status": "verified",
+      "verification": [
+        "开发空间17项通过，包含未知与错误state类型的拒绝。",
+        "Poll保留原非空state检查，未改变退出码和观察进程生命周期。"
+      ],
+      "sources": {
+        "src/pipeline/L2-Common/L2_1-FolderModel.cpp": "72d5077b28f3793d5c08d792c45c21dcfa67921b27f3a3ef1876e167fcda48fc",
+        "src/pipeline/L2-Common/L2_1-FolderModel.h": "6fc64b6d67b822a6018ed0e79486ff1d0f0f233201e3bd43cbaadca7178cadc5",
+        "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.cpp": "6c99657f6b888136af0a869550ef4832c2b4380fad48f372323cf401d7ae8b15"
+      }
+    },
+    {
+      "id": "FR03",
+      "title": "权限UTC格式化",
+      "status": "verified",
+      "verification": [
+        "固定UTC结果覆盖epoch0、闰日、2038后与3000年，通过。",
+        "权限界面96项通过，签发/续期仍使用原期限与确认逻辑。"
+      ],
+      "sources": {
+        "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDuration.h": "67f9c4d91ebc79fae7c410ece76bf3c2cb2c7bd3329700eabba9d4136da93519",
+        "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp": "6cfe44e59e57d84e31db5ee30459033750f4b208b1ba2ff1c8d234bbb1cb5dbf",
+        "src/pipeline/L3_2-Permissions/L4_2_3-PermissionForms.cpp": "7f82f5ecd15af101f6f5706096418d4bba1290c41ab8a1e99bdd9a3ef044fee3"
+      }
+    },
+    {
+      "id": "FR04",
+      "title": "非重解析点路径查询",
+      "status": "verified",
+      "verification": [
+        "合成普通文件/目录与缺失路径反例通过；Windows属性判据保持原表达式。",
+        "开发空间17项通过；未修改ACL，未执行真实junction专项。"
+      ],
+      "sources": {
+        "src/pipeline/L2-Common/L2_2-Platform.cpp": "cda19e3fd0f0feba16c69eaa6d6c3e01bad3348df1ae2fed51303c84f4ad7a19",
+        "src/pipeline/L2-Common/L2_2-Platform.h": "3aeac84f1b0f56236b483e6398225252ed231846a8639500574c105591b5fb32",
+        "src/pipeline/L3_6-Isolation/L4_6_1-IsolationSetup.cpp": "63e5c20a332ecfbad3fc4446b3793d61f6838911b095849279f5df3065d3a362",
+        "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp": "0ac67e2cc381a9a9dfb80d7c18f34b7683d31c9f0a41f7b25a2bd6a6d2d85abf"
+      }
+    },
+    {
+      "id": "UI-01",
+      "title": "手写字段共同初始化",
+      "status": "verified",
+      "verification": [
+        "默认字段全成员约束和中英文标签反例通过；引导编辑99项通过。",
+        "开发空间17项通过，必填和已应用只读判据仍由领域设置。"
+      ],
+      "sources": {
+        "src/pipeline/L2-Common/L2_3-WorkspaceContract.cpp": "3e8f34eac9ebb50dfe3253265072e1d41214fbb299171c5a7b87de1499f134a4",
+        "src/pipeline/L2-Common/L2_3-WorkspaceContract.h": "e0fe40cb6a360d1ff525e58fcb4083a76cf1108bf03bfecebfbc34927c7b6f4d",
+        "src/pipeline/L3_3-Proxy/L4_3_4-GatewayEditor.cpp": "287067dbc1d367202b64e476f46bbffd4e7eb10eb1d2f9073e9a9746c96bf078",
+        "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp": "0ac67e2cc381a9a9dfb80d7c18f34b7683d31c9f0a41f7b25a2bd6a6d2d85abf"
+      }
+    },
+    {
+      "id": "R01",
+      "title": "复用已有查询与文本入口",
+      "status": "verified",
+      "verification": [
+        "Debug CredLedger/基础/Broker/认证/HTTP测试目标构建exit0。",
+        "聚焦CTest 4/4通过：cred_foundation_tests、cred_broker_tests、cred_broker_auth_tests、cred_broker_http_tests。",
+        "新增请求ID类型、空ID/墓碑歧义和返回容器地址反例；无真实provider/账号/ACL。"
+      ],
+      "sources": {
+        "src/pipeline/L3_3-Proxy/L4_3_2-Broker.cpp": "067146740ee62fc521b2b0918bb212c9bacd85955655e83adc96d6889709d116",
+        "src/pipeline/L3_3-Proxy/L4_3_2-BrokerAuth.cpp": "6061c458dc708720fe9563e43fa7edb24df2fc69049e730829020c315d0d11ca",
+        "src/pipeline/L2-Common/L2_2-AppContext.cpp": "2f2ab61609e4be2940d60030b8fd79d6a02ae020cebaf4b3f49e2ea657e4c187",
+        "src/pipeline/L2-Common/L2_1-FolderProjection.cpp": "bddf1e3500cdd8fafebeff7c987d639a06884d875af328b35a287e979ba773aa"
+      },
+      "removedDefinitions": [
+        "Broker::RequestId",
+        "BrokerAuth::RequestString"
+      ],
+      "reused": [
+        "json_string",
+        "DefaultLogPath",
+        "find_unique_row"
+      ],
+      "scope": "只迁移R01四个文件，领域授权、修订及返回代码不变。",
+      "physicalDiff": {
+        "added": 16,
+        "removed": 29,
+        "net": -13
+      }
+    },
+    {
+      "id": "R02",
+      "title": "字段限制与字面路径匹配",
+      "status": "verified",
+      "sources": {
+        "src/pipeline/L2-Common/L2_1-FolderModel.h": "1ef16ce902767eb405421c8f2ee0e577a1d51adc91122bdedd39987597c5f599",
+        "src/pipeline/L2-Common/L2_1-FolderProjection.cpp": "7003342005cc46b31a45e88734092655ca997d6cf676c3860fe677b4a2966483",
+        "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp": "9f0fa5daf66aebf45ce8de55bf60b749ff5e78ac341ccb5c312727d1399416ef",
+        "src/pipeline/L2-Common/L2_3-FieldDialog.cpp": "16c864094aaa8129515c23a4a049074e73beff333419182fd7a0bea2d41bad3b",
+        "src/pipeline/L2-Common/L2_1-NetworkView.cpp": "c1063adc761ad67f118b27e89602eff3dc1909de150852ad09175a19fc4efc2e"
+      },
+      "verification": [
+        "Debug CredLedger/基础/工作区/UI目标构建exit0；基础与同屏双语CTest2/2通过。",
+        "27行匹配真值表；secret/hidden/readonly独立集合、派生与引用只读前置分支、隐藏字段及链接限制反例通过。",
+        "通用编辑器47、模型服务85、共享密码61、权限界面96项通过；敏感复制、嵌套引用只读和保存取消保留。",
+        "两处旧UI断言已按契约修正：引用窗不再依赖英文ID标题，非当前类型SSH组允许隐藏；不修改产品行为。"
+      ],
+      "addedSharedImplementations": [
+        "field_or_child_matches"
+      ],
+      "replacedExpressions": 6,
+      "scope": "5文件；3个字段限制、引用Restricted、删除保护及链接判断共6个消费者。权限投影hidden及system_field保持各自原规则。",
+      "physicalDiff": {
+        "added": 13,
+        "removed": 6,
+        "net": 7
+      },
+      "metrics": {
+        "physical": 30673,
+        "codeExcludingBlankAndCommentOnly": 27128,
+        "definitionBlocks": 1541
+      },
+      "logDirectory": "build/reuse-r02-20261125"
+    },
+    {
+      "id": "R03",
+      "title": "读取结果与文件维护原语",
+      "status": "verified",
+      "verification": [
+        "Debug GUI、基础、管线和工作区目标构建exit0；基础与管线CTest2/2，编辑器/偏好管线CTest1/1通过。",
+        "有界读取保留原字节，0/SIZE_MAX/边界/缺失/目录/共享锁打开失败、增长和坏流反例通过；失败不返回前缀。",
+        "契约与修订流扫描坏流拒绝部分结果；日志/审计复用单备份轮转，原锁和关闭顺序保留。",
+        "偏好、代理、界面资源各自保留错误映射；未向无限制凭证/授权读取新增容量限制。"
+      ],
+      "sources": {
+        "src/pipeline/L2-Common/L2_1-FolderAudit.cpp": "f03f2e05623e75efb1bba2aefa3ad4429df4c3496b0a38fa8e3f5080cccfcf82",
+        "src/pipeline/L2-Common/L2_1-FolderModel.cpp": "0c8e371c32dfd13088a3df435cf0a2f6414245655987360eac1e099c640fafe7",
+        "src/pipeline/L2-Common/L2_1-FolderModel.h": "48e19f473142e328008e3da176b213d5ad6caef303ecf990511bcd642512c9f6",
+        "src/pipeline/L2-Common/L2_1-FolderSupport.cpp": "39043085c1fb3602a01c5ffe1c45b356c9934cbf5a64abc5dd34652719421637",
+        "src/pipeline/L2-Common/L2_1-FolderSupport.h": "eeae20614bb39de121cdbe29a5d28badcba26d8f8eb7058737c3376979765ec0",
+        "src/pipeline/L2-Common/L2_2-Log.cpp": "e1b7097d5db38ebe85bb40dd21fa893b24f9cc62b80d5ac850b9fdba02f1ff33",
+        "src/pipeline/L2-Common/L2_3-WorkspaceContract.cpp": "d03b5ab68c174d1b5c259dc09fa710631b9fe87de9b13fa56bdd87ec3b2174b2",
+        "src/pipeline/L3_3-Proxy/L4_3_1-GatewayConfig.cpp": "b0564e01cc1e603eb04df622137a890077b258949d0de6974754d64a1f3cc0fe",
+        "src/pipeline/L3_5-Preferences/L4_5_1-UserConfig.cpp": "56c26de4129f4d74d0c6d416224f2b31869a40562016554542657140aa1d9441"
+      }
+    },
+    {
+      "id": "R04",
+      "title": "任务与进程资源所有权",
+      "status": "verified",
+      "verification": [
+        "Debug GUI/CLI、基础、代理、工作区及原生宿主测试目标构建通过；定向CTest8/8通过。",
+        "ReadWorkers唯一Lease替换手工Begin/End，当前Result类型无异常移动约束编译通过；代理生命周期与取消/配额回归通过。",
+        "两控制器/独立宿主改用WIL，自有句柄释放不改终止策略；借用秘密清零合并为ScopedSecretWipe。",
+        "ChildEnvironment不修改父环境，合成cmd进程确认环境继承和大小写覆盖；Capture保留非零业务退出并严格区分API失败。",
+        "桌面私有JSON进程壳7个假CLI场景通过，涵盖stdin EOF/秘密输入/合法拒绝/坏输出；保留原PowerShell UTF8 BOM。",
+        "最终边界复核将SecretWipe声明拆成窄头，Broker HTTP不依赖整套Platform或Windows；throwing move编译反例按约束拒绝。"
+      ],
+      "sources": {
+        "src/pipeline/L0-Pre/L0-Cli.cpp": "2e2bbdf81a30e1c61f8864bce7898ab88b0c38658827e0f673e67964304f2233",
+        "src/pipeline/L2-Common/L2_2-ChildEnvironment.h": "b82fdf38e4e383693a3b7bef2a49da386010bcc77e4687390013a5ac91dd6816",
+        "src/pipeline/L2-Common/L2_2-Platform.cpp": "7b2d2bcd684990e33946d268ca33c5355aa30e504ac1549b557ed83e9e0f52ae",
+        "src/pipeline/L2-Common/L2_2-Platform.h": "518de4f38c26a60b0e61b857996fb0f80be728869796bcb78508106318aaa15e",
+        "src/pipeline/L2-Common/L2_3-UiReadTask.h": "586aba5bfb0a6cafb0fe01d01338335a0aa705aa0cce1e3ac309e1b2e319211d",
+        "src/pipeline/L3_3-Proxy/L4_3_2-Broker.cpp": "85d85086bf683aac07cf4d7e7fdcc2ac665485f64164f06acee3960c1a27fb3a",
+        "src/pipeline/L3_3-Proxy/L4_3_2-BrokerAuth.cpp": "1071e2432eb2ecc5ceb506700ada5939a3176ff3c9ea7dd70907f72e4137fd45",
+        "src/pipeline/L3_3-Proxy/L4_3_2-BrokerCli.cpp": "90bf13a690084850225cb1d7383b497efc4625ea005cc05465bec4b7beeaef90",
+        "src/pipeline/L3_3-Proxy/L4_3_2-BrokerHttpUseCase.cpp": "843185c589c29e73b4dd47bc61f4a54d2f935a6610d4f2f07ed5cd7deefd6903",
+        "src/pipeline/L3_3-Proxy/L4_3_3-GatewayController.cpp": "80ddc6fe695cef8650dad42ab8ec7c3bdd505e2ea3a81e4ff427aac51b2fdf34",
+        "src/pipeline/L3_3-Proxy/L4_3_3-GatewayController.h": "05249fdc1a713b18343070ac6d83049ddad15d5ff42202093c8ac7744dcdce1e",
+        "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.cpp": "83bea67771ffe70307f8b4b0df00fc913bb389a028a215d21cbf341537110474",
+        "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.h": "32c560a5967bc168fdb1245c4a2e6095751f4e30f7ffdad97c5aa6ee6b845685",
+        "src/pipeline/L3_6-Isolation/L4_6_2-DesktopRuntime.ps1": "0b4f342f2c3b4891159bb4459b7f02938762327c8c17a72412b42a2f4eb470d8",
+        "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceHost.cpp": "5b298ff6b88854efb015c97deddc9a1f1f13795b8b753b14584d34e3d13d3593",
+        "tests/core/cred_foundation_tests.cpp": "e000853bc86172f6d65223989eabcd93ad7a414591e839cdf4052fbaa85f307d",
+        "tests/integration/workspace_native_tests.cpp": "b236265ffe3b2190142bafc8024cf518ad9c2fb3bbaaa8384d09b28e6caa2e4e",
+        "tests/ui/opt02_ui_tests.cpp": "29fd74e9b3ae597b986a4a4c0e495aae8bdd05b1fd47e4a7760850bcc71e4f78",
+        "src/pipeline/L2-Common/L2_2-SecretWipe.h": "9b52ebfb13017701d64d37cc31afac7482b5a49d36910d0977617147be1ab020"
+      }
+    },
+    {
+      "id": "R05",
+      "title": "模态选项与文件选择器",
+      "status": "verified",
+      "verification": [
+        "所有产品/测试RunModal调用迁移为ModalOptions，删除类名草稿登记与旧参数接口，仅保留一份消息循环。",
+        "Debug GUI/UI/工作区构建、同屏双语及编辑器管线CTest2/2通过；引导字段51、代理引导99及权限表单/签发通过。",
+        "纯几何测试验证负坐标显示器边界与原位保留；共享文件选择器保持取消输出不变和代理JSONL过滤。"
+      ],
+      "sources": {
+        "src/pipeline/L2-Common/L2_3-AuditDialog.cpp": "ef280787d062bf72920cefaf1249f21eb0f265c3b9131d0d52df7c8ac6dabb9b",
+        "src/pipeline/L2-Common/L2_3-FieldDialog.cpp": "f872eca3c2f02ef923e4a003bdaa669871b20f4ae9a476688c556b22eaf4b3b4",
+        "src/pipeline/L2-Common/L2_3-UiFilePicker.cpp": "fd481dee50d56aba5cb911f995e3c899b8e1948e1ca43b43eab8a2b2fd527003",
+        "src/pipeline/L2-Common/L2_3-UiFilePicker.h": "e83caa67c2ea7aa4592c5c01c3e46bc5c0a5e5e83a0f78038df630e9f51cbc88",
+        "src/pipeline/L2-Common/L2_3-UiModal.cpp": "2d2193e535922b55e985ef68d950552c63a4f5189c8e0376da258c7e8015aeef",
+        "src/pipeline/L2-Common/L2_3-UiModal.h": "5ab37eb8b139ddf3906b6f84d5d5cdf3da6a9fb8cc4a4275bdc92444b6959b3f",
+        "src/pipeline/L3_1-Credentials/L4_1_3-HistoryDialog.cpp": "55ae6d6be9ed60b51d5a5e50dcb103a72a6c9d8a1727a488277c3f3d936de217",
+        "src/pipeline/L3_1-Credentials/L4_1_3-NetworkDialog.cpp": "486ea550e0e902a67a3bd80f5d15af6327bbe76f8a7eaf64666695e747dbf6f2",
+        "src/pipeline/L3_1-Credentials/L4_1_3-RawDialog.cpp": "836f76fc86b50b93fc415d50e2619c13a1abdbeb32b260c518897459b7ca3309",
+        "src/pipeline/L3_2-Permissions/L4_2_3-AiHttpDialog.cpp": "f5dba386c3145998b1c644c139def61c7b0a0769be625837017fb358b7ba92f5",
+        "src/pipeline/L3_2-Permissions/L4_2_3-GrantScopeDialog.cpp": "8a8804c6c7b7f564ef73b60ac75df196eb1ac131e5c8d6cc2bc93a0ca09121b5",
+        "src/pipeline/L3_2-Permissions/L4_2_3-IssuanceNavigation.cpp": "0827165e4eb3bf7158ef8bc2ba935a91110072601cffed7cbe52b2a945045606",
+        "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp": "c4d9eb01927878349f7d2f2b3e469497da1d44a17db40d8c984ba6a49176a5cc",
+        "src/pipeline/L3_2-Permissions/L4_2_3-PermissionForms.cpp": "d1b9aa93cbefb8bcd37f1cfaef1c8d724b33d60bb479cc4da871407ba736fd82",
+        "src/pipeline/L3_2-Permissions/L4_2_3-PermissionHelp.cpp": "f5c6ab7d08cfd8305032d075e145bee62ae6b027831b26244db661465667bbb3",
+        "src/pipeline/L3_2-Permissions/L4_2_3-RouteRequirementDialog.cpp": "2a5312f60ec6926ae6ad5dfb9de888f08aeb4382da28bd06d8577779e512c5d1",
+        "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.cpp": "b225bab3ef7e8fe2c3dc5717b061fb848bb08a616c01e4d332855ee828cc4a3f",
+        "src/pipeline/L3_3-Proxy/L4_3_4-ServiceApiDialog.cpp": "e530c3cb72ac74a46e78e706fdc51d6fa217cfba5c092b88d3d0bac5050e6cf5",
+        "src/pipeline/L3_4-Git/L4_4_3-GitHelperUi.cpp": "8e865a5d3127582bd55c1caa9e400dcf90b0963324840fc7cfe8b090c040f124",
+        "src/pipeline/L3_6-Isolation/L4_6_1-IsolationSetup.cpp": "6664d6f2fe9e2767c3dde8a91265ff96728bd6a44001cb8c8403ece0e046b110",
+        "src/pipeline/L5-Workspace/L5-InitializationGuide.cpp": "3071d4f31ad206dcd28e0d031b6146056c165d7d6120019a482a0bbeb30b9e5a",
+        "tests/ui/opt02_ui_tests.cpp": "b08d0f7b269c4ff335ee916524cb459ba7d8900304902a3017ac2479a49ddea8",
+        "tests/ui/ui_dpi_tests.cpp": "316f28998871422eb6e0d34da88d227b99220f496d11b28623ba7faecb555642",
+        "tests/ui/ui_support_tests.cpp": "97ee88d449907d279a844bdba858b66fcb1c88f0f17c7cbae408d8dd6b556cef",
+        "tests/ui/workspace_contract_tests.cpp": "9a936cb8d738b94f7b35b60dc5b12a2c8b1965e9f9a272a1c8cc48c69d45502d"
+      }
+    },
+    {
+      "id": "R06",
+      "title": "领域投影与安全引用",
+      "status": "verified",
+      "verification": [
+        "Debug GUI/基础/工作区构建及基础、编辑器管线CTest2/2通过；模型服务85、权限96、Git19项通过。",
+        "共享主表只调用adapter.visible，保留history及原始scope=0/1/-1/其它整数和布尔类型异常。",
+        "公共标签判据阻止隐藏/秘密昵称输出；file/id比较忽略label，复杂引用遍历仍保留原算法。",
+        "已有主表file/key稳定恢复保留；单独代理ProjectionSelection的object_name方案继续作为明确设计延期，不将其宣称改完。"
+      ],
+      "sources": {
+        "src/pipeline/L2-Common/L2_1-FolderModel.h": "e1a6dee66300cbcbeb137f15c93a9ba51fc6bea8e759acaa1463c74b2c193607",
+        "src/pipeline/L2-Common/L2_1-FolderProjection.cpp": "11c2e6cc4d10db1819120bc964c48c8a37503536f7b3306f3b64eb8427bdab55",
+        "src/pipeline/L2-Common/L2_1-SnapshotQuery.cpp": "ab8d3f3a5ba527183c7953efb346979812861ddf7aef0067f75455696dc7237f",
+        "src/pipeline/L2-Common/L2_3-WorkspaceAdapter.h": "f214ccb89c2f0683065840dcd90b8fdd51b00620f203e43f81440262ab227e7a",
+        "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp": "122852776bd6f345425f72cf4e9cdc0a0d4b521fa5253cb201e9e4f6185a36ed",
+        "src/pipeline/L2-Common/L2_3-WorkspaceFields.h": "5b131a7e06d4741c48c1ab0b7459b462d028b183c6ba366f7cb27a9f9c0f9178",
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp": "3f307d689979b699bbc1e6f911b5189976826d3b0f91b2bce26705115fb0476e",
+        "src/pipeline/L3_2-Permissions/L4_2_3-PermissionProjection.cpp": "f639dc612635b98bd51dd94b94acc544be5f1aabcdd18659873f23a24b7b51eb",
+        "src/pipeline/L3_3-Proxy/L4_3_4-GatewayEditor.cpp": "8b1dcfd23a4c46c01f10c49b19794414aa3f3b0eee85d70321c9443fd8e3d3ff",
+        "src/pipeline/L3_4-Git/L4_4_3-GitProjection.cpp": "0411f344c20c02da25e709a8e48f17e5233abd4cd84c4f1c2fa2701b79aaa43e",
+        "tests/core/cred_foundation_tests.cpp": "64c26662be088f64ecd7efae8c2df0b6bef56c92b2fecf425c43ddf04d1a6f7d",
+        "tests/ui/workspace_contract_tests.cpp": "a8cb5404b3469fbe435b8a3d32f073315230b89a86ca4ede95ae83aa33e63fde"
+      }
+    },
+    {
+      "id": "R07",
+      "title": "跨语言协议失败矩阵",
+      "status": "verified",
+      "verification": [
+        "Debug GUI/CLI、HTTP策略和Broker HTTP构建通过；策略、Broker HTTP、Node管线、grant CLI契约CTest4/4通过。",
+        "grant过程成功和boolean allow同时成立才允许；非法对象/字段拒绝、合法deny保留原code和固定字段提示。",
+        "ServiceApi的stream:null改为正常bad_input，不发生类型异常；11个共享模型向量分别锁定C++/Node现行差异，未擅自改变Node解析政策。"
+      ],
+      "sources": {
+        "src/pipeline/L3_3-Proxy/L4_3_1-ServiceApi.cpp": "e964eb2dcf62201713ee938ddbd9b1fba2455ac6aa50a11b7906d841edf927ae",
+        "src/pipeline/L3_3-Proxy/L4_3_2-GatewayAuthorization.mjs": "ee3b9eb500d3145789164c62a570363957f4f2895863a18e7a3c11ad6772d121",
+        "tests/core/cred_http_access_policy_tests.cpp": "942e54e26b463702e08f0d9d83368b1a0150cfcc6f974125d559520e7df0c681",
+        "tests/fixtures/reuse-model-vectors.json": "c8c3edbbb8044761b566baba14fd6cc62beb8a45f8cf66ede0ff41c6a86b6cb4",
+        "tests/integration/gateway_pipeline_tests.mjs": "8e8a57c82145afe8654f2d420c015a50adc0f62b4178ae653639f7cfd901b420"
+      }
+    },
+    {
+      "id": "R08",
+      "title": "局部绘图与低收益重复复核",
+      "status": "verified",
+      "verification": [
+        "AppIcon/ProxyIcon共用同文件SharedIcon；主题Card接受半径和物理线宽，首页Rounded委托既有主题层。LR_SHARED及GDI恢复/释放顺序保留。",
+        "Debug GUI/UI/工作区构建通过；9张实际前后BMP逐字节一致，PNG已目视检查。",
+        "首页153项通过，6帧半屏高度/滚动像素差为0；歧义选择夹具改为两份合法单实例配置，未修改产品导航。"
+      ],
+      "sources": {
+        "src/pipeline/L2-Common/L2_3-AppIcon.cpp": "f6fece5b9d5aed667b975404e24932b46616e94da536b42dcfdfcfe8ea2e7415",
+        "src/pipeline/L2-Common/L2_3-UiTheme.cpp": "f9b8e3eb0ca1660aedf7fceb2936750bfde7e2d3347daab813c15d0f2618bfb2",
+        "src/pipeline/L2-Common/L2_3-UiTheme.h": "9ffba09a8e85c72cdfc459106dcce73cf3c991749f89f9aaaa96ffd3ab4c5600",
+        "src/pipeline/L5-Workspace/L5-WelcomeUi.cpp": "c5497aad7fc5be372ac195e62cd0b0f9f225580d8cf951f503f17856da748b21",
+        "tests/ui/workspace_contract_tests.cpp": "36f65cb474a00228627dda6ebf28eee6f353a7b2f7bc73ecad4b4b63d7d35c99"
+      }
+    }
+  ],
+  "aggregate": {
+    "removedLocalImplementations": 7,
+    "addedSharedImplementations": 4,
+    "netDefinitionsRemoved": 3,
+    "build": "Debug CredLedger / cred_pipeline_tests / cred_workspace_contract_tests exit0",
+    "tests": {
+      "pipeline": 91,
+      "guidedEditor": 99,
+      "permissionsUi": 96,
+      "aiWorkspace": 17
+    },
+    "logDirectory": "build/reuse-direct-step-20261125",
+    "physicalLinesBefore": 30667,
+    "physicalLinesAfter": 30679,
+    "codeLinesBefore": 27127,
+    "codeLinesAfter": 27135,
+    "note": "首批收敛重复规则，移除7个局部实现、增加4个具名共享实现；新增声明、注释和清晰布局使物理行净增12，不声称减行。",
+    "independentReview": "reuse_runtime只读对照13份原始文件：全部替换调用点、类型/失败/默认/只读/进程边界保持；未发现阻断性缺陷或旧调用残留。"
+  },
+  "analysisBaselineFile": "docs/guide/reuse-analysis-baseline.json",
+  "analysisBaselineSha256": "75d4bd510a72d9d4282c36ea493154e52dba17473a2a4efc2de451c5b73761c1",
+  "sourceTransitions": [
+    {
+      "stage": "R01",
+      "file": "src/pipeline/L3_3-Proxy/L4_3_2-Broker.cpp",
+      "before": "193c2e614275b2b255261b1ee63d98b329895dd9d245bda169cf488975baf6e3",
+      "after": "067146740ee62fc521b2b0918bb212c9bacd85955655e83adc96d6889709d116"
+    },
+    {
+      "stage": "R01",
+      "file": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerAuth.cpp",
+      "before": "9f96621c1a8e6acc904685b1cf04949b60083d0d5479cf585795c6cda4529708",
+      "after": "6061c458dc708720fe9563e43fa7edb24df2fc69049e730829020c315d0d11ca"
+    },
+    {
+      "stage": "R01",
+      "file": "src/pipeline/L2-Common/L2_2-AppContext.cpp",
+      "before": "6b8f93aba469fd18c385a6fcf2cc8d4a7979b150df2ef5155855c0e9b15987c3",
+      "after": "2f2ab61609e4be2940d60030b8fd79d6a02ae020cebaf4b3f49e2ea657e4c187"
+    },
+    {
+      "stage": "R01",
+      "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+      "before": "d942cb22770b58eb07a38e3da347dd3d0be5baba179b8b927b949b2c7a31221d",
+      "after": "bddf1e3500cdd8fafebeff7c987d639a06884d875af328b35a287e979ba773aa"
+    },
+    {
+      "stage": "R02",
+      "file": "src/pipeline/L2-Common/L2_1-FolderModel.h",
+      "before": "6fc64b6d67b822a6018ed0e79486ff1d0f0f233201e3bd43cbaadca7178cadc5",
+      "after": "1ef16ce902767eb405421c8f2ee0e577a1d51adc91122bdedd39987597c5f599"
+    },
+    {
+      "stage": "R02",
+      "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+      "before": "bddf1e3500cdd8fafebeff7c987d639a06884d875af328b35a287e979ba773aa",
+      "after": "7003342005cc46b31a45e88734092655ca997d6cf676c3860fe677b4a2966483"
+    },
+    {
+      "stage": "R02",
+      "file": "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp",
+      "before": "bcdbf16b263250a57efdf28c3a86ada2fdeb9dc21678b4b8ab4b11947057da1b",
+      "after": "9f0fa5daf66aebf45ce8de55bf60b749ff5e78ac341ccb5c312727d1399416ef"
+    },
+    {
+      "stage": "R02",
+      "file": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp",
+      "before": "8e97dcd03f1838cad7ffce2a212aeb148d359d8bbb2533d3803b5c254a98c2f9",
+      "after": "16c864094aaa8129515c23a4a049074e73beff333419182fd7a0bea2d41bad3b"
+    },
+    {
+      "stage": "R02",
+      "file": "src/pipeline/L2-Common/L2_1-NetworkView.cpp",
+      "before": "98179ee7db228e6eb2c5d0478cfd0a9fd307755f6c56a4e67d7b0d851054360b",
+      "after": "c1063adc761ad67f118b27e89602eff3dc1909de150852ad09175a19fc4efc2e"
+    },
+    {
+      "stage": "R03",
+      "file": "src/pipeline/L2-Common/L2_1-FolderAudit.cpp",
+      "before": "95307269a3e6f36394a33a906dc2bb5537d64d1661e6b89f635b068da109bc08",
+      "after": "f03f2e05623e75efb1bba2aefa3ad4429df4c3496b0a38fa8e3f5080cccfcf82"
+    },
+    {
+      "stage": "R03",
+      "file": "src/pipeline/L2-Common/L2_1-FolderModel.cpp",
+      "before": "72d5077b28f3793d5c08d792c45c21dcfa67921b27f3a3ef1876e167fcda48fc",
+      "after": "0c8e371c32dfd13088a3df435cf0a2f6414245655987360eac1e099c640fafe7"
+    },
+    {
+      "stage": "R03",
+      "file": "src/pipeline/L2-Common/L2_1-FolderModel.h",
+      "before": "1ef16ce902767eb405421c8f2ee0e577a1d51adc91122bdedd39987597c5f599",
+      "after": "48e19f473142e328008e3da176b213d5ad6caef303ecf990511bcd642512c9f6"
+    },
+    {
+      "stage": "R03",
+      "file": "src/pipeline/L2-Common/L2_1-FolderSupport.cpp",
+      "before": "eaf8e43fcd1f528e1367d26f30d17b00e99b563b73bc9020ac5cd2f6f433b4f5",
+      "after": "39043085c1fb3602a01c5ffe1c45b356c9934cbf5a64abc5dd34652719421637"
+    },
+    {
+      "stage": "R03",
+      "file": "src/pipeline/L2-Common/L2_1-FolderSupport.h",
+      "before": "ded8cf176840780e8c6ec73dfcc5a178c675232c21a7d8837fc6abaa471ed3ca",
+      "after": "eeae20614bb39de121cdbe29a5d28badcba26d8f8eb7058737c3376979765ec0"
+    },
+    {
+      "stage": "R03",
+      "file": "src/pipeline/L2-Common/L2_2-Log.cpp",
+      "before": "d47853d257e40b9d71266f6b7f58074c5194a9648e02b895017a6e65d7db8834",
+      "after": "e1b7097d5db38ebe85bb40dd21fa893b24f9cc62b80d5ac850b9fdba02f1ff33"
+    },
+    {
+      "stage": "R03",
+      "file": "src/pipeline/L2-Common/L2_3-WorkspaceContract.cpp",
+      "before": "3e8f34eac9ebb50dfe3253265072e1d41214fbb299171c5a7b87de1499f134a4",
+      "after": "d03b5ab68c174d1b5c259dc09fa710631b9fe87de9b13fa56bdd87ec3b2174b2"
+    },
+    {
+      "stage": "R03",
+      "file": "src/pipeline/L3_3-Proxy/L4_3_1-GatewayConfig.cpp",
+      "before": "cd56550a2d9d882444876228cb9f3fb7d3aefbfec8c942dc8d1298332746e8dd",
+      "after": "b0564e01cc1e603eb04df622137a890077b258949d0de6974754d64a1f3cc0fe"
+    },
+    {
+      "stage": "R03",
+      "file": "src/pipeline/L3_5-Preferences/L4_5_1-UserConfig.cpp",
+      "before": "3f1b4ba148c9dd686476d41a11562ab4e63a0f9ff8bcc9415fd8ea9185d37064",
+      "after": "56c26de4129f4d74d0c6d416224f2b31869a40562016554542657140aa1d9441"
+    },
+    {
+      "stage": "R04",
+      "file": "src/pipeline/L0-Pre/L0-Cli.cpp",
+      "before": "01479736fb42dca9499662abaec9df4d5e3001fa352cf7fc892e4f2442af686d",
+      "after": "2e2bbdf81a30e1c61f8864bce7898ab88b0c38658827e0f673e67964304f2233"
+    },
+    {
+      "stage": "R04",
+      "file": "src/pipeline/L2-Common/L2_2-ChildEnvironment.h",
+      "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after": "b82fdf38e4e383693a3b7bef2a49da386010bcc77e4687390013a5ac91dd6816"
+    },
+    {
+      "stage": "R04",
+      "file": "src/pipeline/L2-Common/L2_2-Platform.cpp",
+      "before": "cda19e3fd0f0feba16c69eaa6d6c3e01bad3348df1ae2fed51303c84f4ad7a19",
+      "after": "7b2d2bcd684990e33946d268ca33c5355aa30e504ac1549b557ed83e9e0f52ae"
+    },
+    {
+      "stage": "R04",
+      "file": "src/pipeline/L2-Common/L2_2-Platform.h",
+      "before": "3aeac84f1b0f56236b483e6398225252ed231846a8639500574c105591b5fb32",
+      "after": "518de4f38c26a60b0e61b857996fb0f80be728869796bcb78508106318aaa15e"
+    },
+    {
+      "stage": "R04",
+      "file": "src/pipeline/L2-Common/L2_3-UiReadTask.h",
+      "before": "62dc72ee7323c2051e9b6f822433ca75f772cc3ec9925c90edc1f2edf571aec0",
+      "after": "586aba5bfb0a6cafb0fe01d01338335a0aa705aa0cce1e3ac309e1b2e319211d"
+    },
+    {
+      "stage": "R04",
+      "file": "src/pipeline/L3_3-Proxy/L4_3_2-Broker.cpp",
+      "before": "067146740ee62fc521b2b0918bb212c9bacd85955655e83adc96d6889709d116",
+      "after": "85d85086bf683aac07cf4d7e7fdcc2ac665485f64164f06acee3960c1a27fb3a"
+    },
+    {
+      "stage": "R04",
+      "file": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerAuth.cpp",
+      "before": "6061c458dc708720fe9563e43fa7edb24df2fc69049e730829020c315d0d11ca",
+      "after": "1071e2432eb2ecc5ceb506700ada5939a3176ff3c9ea7dd70907f72e4137fd45"
+    },
+    {
+      "stage": "R04",
+      "file": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerCli.cpp",
+      "before": "414c23427d10c904aaf81f5a95331d1ff08fafff7541310d77b3dd05ab1151f9",
+      "after": "90bf13a690084850225cb1d7383b497efc4625ea005cc05465bec4b7beeaef90"
+    },
+    {
+      "stage": "R04",
+      "file": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerHttpUseCase.cpp",
+      "before": "9a2037590addf1e7f418d13a08a7d7c199897ad25b607dad176c4eb2fd549668",
+      "after": "843185c589c29e73b4dd47bc61f4a54d2f935a6610d4f2f07ed5cd7deefd6903"
+    },
+    {
+      "stage": "R04",
+      "file": "src/pipeline/L3_3-Proxy/L4_3_3-GatewayController.cpp",
+      "before": "1b1c48b0c88ae901351b67d889c7d4d0c16ba4cc913f4ae23ff20f01a0b01a0c",
+      "after": "80ddc6fe695cef8650dad42ab8ec7c3bdd505e2ea3a81e4ff427aac51b2fdf34"
+    },
+    {
+      "stage": "R04",
+      "file": "src/pipeline/L3_3-Proxy/L4_3_3-GatewayController.h",
+      "before": "4b10c083954373f7e557fe68123009cfa60a7a7f2d6b2f086977beda087db1f4",
+      "after": "05249fdc1a713b18343070ac6d83049ddad15d5ff42202093c8ac7744dcdce1e"
+    },
+    {
+      "stage": "R04",
+      "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.cpp",
+      "before": "6c99657f6b888136af0a869550ef4832c2b4380fad48f372323cf401d7ae8b15",
+      "after": "83bea67771ffe70307f8b4b0df00fc913bb389a028a215d21cbf341537110474"
+    },
+    {
+      "stage": "R04",
+      "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.h",
+      "before": "c829dc06c26e3729e9185c5d38d7a1c3a7278fa80388dd68bfea2654b1e35908",
+      "after": "32c560a5967bc168fdb1245c4a2e6095751f4e30f7ffdad97c5aa6ee6b845685"
+    },
+    {
+      "stage": "R04",
+      "file": "src/pipeline/L3_6-Isolation/L4_6_2-DesktopRuntime.ps1",
+      "before": "15b22f3b5b04c20c02840ca97043a6fd6b76fde80d0ed9e5d431b12fbfaa9995",
+      "after": "0b4f342f2c3b4891159bb4459b7f02938762327c8c17a72412b42a2f4eb470d8"
+    },
+    {
+      "stage": "R04",
+      "file": "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceHost.cpp",
+      "before": "c0315c0101cb18114ce204f2ff26eba5dd2e0fb77bddb1efb3c8c1dbc4fa7909",
+      "after": "5b298ff6b88854efb015c97deddc9a1f1f13795b8b753b14584d34e3d13d3593"
+    },
+    {
+      "stage": "R04",
+      "file": "tests/core/cred_foundation_tests.cpp",
+      "before": "aba14a0fbdd65824042184d1ddea6125095b10eb3cba49b606ff353a4837427a",
+      "after": "e000853bc86172f6d65223989eabcd93ad7a414591e839cdf4052fbaa85f307d"
+    },
+    {
+      "stage": "R04",
+      "file": "tests/integration/workspace_native_tests.cpp",
+      "before": "e4482f63c4bc51f6503440dae1c07ac1c9ad274ea4468d30424e86f45109c334",
+      "after": "b236265ffe3b2190142bafc8024cf518ad9c2fb3bbaaa8384d09b28e6caa2e4e"
+    },
+    {
+      "stage": "R04",
+      "file": "tests/ui/opt02_ui_tests.cpp",
+      "before": "ff60d5a83897b484470db89aeb7fd7613eaa19c6f48feae90173e0d8b0bc8e73",
+      "after": "29fd74e9b3ae597b986a4a4c0e495aae8bdd05b1fd47e4a7760850bcc71e4f78"
+    },
+    {
+      "stage": "R05",
+      "file": "src/pipeline/L2-Common/L2_3-AuditDialog.cpp",
+      "before": "402a299900fa519e5685b8dddf6c82d74fc309a311468a5bacc880d610c48874",
+      "after": "ef280787d062bf72920cefaf1249f21eb0f265c3b9131d0d52df7c8ac6dabb9b"
+    },
+    {
+      "stage": "R05",
+      "file": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp",
+      "before": "16c864094aaa8129515c23a4a049074e73beff333419182fd7a0bea2d41bad3b",
+      "after": "f872eca3c2f02ef923e4a003bdaa669871b20f4ae9a476688c556b22eaf4b3b4"
+    },
+    {
+      "stage": "R05",
+      "file": "src/pipeline/L2-Common/L2_3-UiFilePicker.cpp",
+      "before": "54573c8f301065353a9acc18b43012e01f8693503a4e394740fe37f92ebc7292",
+      "after": "fd481dee50d56aba5cb911f995e3c899b8e1948e1ca43b43eab8a2b2fd527003"
+    },
+    {
+      "stage": "R05",
+      "file": "src/pipeline/L2-Common/L2_3-UiFilePicker.h",
+      "before": "c169af3479580753c426b6473f2227c292cbce67504b73c7cfd5b9182b94c1a4",
+      "after": "e83caa67c2ea7aa4592c5c01c3e46bc5c0a5e5e83a0f78038df630e9f51cbc88"
+    },
+    {
+      "stage": "R05",
+      "file": "src/pipeline/L2-Common/L2_3-UiModal.cpp",
+      "before": "3cb98a2e9ad6ded44c69f4d058e686f3c4ed5cdb1bfafb7fd195089c7ee82bef",
+      "after": "2d2193e535922b55e985ef68d950552c63a4f5189c8e0376da258c7e8015aeef"
+    },
+    {
+      "stage": "R05",
+      "file": "src/pipeline/L2-Common/L2_3-UiModal.h",
+      "before": "b590acbf313bf8aa8b564ca8f97e5aecfe6aac7c0be54e0e6a0c2f37df7374e1",
+      "after": "5ab37eb8b139ddf3906b6f84d5d5cdf3da6a9fb8cc4a4275bdc92444b6959b3f"
+    },
+    {
+      "stage": "R05",
+      "file": "src/pipeline/L3_1-Credentials/L4_1_3-HistoryDialog.cpp",
+      "before": "c6b0583602c15f4acc06be7acc37cd7d242781637fc1b48a9871b37eca6e9e42",
+      "after": "55ae6d6be9ed60b51d5a5e50dcb103a72a6c9d8a1727a488277c3f3d936de217"
+    },
+    {
+      "stage": "R05",
+      "file": "src/pipeline/L3_1-Credentials/L4_1_3-NetworkDialog.cpp",
+      "before": "fdb737d87142f62aedb67f6f8b2b6b0f8948e00fad119b469c526ef8120cfd5c",
+      "after": "486ea550e0e902a67a3bd80f5d15af6327bbe76f8a7eaf64666695e747dbf6f2"
+    },
+    {
+      "stage": "R05",
+      "file": "src/pipeline/L3_1-Credentials/L4_1_3-RawDialog.cpp",
+      "before": "fc2b306ec55f57a2e79ca6d1c91c899591002108964ef5b58cbe2ce62f3d9eb1",
+      "after": "836f76fc86b50b93fc415d50e2619c13a1abdbeb32b260c518897459b7ca3309"
+    },
+    {
+      "stage": "R05",
+      "file": "src/pipeline/L3_2-Permissions/L4_2_3-AiHttpDialog.cpp",
+      "before": "1353b7c4f2a4a2bca0e022b2a472fc805641657b197fbcf81ff66e84aa8b40b3",
+      "after": "f5dba386c3145998b1c644c139def61c7b0a0769be625837017fb358b7ba92f5"
+    },
+    {
+      "stage": "R05",
+      "file": "src/pipeline/L3_2-Permissions/L4_2_3-GrantScopeDialog.cpp",
+      "before": "60b0bbf8e74897802dfeca39e09c86845032e34e5ca0cca1dfdccb0054e2d1fa",
+      "after": "8a8804c6c7b7f564ef73b60ac75df196eb1ac131e5c8d6cc2bc93a0ca09121b5"
+    },
+    {
+      "stage": "R05",
+      "file": "src/pipeline/L3_2-Permissions/L4_2_3-IssuanceNavigation.cpp",
+      "before": "4be7dd7531a8926c5a460e0fb263c5f2093b12ef9c8e9a0439480b93c32a7a77",
+      "after": "0827165e4eb3bf7158ef8bc2ba935a91110072601cffed7cbe52b2a945045606"
+    },
+    {
+      "stage": "R05",
+      "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp",
+      "before": "6cfe44e59e57d84e31db5ee30459033750f4b208b1ba2ff1c8d234bbb1cb5dbf",
+      "after": "c4d9eb01927878349f7d2f2b3e469497da1d44a17db40d8c984ba6a49176a5cc"
+    },
+    {
+      "stage": "R05",
+      "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionForms.cpp",
+      "before": "7f82f5ecd15af101f6f5706096418d4bba1290c41ab8a1e99bdd9a3ef044fee3",
+      "after": "d1b9aa93cbefb8bcd37f1cfaef1c8d724b33d60bb479cc4da871407ba736fd82"
+    },
+    {
+      "stage": "R05",
+      "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionHelp.cpp",
+      "before": "fd72586b0f1ea42ef4d76445f80291af1cd2c489e92b7a328ab54a8ac7972477",
+      "after": "f5c6ab7d08cfd8305032d075e145bee62ae6b027831b26244db661465667bbb3"
+    },
+    {
+      "stage": "R05",
+      "file": "src/pipeline/L3_2-Permissions/L4_2_3-RouteRequirementDialog.cpp",
+      "before": "66f41f8050f93e10cb164e3bd075eb18d26f8327ef480973eec19162d5822de9",
+      "after": "2a5312f60ec6926ae6ad5dfb9de888f08aeb4382da28bd06d8577779e512c5d1"
+    },
+    {
+      "stage": "R05",
+      "file": "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.cpp",
+      "before": "4901c5f5201caed5442e78e74361825627f818b5037ad82086ae76370eab4ceb",
+      "after": "b225bab3ef7e8fe2c3dc5717b061fb848bb08a616c01e4d332855ee828cc4a3f"
+    },
+    {
+      "stage": "R05",
+      "file": "src/pipeline/L3_3-Proxy/L4_3_4-ServiceApiDialog.cpp",
+      "before": "a029edf60117d1f4b89acee6292498ef275e1ae8b43c9893c4ac19ae7f1926f8",
+      "after": "e530c3cb72ac74a46e78e706fdc51d6fa217cfba5c092b88d3d0bac5050e6cf5"
+    },
+    {
+      "stage": "R05",
+      "file": "src/pipeline/L3_4-Git/L4_4_3-GitHelperUi.cpp",
+      "before": "7b6f646a03acaa942e9f5df37bcf24fc13802073f6132eab060d97a786a07d06",
+      "after": "8e865a5d3127582bd55c1caa9e400dcf90b0963324840fc7cfe8b090c040f124"
+    },
+    {
+      "stage": "R05",
+      "file": "src/pipeline/L3_6-Isolation/L4_6_1-IsolationSetup.cpp",
+      "before": "63e5c20a332ecfbad3fc4446b3793d61f6838911b095849279f5df3065d3a362",
+      "after": "6664d6f2fe9e2767c3dde8a91265ff96728bd6a44001cb8c8403ece0e046b110"
+    },
+    {
+      "stage": "R05",
+      "file": "src/pipeline/L5-Workspace/L5-InitializationGuide.cpp",
+      "before": "23dccdf1f3a6ff0a101061fee7c4f0081cbd9ed00958b1869b5e657cd077d32c",
+      "after": "3071d4f31ad206dcd28e0d031b6146056c165d7d6120019a482a0bbeb30b9e5a"
+    },
+    {
+      "stage": "R05",
+      "file": "tests/ui/opt02_ui_tests.cpp",
+      "before": "29fd74e9b3ae597b986a4a4c0e495aae8bdd05b1fd47e4a7760850bcc71e4f78",
+      "after": "b08d0f7b269c4ff335ee916524cb459ba7d8900304902a3017ac2479a49ddea8"
+    },
+    {
+      "stage": "R05",
+      "file": "tests/ui/ui_dpi_tests.cpp",
+      "before": "9be761d82542d76649dac8c04f9a28f0bbc1eb5a9f607411ddb9f9358783bfe7",
+      "after": "316f28998871422eb6e0d34da88d227b99220f496d11b28623ba7faecb555642"
+    },
+    {
+      "stage": "R05",
+      "file": "tests/ui/ui_support_tests.cpp",
+      "before": "f8c044c5fc551e473664648ed6e8523200700f46f58b634f4491c7223a0888e2",
+      "after": "97ee88d449907d279a844bdba858b66fcb1c88f0f17c7cbae408d8dd6b556cef"
+    },
+    {
+      "stage": "R05",
+      "file": "tests/ui/workspace_contract_tests.cpp",
+      "before": "afed18076b63d86aaa9e73a49383e7551f4444c481db3466101c6576d46b2d06",
+      "after": "9a936cb8d738b94f7b35b60dc5b12a2c8b1965e9f9a272a1c8cc48c69d45502d"
+    },
+    {
+      "stage": "R06",
+      "file": "src/pipeline/L2-Common/L2_1-FolderModel.h",
+      "before": "48e19f473142e328008e3da176b213d5ad6caef303ecf990511bcd642512c9f6",
+      "after": "e1a6dee66300cbcbeb137f15c93a9ba51fc6bea8e759acaa1463c74b2c193607"
+    },
+    {
+      "stage": "R06",
+      "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+      "before": "7003342005cc46b31a45e88734092655ca997d6cf676c3860fe677b4a2966483",
+      "after": "11c2e6cc4d10db1819120bc964c48c8a37503536f7b3306f3b64eb8427bdab55"
+    },
+    {
+      "stage": "R06",
+      "file": "src/pipeline/L2-Common/L2_1-SnapshotQuery.cpp",
+      "before": "a9fa926c6c1fee7ccd6d888d06089af11d651445c1d60f1c41b5e6fcaba2bb96",
+      "after": "ab8d3f3a5ba527183c7953efb346979812861ddf7aef0067f75455696dc7237f"
+    },
+    {
+      "stage": "R06",
+      "file": "src/pipeline/L2-Common/L2_3-WorkspaceAdapter.h",
+      "before": "7bf6964fda2650466176310443de8e4efd07c2be4116cade1d4f2ea7d985b36c",
+      "after": "f214ccb89c2f0683065840dcd90b8fdd51b00620f203e43f81440262ab227e7a"
+    },
+    {
+      "stage": "R06",
+      "file": "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp",
+      "before": "9f0fa5daf66aebf45ce8de55bf60b749ff5e78ac341ccb5c312727d1399416ef",
+      "after": "122852776bd6f345425f72cf4e9cdc0a0d4b521fa5253cb201e9e4f6185a36ed"
+    },
+    {
+      "stage": "R06",
+      "file": "src/pipeline/L2-Common/L2_3-WorkspaceFields.h",
+      "before": "5d46b930b76be6312b04b08c15708bff7e426416b3e794a2db3bd7aa4993002f",
+      "after": "5b131a7e06d4741c48c1ab0b7459b462d028b183c6ba366f7cb27a9f9c0f9178"
+    },
+    {
+      "stage": "R06",
+      "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp",
+      "before": "5733c0fcd117e37964f2b22ede13f67a71e0ef33bc702c9250fad174146a72e2",
+      "after": "3f307d689979b699bbc1e6f911b5189976826d3b0f91b2bce26705115fb0476e"
+    },
+    {
+      "stage": "R06",
+      "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionProjection.cpp",
+      "before": "eeb3b49c03671f6357d4d26b006bcc4e8806279f541fbce5981c8885ea7f9b6d",
+      "after": "f639dc612635b98bd51dd94b94acc544be5f1aabcdd18659873f23a24b7b51eb"
+    },
+    {
+      "stage": "R06",
+      "file": "src/pipeline/L3_3-Proxy/L4_3_4-GatewayEditor.cpp",
+      "before": "287067dbc1d367202b64e476f46bbffd4e7eb10eb1d2f9073e9a9746c96bf078",
+      "after": "8b1dcfd23a4c46c01f10c49b19794414aa3f3b0eee85d70321c9443fd8e3d3ff"
+    },
+    {
+      "stage": "R06",
+      "file": "src/pipeline/L3_4-Git/L4_4_3-GitProjection.cpp",
+      "before": "8eb624fb45d90535da6b6a07d71ea95a5c6339b8d159ad58a3c5abfbb4a62016",
+      "after": "0411f344c20c02da25e709a8e48f17e5233abd4cd84c4f1c2fa2701b79aaa43e"
+    },
+    {
+      "stage": "R06",
+      "file": "tests/core/cred_foundation_tests.cpp",
+      "before": "e000853bc86172f6d65223989eabcd93ad7a414591e839cdf4052fbaa85f307d",
+      "after": "64c26662be088f64ecd7efae8c2df0b6bef56c92b2fecf425c43ddf04d1a6f7d"
+    },
+    {
+      "stage": "R06",
+      "file": "tests/ui/workspace_contract_tests.cpp",
+      "before": "9a936cb8d738b94f7b35b60dc5b12a2c8b1965e9f9a272a1c8cc48c69d45502d",
+      "after": "a8cb5404b3469fbe435b8a3d32f073315230b89a86ca4ede95ae83aa33e63fde"
+    },
+    {
+      "stage": "R07",
+      "file": "src/pipeline/L3_3-Proxy/L4_3_1-ServiceApi.cpp",
+      "before": "88cad8115ae47eff2bee2e252cc6796619dcfaa19414dec26e7e95f0e3078431",
+      "after": "e964eb2dcf62201713ee938ddbd9b1fba2455ac6aa50a11b7906d841edf927ae"
+    },
+    {
+      "stage": "R07",
+      "file": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayAuthorization.mjs",
+      "before": "3215d4947118ccf7ae4eded06eb809a25cf549c89472f7ab4c4eca442ca8e448",
+      "after": "ee3b9eb500d3145789164c62a570363957f4f2895863a18e7a3c11ad6772d121"
+    },
+    {
+      "stage": "R07",
+      "file": "tests/core/cred_http_access_policy_tests.cpp",
+      "before": "6fef9ae166f4122a03336f180d603de0ac5f652da210c085d8f3d0b6f69c1892",
+      "after": "942e54e26b463702e08f0d9d83368b1a0150cfcc6f974125d559520e7df0c681"
+    },
+    {
+      "stage": "R07",
+      "file": "tests/fixtures/reuse-model-vectors.json",
+      "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after": "c8c3edbbb8044761b566baba14fd6cc62beb8a45f8cf66ede0ff41c6a86b6cb4"
+    },
+    {
+      "stage": "R07",
+      "file": "tests/integration/gateway_pipeline_tests.mjs",
+      "before": "650f8b22cc2a4d660be13de2aa6ebe515ea05cf4c6bd8afb44671c2aa4c932d8",
+      "after": "8e8a57c82145afe8654f2d420c015a50adc0f62b4178ae653639f7cfd901b420"
+    },
+    {
+      "stage": "R08",
+      "file": "src/pipeline/L2-Common/L2_3-AppIcon.cpp",
+      "before": "8efab0700860d59acba3588ecd9ceb1c31d355b92b3741eed73f8e0e0806ef6c",
+      "after": "f6fece5b9d5aed667b975404e24932b46616e94da536b42dcfdfcfe8ea2e7415"
+    },
+    {
+      "stage": "R08",
+      "file": "src/pipeline/L2-Common/L2_3-UiTheme.cpp",
+      "before": "50a0e49a8688e7eee2c6af7b229d8d574781c56a6f152399a6639445bd4210de",
+      "after": "f9b8e3eb0ca1660aedf7fceb2936750bfde7e2d3347daab813c15d0f2618bfb2"
+    },
+    {
+      "stage": "R08",
+      "file": "src/pipeline/L2-Common/L2_3-UiTheme.h",
+      "before": "e0aeca07810c67c857bc52b14b7deb6c5c92548cd066bb20b5c7443bbf26e48d",
+      "after": "9ffba09a8e85c72cdfc459106dcce73cf3c991749f89f9aaaa96ffd3ab4c5600"
+    },
+    {
+      "stage": "R08",
+      "file": "src/pipeline/L5-Workspace/L5-WelcomeUi.cpp",
+      "before": "ddaa46d71511b34bfc5086e7f1c5bcce9f2508e1f8487cc474d6f9d0d58bf25b",
+      "after": "c5497aad7fc5be372ac195e62cd0b0f9f225580d8cf951f503f17856da748b21"
+    },
+    {
+      "stage": "R08",
+      "file": "tests/ui/workspace_contract_tests.cpp",
+      "before": "a8cb5404b3469fbe435b8a3d32f073315230b89a86ca4ede95ae83aa33e63fde",
+      "after": "36f65cb474a00228627dda6ebf28eee6f353a7b2f7bc73ecad4b4b63d7d35c99"
+    },
+    {
+      "stage": "R04",
+      "file": "src/pipeline/L2-Common/L2_2-SecretWipe.h",
+      "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after": "9b52ebfb13017701d64d37cc31afac7482b5a49d36910d0977617147be1ab020"
+    },
+    {
+      "stage": "REL07",
+      "file": "tests/ui/workspace_contract_tests.cpp",
+      "before": "36f65cb474a00228627dda6ebf28eee6f353a7b2f7bc73ecad4b4b63d7d35c99",
+      "after": "24bfd95245c05f3177992498d19f0d0f1bd03181dac3215458bf96a3e0e8c69e"
+    },
+    {
+      "stage": "UIFIX01",
+      "file": "src/pipeline/L5-Workspace/L5-AppWindow.cpp",
+      "before": "76ef346c51dbceb9c6f293fec242a7df64cca2eb01588413c5549f8b00221e77",
+      "after": "f771770ba25f4ea26c2ea7547b2ae906036e154896cb4f1fdf944fbf80e0f4fb"
+    },
+    {
+      "stage": "UIFIX01",
+      "file": "src/pipeline/L2-Common/L2_3-UiControls.cpp",
+      "before": "37c550cc64dbfa4798da8020b0df907406dc57b3fa995886da00436c56b595f7",
+      "after": "2801a340e83acd412986ee5e9d47bfadae3fecf02542514e8bf36c0796d8a3d0"
+    },
+    {
+      "stage": "UIFIX01",
+      "file": "src/pipeline/L2-Common/L2_3-UiControls.h",
+      "before": "8a9d60004ab15bd83f6f26be018f705fb7dfb1d26560c6c3c7f3327fa9f67854",
+      "after": "541a6f922cb515ee45a141883643551804626733b46d384189e0af705c4a10f0"
+    },
+    {
+      "stage": "UIFIX01",
+      "file": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp",
+      "before": "f872eca3c2f02ef923e4a003bdaa669871b20f4ae9a476688c556b22eaf4b3b4",
+      "after": "0b59133073aed33e5732d5c431e95ac21ee8ce437ba3116b71296585d175827f"
+    },
+    {
+      "stage": "UIFIX01",
+      "file": "CMakeLists.txt",
+      "before": "8ddaf75a741bfe6db5f4880cf5e30fd9480cf22daefd8b4ff85a0ec89eaf8bde",
+      "after": "a9430500284045dfedf91bc0ed7322afe6b4e826fc65c02dcea2f646b51eb8dc"
+    },
+    {
+      "stage": "UIFIX01",
+      "file": "tests/ui/workspace_contract_tests.cpp",
+      "before": "24bfd95245c05f3177992498d19f0d0f1bd03181dac3215458bf96a3e0e8c69e",
+      "after": "c67fe0233d4955decbf5c1bdcf7e5b66d4a1522e71c998140c258b7d3bf0026f"
+    },
+    {
+      "stage": "UIFIX01",
+      "file": "tests/integration/reuse_review_tests.mjs",
+      "before": "6ff2f86b553884863a60031a3ffe5a9806ef38f67bb50574ae9edf90c8895ba3",
+      "after": "7320a80610d627d0915010f27c41b638aad5c3feba0bcf6835a9865d62ba39ad"
+    },
+    {
+      "stage": "UIFIX01",
+      "file": "tests/integration/reuse_execution_spec_tests.py",
+      "before": "f5e3bfca6d8a2bf897d68c2ef048ef67a73b1fb8eebdd0a608acedcd20e8ce38",
+      "after": "83b8b72467817d14f36fa04b7c79622f494fbb2be1ad91747571c426b771beec"
+    },
+    {
+      "stage": "UIFIX01",
+      "file": "tests/integration/reuse_execution_spec_tests.mjs",
+      "before": "5298157e6b5f37187c417c1ceafa22e513200b0aa3ffeb291daeac69cebdffb0",
+      "after": "2099e9079f1a248c8ad2cf84e1be4a78fe677492f9b142001dd4df286cc8204b"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L2-Common/L2_1-FolderModel.cpp",
+      "before": "0c8e371c32dfd13088a3df435cf0a2f6414245655987360eac1e099c640fafe7",
+      "after": "0ebccd55165bb1aed1421fc3f55295c6e867c41d1b702c193a1cabfd59f31012"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L2-Common/L2_1-FolderModel.h",
+      "before": "e1a6dee66300cbcbeb137f15c93a9ba51fc6bea8e759acaa1463c74b2c193607",
+      "after": "4929ededf627bb7fda5bf650af22129bfa37689e5ae9d019b7d4fb8737bbcc89"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+      "before": "11c2e6cc4d10db1819120bc964c48c8a37503536f7b3306f3b64eb8427bdab55",
+      "after": "baa3dc56b15b72c38b1b0c477c632e8306dd391c63d4b975d1ca9bb68d1d09fe"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L2-Common/L2_1-NetworkView.cpp",
+      "before": "c1063adc761ad67f118b27e89602eff3dc1909de150852ad09175a19fc4efc2e",
+      "after": "68091dd5b11003cc29b3c52ff0cd8a618c99a60ae806571e7d9a23c610aaa480"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L2-Common/L2_1-NetworkView.h",
+      "before": "707ebd4115cc12257a3f69a61353c70020e1f5233760524d76e535a0bc0ccd83",
+      "after": "c929de344cbb3a0dd3c992423217bcc100a8eefd36a872017cba9b42541c7c09"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L2-Common/L2_2-Platform.cpp",
+      "before": "7b2d2bcd684990e33946d268ca33c5355aa30e504ac1549b557ed83e9e0f52ae",
+      "after": "9a8a4484e7a5ae6b00e313e7d67670da13d46ebd83a0db4105f59fb848dfe38a"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L2-Common/L2_2-Platform.h",
+      "before": "518de4f38c26a60b0e61b857996fb0f80be728869796bcb78508106318aaa15e",
+      "after": "7fc47ec9b2ae630fda0cb38f421a98d27ca713f50297275fb2a0f1d44dd73a6c"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L2-Common/L2_3-UiControls.cpp",
+      "before": "2801a340e83acd412986ee5e9d47bfadae3fecf02542514e8bf36c0796d8a3d0",
+      "after": "65b8b541f56147768554d34b19fe8b59e6c419aa8ecc21b0be1d30e2c54ec470"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L2-Common/L2_3-UiFilePicker.cpp",
+      "before": "fd481dee50d56aba5cb911f995e3c899b8e1948e1ca43b43eab8a2b2fd527003",
+      "after": "df55fef83dffd07ca52712aa8df91811532c78fee1724073a404b9c891f1c28d"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L2-Common/L2_3-UiTheme.cpp",
+      "before": "f9b8e3eb0ca1660aedf7fceb2936750bfde7e2d3347daab813c15d0f2618bfb2",
+      "after": "f622137400a5a829f43fcad981a18c34367169dc81e66c6349048f9109deb5ac"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp",
+      "before": "122852776bd6f345425f72cf4e9cdc0a0d4b521fa5253cb201e9e4f6185a36ed",
+      "after": "4d25269e80b2bf6295d4efe53d5dcc1faaf28d4d7fb8f89c66bc0b5aa7b17a0e"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L3_1-Credentials/L4_1_2-EntityWrite.cpp",
+      "before": "856f408841e68dd2702a29282a64181af6370797efeb226a2ba85a1539acf52f",
+      "after": "6fa8a63bf65c8ce11a7a975d8180f176afbaad0fc1d15972ad333dcc284d5ac0"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp",
+      "before": "355c397f0f7e0d7a62db56f280c41be218758f2be446ccf88f82a99b5a65a8a4",
+      "after": "620e0330349ef9fc884d0fb7f8f9ef661c5d28624914a6b91bc5170e21c115eb"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp",
+      "before": "3f307d689979b699bbc1e6f911b5189976826d3b0f91b2bce26705115fb0476e",
+      "after": "21c082fb12a852ccd1a17f2c856ec9b39539a51cae9857b65508a03cbfadbaba"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L3_1-Credentials/L4_1_3-HistoryDialog.cpp",
+      "before": "55ae6d6be9ed60b51d5a5e50dcb103a72a6c9d8a1727a488277c3f3d936de217",
+      "after": "2a5de9027716057856fc73e48ff19bdefa19efd6e751427df0d8f1aca4088e20"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L3_2-Permissions/L4_2_1-AiBindings.cpp",
+      "before": "7b4eff25376aaad2e8eecf14ba46a6c91d8063d18b5f629a2a29d5b88998d00c",
+      "after": "b57beb650543e86746b32174d738ee14b6ed7d34e28416b0476b59efac9ed300"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L3_2-Permissions/L4_2_1-AiBindings.h",
+      "before": "b2c962d99c3a9d2cb2940e8908e588cdf4efe5d05f23f3fce60a719a01eb355b",
+      "after": "dadba917b69c148193d0571aa27ef6983a9b34b271e0b27994eccf17d829ff0b"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L3_2-Permissions/L4_2_1-Grants.cpp",
+      "before": "169b348af774f5495b152f284d8997e693450247515001ce3c685e5f298162b5",
+      "after": "8f130a3bbccbe9ea63c790ce2f245d10530a6d629f37c2508eacb05da5fd8f35"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L3_2-Permissions/L4_2_1-Grants.h",
+      "before": "46ff3acb77487a4b81f269d9738a73de45a40da92550c8c36dd4ad0a90d0575a",
+      "after": "1a02f4c7dce38a4a3dafaf5b0952536b7bb1057c046030dca7cb3189d6568839"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L3_2-Permissions/L4_2_2-GrantUseCase.cpp",
+      "before": "c91b09cad2a6f441d179170f02c85ba668c129c5c34dfd27ea82c8df7b179a7a",
+      "after": "68e42391b5fb8ae26fb18382575352c0a6a9f7690cf852d71e26e31725a590cf"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp",
+      "before": "c4d9eb01927878349f7d2f2b3e469497da1d44a17db40d8c984ba6a49176a5cc",
+      "after": "4bc47f2b90b15bec8391e445b55604ebf1c28f2b6dab2368b344aa0a82742cb9"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L3_3-Proxy/L4_3_2-Broker.cpp",
+      "before": "85d85086bf683aac07cf4d7e7fdcc2ac665485f64164f06acee3960c1a27fb3a",
+      "after": "ba322f93200df0e36105e0d19e4cd35d1262d9dad5c11f156df885cd3b902a98"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerCli.cpp",
+      "before": "90bf13a690084850225cb1d7383b497efc4625ea005cc05465bec4b7beeaef90",
+      "after": "b088e7082583fedf6fa6eaec24843a2da20d5c187791de385d9dcc0e475719a8"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L3_3-Proxy/L4_3_2-Gateway.mjs",
+      "before": "3694dfc2628aab0fd0be627ccc7b811837b95b29075ebc11a475e0e13deb26cb",
+      "after": "2b5cf16dc40bc23a9744598a48e4bec0a7926c4a7bc235a44b0f6334df2a2740"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayAuthorization.mjs",
+      "before": "ee3b9eb500d3145789164c62a570363957f4f2895863a18e7a3c11ad6772d121",
+      "after": "5d2646ddb61c74f190d8a6a1938392034c857d0cab39a20e18a9e0e50da2db8f"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayPreparation.mjs",
+      "before": "39a0c3b47fcedd164117f01fe4b3b0e76b68efb8925637a7c9103ea0ec5abbb2",
+      "after": "b8a78df4e97754ab6f616ec6a5dc48d8b3a779219079f69b19941eea5896512f"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayResponse.mjs",
+      "before": "66faeec65dd6df3bd38a47443ed47cd4609c61227d66ff38ee61fb9e8a59f024",
+      "after": "a5254407c32982697b3fce5ff7e899d52b38838decba3a720b7217a7e6e5d2f3"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L3_4-Git/L4_4_2-GitConfig.cpp",
+      "before": "5bc9c5c456ed53e0225b658360c491ef2e854be15243c58885e84c8c1b28f69d",
+      "after": "abe6ac2f039b8f7c5a3ed9f824e461d963dddc7c5146256f44cdd89c00776d44"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L5-Workspace/L5-AppWindow.cpp",
+      "before": "f771770ba25f4ea26c2ea7547b2ae906036e154896cb4f1fdf944fbf80e0f4fb",
+      "after": "47150f3027bf241b645348610960c05204a98345ecf83f32b7d2a6155b651803"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L2-Common/assets/setup-guide.jsonl",
+      "before": "625726bece8ecffc6e0711df2518e51656b1af5aa9f90a1fab7fef059a1349ec",
+      "after": "c6de2592bae8f0a7aafc5c536961d442fc9a62985f33657ac4da90e502392b66"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "src/pipeline/L2-Common/assets/ui_text.jsonl",
+      "before": "5546f90bb3f6072e25fa19e67852fe03df8c4192cd9063fddf61446c9d66465a",
+      "after": "49a74665e4a77dd661816d980a21592e01fbde77a2ab7c5d72f1c4cb4abd1cf9"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "CMakeLists.txt",
+      "before": "a9430500284045dfedf91bc0ed7322afe6b4e826fc65c02dcea2f646b51eb8dc",
+      "after": "28d0a5ecbfd74cf53d47f5c475b778335ae9b6d079cb4e182db35b223305db71"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "tests/core/cred_tests.cpp",
+      "before": "ccb1aa901a510c1498f1aec34ffc1e28bbf8b67e621a38a766ce8c83b8d12bf5",
+      "after": "e137b3be3799349b5a268849b48575eb5924214c945be27dd5e12b50caedcb5d"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "tests/core/cred_foundation_tests.cpp",
+      "before": "64c26662be088f64ecd7efae8c2df0b6bef56c92b2fecf425c43ddf04d1a6f7d",
+      "after": "23cf5f235a3b59f21f98f9ae06802077c9d5cb253a3476acceee7e8a10257a55"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "tests/ui/cred_ui_tests.cpp",
+      "before": "d33b58ecc7c434a338828cdac03c586adafe2f8b304bb0196c1b20c364ff3b69",
+      "after": "b9da44c51ef478aded99068066cfc1a9baba70c2a34cf73a37a17c50b51098f6"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "tests/ui/ui_dpi_tests.cpp",
+      "before": "316f28998871422eb6e0d34da88d227b99220f496d11b28623ba7faecb555642",
+      "after": "ea82f12871bc82c088b18b55e75a4e75185110d1f0156a32dbede7244a05e283"
+    },
+    {
+      "stage": "UIFIX02",
+      "file": "tests/ui/workspace_contract_tests.cpp",
+      "before": "c67fe0233d4955decbf5c1bdcf7e5b66d4a1522e71c998140c258b7d3bf0026f",
+      "after": "28694e408cd62a05ff03d6806b18c54021d50f776e2a8bb13e995c8c9720c4b4"
+    },
+    {
+      "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp",
+      "before": "21c082fb12a852ccd1a17f2c856ec9b39539a51cae9857b65508a03cbfadbaba",
+      "after": "0e954fabd9e8e8fac2fa4426be88d271e782cac5db87b2a1b50a4f3cb1d65e34",
+      "stage": "UIFIX03"
+    },
+    {
+      "file": "tests/ui/cred_ui_tests.cpp",
+      "before": "b9da44c51ef478aded99068066cfc1a9baba70c2a34cf73a37a17c50b51098f6",
+      "after": "c6de077de5a30a11d6591f9de628a2bb1863cafcb45161c1f93839cb14556b66",
+      "stage": "UIFIX03"
+    },
+    {
+      "file": "tests/ui/opt02_ui_tests.cpp",
+      "before": "b08d0f7b269c4ff335ee916524cb459ba7d8900304902a3017ac2479a49ddea8",
+      "after": "a82fdd9b6706f885ad4976fcdf2682fa527555d4cb6e494c7a12fb5ce4392bf3",
+      "stage": "UIFIX03"
+    },
+    {
+      "file": "CMakeLists.txt",
+      "before": "28d0a5ecbfd74cf53d47f5c475b778335ae9b6d079cb4e182db35b223305db71",
+      "after": "39eadc808e8d4799e79d07c66fc0996262f981d8171376ee8244b09a327797c9",
+      "stage": "UIFIX04"
+    },
+    {
+      "file": "src/pipeline/L0-Pre/L0-Cli.cpp",
+      "before": "2e2bbdf81a30e1c61f8864bce7898ab88b0c38658827e0f673e67964304f2233",
+      "after": "8548d232023dd52b8ed79a058940f0af9892fe19327dd0953d9c4c84bd7c7507",
+      "stage": "UIFIX04"
+    },
+    {
+      "file": "tests/ui/cred_ui_tests.cpp",
+      "before": "c6de077de5a30a11d6591f9de628a2bb1863cafcb45161c1f93839cb14556b66",
+      "after": "2cb80977edb7427e547b10ac01de81aa8df76bd64113393236598d42242930b3",
+      "stage": "UIFIX04"
+    },
+    {
+      "file": "tests/ui/round31_ui_tests.cpp",
+      "before": "cb47a53ef32c999b3a4a7fe8f14151fac99b642ddf2f21d3f79155b0b6a73ec6",
+      "after": "f1b2a432811b135da758ed047df62d47193e800b0a46803c2ff1d1f4c4a0528f",
+      "stage": "UIFIX04"
+    },
+    {
+      "file": "CMakeLists.txt",
+      "before": "39eadc808e8d4799e79d07c66fc0996262f981d8171376ee8244b09a327797c9",
+      "after": "c4e3c862dc140c37f30f34d262225266230cc3d11b0be0b18a8bcf0197db1dc3",
+      "stage": "UIFIX05"
+    },
+    {
+      "file": "tests/core/cred_network_view_tests.cpp",
+      "before": "266e108d3223fa5bfd6446b6035b822108707ef585ba235a25cdfe3fca164daf",
+      "after": "b212385d8a468bd10b1782d58828f398b8e953d60bac0804deb5362b4f94c7b5",
+      "stage": "UIFIX05"
+    },
+    {
+      "file": "tests/integration/cred_auth_cli_tests.cpp",
+      "before": "c107a72ebfe684fbad6114ba61319a298b237f04cd41f61bccf933b3d872d010",
+      "after": "3b2092d305b60bdc5146174fe93eeeadefa8b14a73d5ff406c501942d08b9cd3",
+      "stage": "UIFIX05"
+    },
+    {
+      "file": "tests/integration/cred_git_tests.cpp",
+      "before": "9753a483dedebe5efaeff32ecb364979cb19228cbfc930c34b2bb3b66747de35",
+      "after": "90466c02e8b43373fdb80fa8b2596b3d493bfe2d96b3f87265157ecb7465119c",
+      "stage": "UIFIX05"
+    },
+    {
+      "file": "tests/integration/cred_ssh_tests.cpp",
+      "before": "53477a01554af0ff1ac2cac9a51e36ea8d2b43df04b1f85c7b2ce0606af9d12a",
+      "after": "8cd8f692dafd14858d9276197711b798ec3899826b4cf1273abaab9fe729f41a",
+      "stage": "UIFIX05"
+    },
+    {
+      "file": "tests/ui/workspace_repaint_tests.cpp",
+      "before": "c4c801f6e7adb28c6da1cff9c1ec1932cb7619868fc5430b56855cb347051124",
+      "after": "36374fb1388bbbf1949014d25ecddd1162bbe0cb90a810eb37c01f89f2326421",
+      "stage": "UIFIX06"
+    },
+    {
+      "file": "tests/ui/workspace_repaint_tests.cpp",
+      "before": "36374fb1388bbbf1949014d25ecddd1162bbe0cb90a810eb37c01f89f2326421",
+      "after": "d1cacf91969abd548ea217436d9d225cbbacd9cb1058cc6b12cead14a2d5effd",
+      "stage": "UIFIX07"
+    }
+  ],
+  "maintenance": [
+    {
+      "id": "REL07",
+      "kind": "test-harness",
+      "title": "Release 合成夹具与测试环境对齐",
+      "status": "verified",
+      "verification": [
+        "Release 完整 UI 定向通过；授权分区/类型化编辑器/首页现行布局保持原功能断言。",
+        "Windows PowerShell 环境下 Git、工作区契约与编辑管线定向 3/3 通过；固定宽视口和独立空 Git 配置。",
+        "只维护 CMake 与测试夹具；不修改已审阅产品，不重盖原始审阅摘要。"
+      ],
+      "sources": {
+        "CMakeLists.txt": "8ddaf75a741bfe6db5f4880cf5e30fd9480cf22daefd8b4ff85a0ec89eaf8bde",
+        "tests/core/cred_tests.cpp": "ccb1aa901a510c1498f1aec34ffc1e28bbf8b67e621a38a766ce8c83b8d12bf5",
+        "tests/ui/cred_ui_tests.cpp": "d33b58ecc7c434a338828cdac03c586adafe2f8b304bb0196c1b20c364ff3b69",
+        "tests/ui/round31_ui_tests.cpp": "cb47a53ef32c999b3a4a7fe8f14151fac99b642ddf2f21d3f79155b0b6a73ec6",
+        "tests/ui/workspace_contract_tests.cpp": "24bfd95245c05f3177992498d19f0d0f1bd03181dac3215458bf96a3e0e8c69e",
+        "tests/integration/reuse_review_tests.mjs": "6ff2f86b553884863a60031a3ffe5a9806ef38f67bb50574ae9edf90c8895ba3",
+        "tests/integration/reuse_execution_spec_tests.py": "f5e3bfca6d8a2bf897d68c2ef048ef67a73b1fb8eebdd0a608acedcd20e8ce38",
+        "tests/integration/reuse_execution_spec_tests.mjs": "5298157e6b5f37187c417c1ceafa22e513200b0aa3ffeb291daeac69cebdffb0"
+      }
+    }
+  ],
+  "corrections": [
+    {
+      "id": "UIFIX01",
+      "kind": "bug-fix",
+      "title": "保持最大化与滚动不预擦除",
+      "reason": "用户实测普通点击导致还原，滚动时闪白且停下恢复；已在共享导航和平移重绘层复现。",
+      "status": "verified",
+      "verification": [
+        "最大化、重复导航、最小化恢复、隐藏最大化恢复通过。",
+        "平移测试正向擦除计数有效；主窗与公共模态子控件平移从1次背景擦除降为0。",
+        "详情、凭证编辑、本地中转详情与编辑：179项通过，34帧与全重绘逐像素一致，草稿/句柄保留；未引入同步WM_PAINT。"
+      ],
+      "sources": {
+        "src/pipeline/L5-Workspace/L5-AppWindow.cpp": "f771770ba25f4ea26c2ea7547b2ae906036e154896cb4f1fdf944fbf80e0f4fb",
+        "src/pipeline/L2-Common/L2_3-UiControls.cpp": "2801a340e83acd412986ee5e9d47bfadae3fecf02542514e8bf36c0796d8a3d0",
+        "src/pipeline/L2-Common/L2_3-UiControls.h": "541a6f922cb515ee45a141883643551804626733b46d384189e0af705c4a10f0",
+        "src/pipeline/L2-Common/L2_3-FieldDialog.cpp": "0b59133073aed33e5732d5c431e95ac21ee8ce437ba3116b71296585d175827f",
+        "CMakeLists.txt": "a9430500284045dfedf91bc0ed7322afe6b4e826fc65c02dcea2f646b51eb8dc",
+        "tests/ui/workspace_repaint_tests.cpp": "c4c801f6e7adb28c6da1cff9c1ec1932cb7619868fc5430b56855cb347051124",
+        "tests/ui/workspace_contract_tests.cpp": "c67fe0233d4955decbf5c1bdcf7e5b66d4a1522e71c998140c258b7d3bf0026f",
+        "tests/integration/reuse_review_tests.mjs": "7320a80610d627d0915010f27c41b638aad5c3feba0bcf6835a9865d62ba39ad",
+        "tests/integration/reuse_execution_spec_tests.py": "83b8b72467817d14f36fa04b7c79622f494fbb2be1ad91747571c426b771beec",
+        "tests/integration/reuse_execution_spec_tests.mjs": "2099e9079f1a248c8ad2cf84e1be4a78fe677492f9b142001dd4df286cc8204b"
+      }
+    },
+    {
+      "id": "UIFIX02",
+      "kind": "bug-fix",
+      "title": "分层审阅后的授权、数据、进程与界面修正",
+      "reason": "用户完成代码与资源首轮审阅后继续推进；按L5、L2、F、R清单修复，不覆盖原审阅证据。钥匙图标齿形仅登记后续优化。",
+      "status": "verified",
+      "verification": [
+        "Debug core与UI目标构建通过；14项核心/Broker/Node定向CTest通过。",
+        "真实本地Git/sh虚构凭证回环通过；路径含空格、&、%、$、!和单引号，无远端调用。",
+        "剪贴板占用重试与新内容保护、独立字体/DPI、向导失败状态回滚专项通过；同屏双语UI smoke通过。"
+      ],
+      "sources": {
+        "src/pipeline/L2-Common/L2_1-FolderModel.cpp": "0ebccd55165bb1aed1421fc3f55295c6e867c41d1b702c193a1cabfd59f31012",
+        "src/pipeline/L2-Common/L2_1-FolderModel.h": "4929ededf627bb7fda5bf650af22129bfa37689e5ae9d019b7d4fb8737bbcc89",
+        "src/pipeline/L2-Common/L2_1-FolderProjection.cpp": "baa3dc56b15b72c38b1b0c477c632e8306dd391c63d4b975d1ca9bb68d1d09fe",
+        "src/pipeline/L2-Common/L2_1-NetworkView.cpp": "68091dd5b11003cc29b3c52ff0cd8a618c99a60ae806571e7d9a23c610aaa480",
+        "src/pipeline/L2-Common/L2_1-NetworkView.h": "c929de344cbb3a0dd3c992423217bcc100a8eefd36a872017cba9b42541c7c09",
+        "src/pipeline/L2-Common/L2_2-Platform.cpp": "9a8a4484e7a5ae6b00e313e7d67670da13d46ebd83a0db4105f59fb848dfe38a",
+        "src/pipeline/L2-Common/L2_2-Platform.h": "7fc47ec9b2ae630fda0cb38f421a98d27ca713f50297275fb2a0f1d44dd73a6c",
+        "src/pipeline/L2-Common/L2_3-UiControls.cpp": "65b8b541f56147768554d34b19fe8b59e6c419aa8ecc21b0be1d30e2c54ec470",
+        "src/pipeline/L2-Common/L2_3-UiFilePicker.cpp": "df55fef83dffd07ca52712aa8df91811532c78fee1724073a404b9c891f1c28d",
+        "src/pipeline/L2-Common/L2_3-UiTheme.cpp": "f622137400a5a829f43fcad981a18c34367169dc81e66c6349048f9109deb5ac",
+        "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp": "4d25269e80b2bf6295d4efe53d5dcc1faaf28d4d7fb8f89c66bc0b5aa7b17a0e",
+        "src/pipeline/L3_1-Credentials/L4_1_2-EntityWrite.cpp": "6fa8a63bf65c8ce11a7a975d8180f176afbaad0fc1d15972ad333dcc284d5ac0",
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp": "620e0330349ef9fc884d0fb7f8f9ef661c5d28624914a6b91bc5170e21c115eb",
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp": "21c082fb12a852ccd1a17f2c856ec9b39539a51cae9857b65508a03cbfadbaba",
+        "src/pipeline/L3_1-Credentials/L4_1_3-HistoryDialog.cpp": "2a5de9027716057856fc73e48ff19bdefa19efd6e751427df0d8f1aca4088e20",
+        "src/pipeline/L3_2-Permissions/L4_2_1-AiBindings.cpp": "b57beb650543e86746b32174d738ee14b6ed7d34e28416b0476b59efac9ed300",
+        "src/pipeline/L3_2-Permissions/L4_2_1-AiBindings.h": "dadba917b69c148193d0571aa27ef6983a9b34b271e0b27994eccf17d829ff0b",
+        "src/pipeline/L3_2-Permissions/L4_2_1-Grants.cpp": "8f130a3bbccbe9ea63c790ce2f245d10530a6d629f37c2508eacb05da5fd8f35",
+        "src/pipeline/L3_2-Permissions/L4_2_1-Grants.h": "1a02f4c7dce38a4a3dafaf5b0952536b7bb1057c046030dca7cb3189d6568839",
+        "src/pipeline/L3_2-Permissions/L4_2_2-GrantUseCase.cpp": "68e42391b5fb8ae26fb18382575352c0a6a9f7690cf852d71e26e31725a590cf",
+        "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp": "4bc47f2b90b15bec8391e445b55604ebf1c28f2b6dab2368b344aa0a82742cb9",
+        "src/pipeline/L3_3-Proxy/L4_3_2-Broker.cpp": "ba322f93200df0e36105e0d19e4cd35d1262d9dad5c11f156df885cd3b902a98",
+        "src/pipeline/L3_3-Proxy/L4_3_2-BrokerCli.cpp": "b088e7082583fedf6fa6eaec24843a2da20d5c187791de385d9dcc0e475719a8",
+        "src/pipeline/L3_3-Proxy/L4_3_2-Gateway.mjs": "2b5cf16dc40bc23a9744598a48e4bec0a7926c4a7bc235a44b0f6334df2a2740",
+        "src/pipeline/L3_3-Proxy/L4_3_2-GatewayAuthorization.mjs": "5d2646ddb61c74f190d8a6a1938392034c857d0cab39a20e18a9e0e50da2db8f",
+        "src/pipeline/L3_3-Proxy/L4_3_2-GatewayPreparation.mjs": "b8a78df4e97754ab6f616ec6a5dc48d8b3a779219079f69b19941eea5896512f",
+        "src/pipeline/L3_3-Proxy/L4_3_2-GatewayResponse.mjs": "a5254407c32982697b3fce5ff7e899d52b38838decba3a720b7217a7e6e5d2f3",
+        "src/pipeline/L3_4-Git/L4_4_2-GitConfig.cpp": "abe6ac2f039b8f7c5a3ed9f824e461d963dddc7c5146256f44cdd89c00776d44",
+        "src/pipeline/L5-Workspace/L5-AppWindow.cpp": "47150f3027bf241b645348610960c05204a98345ecf83f32b7d2a6155b651803",
+        "src/pipeline/L2-Common/assets/setup-guide.jsonl": "c6de2592bae8f0a7aafc5c536961d442fc9a62985f33657ac4da90e502392b66",
+        "src/pipeline/L2-Common/assets/ui_text.jsonl": "49a74665e4a77dd661816d980a21592e01fbde77a2ab7c5d72f1c4cb4abd1cf9",
+        "CMakeLists.txt": "28d0a5ecbfd74cf53d47f5c475b778335ae9b6d079cb4e182db35b223305db71",
+        "tests/core/cred_tests.cpp": "e137b3be3799349b5a268849b48575eb5924214c945be27dd5e12b50caedcb5d",
+        "tests/core/cred_network_view_tests.cpp": "266e108d3223fa5bfd6446b6035b822108707ef585ba235a25cdfe3fca164daf",
+        "tests/core/cred_entity_write_tests.cpp": "507220de76ae12259820f55435465fd0fda7f5856f319a52ea2b5732075ef7f1",
+        "tests/core/cred_ai_bindings_tests.cpp": "c7c980c0b9451a726b4e65ad8a32cdc2f122fa57b25019ddbf0a4bf2e25d0c50",
+        "tests/core/cred_grant_write_tests.cpp": "11b6f20231174a8ab13cf4a4b89635bc9295ad6cb24018bddb92c72f79cc3a18",
+        "tests/core/cred_pipeline_tests.cpp": "1b0c06d422cd5bb5f1d03ba1fc247e8b723fe1d04033f5c67ae9a9aa369416d8",
+        "tests/core/cred_foundation_tests.cpp": "23cf5f235a3b59f21f98f9ae06802077c9d5cb253a3476acceee7e8a10257a55",
+        "tests/fixtures/fake_git.cpp": "1527242d7aa7babf61dd9bc34a8979b20cb61b5f1e01dc7362453a36c620eb3b",
+        "tests/integration/cred_broker_tests.cpp": "1836aafc2c819b68c7c2c6dde4dcf1693e7b912c8382874441050e3e77800663",
+        "tests/integration/cred_broker_cli_tests.cpp": "e6245cfc5d26da6dfe60f51611276c885ce2d0699b9297ea93e27a4efd4db30f",
+        "tests/fixtures/gateway_security_cases.mjs": "4e117ac5035e32d70bfb84eded10888bc380b6b926702d68b5c2f2b73e0cdf09",
+        "tests/integration/gateway_regression_tests.mjs": "6030b4097a70bb1c79de00614655696bc8d5bed35f8efed43fd0080bf0decf40",
+        "tests/ui/cred_ui_tests.cpp": "b9da44c51ef478aded99068066cfc1a9baba70c2a34cf73a37a17c50b51098f6",
+        "tests/ui/ui_dpi_tests.cpp": "ea82f12871bc82c088b18b55e75a4e75185110d1f0156a32dbede7244a05e283",
+        "tests/ui/workspace_contract_tests.cpp": "28694e408cd62a05ff03d6806b18c54021d50f776e2a8bb13e995c8c9720c4b4"
+      }
+    },
+    {
+      "id": "UIFIX03",
+      "kind": "bug-fix",
+      "status": "verified",
+      "reason": "CurrentCredentialFolder 在验证窗口类前把主窗口 user data 当成 FolderViewState；OPT-02 编辑器夹具错误传入主窗口，导致空地址访问。修复窗口类边界、采用真实合成视图并加入反例；测试异常仍以非零退出记录。",
+      "verification": [
+        "Debug目标重新构建通过；OPT-02专项221项通过（exit0）。",
+        "双语ui-smoke通过（exit0）。默认90秒完整UI套件在Round31阶段超时（exit8），该未通过结果保留，不借专项通过标成完整验收。"
+      ],
+      "sources": {
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp": "0e954fabd9e8e8fac2fa4426be88d271e782cac5db87b2a1b50a4f3cb1d65e34",
+        "tests/ui/cred_ui_tests.cpp": "c6de077de5a30a11d6591f9de628a2bb1863cafcb45161c1f93839cb14556b66",
+        "tests/ui/opt02_ui_tests.cpp": "a82fdd9b6706f885ad4976fcdf2682fa527555d4cb6e494c7a12fb5ce4392bf3"
+      }
+    },
+    {
+      "id": "UIFIX04",
+      "kind": "bug-fix",
+      "status": "verified",
+      "reason": "发布版本原来在CLI、CPack与安装器分散且不一致；统一版本源并补齐版本资源。完整UI合并运行104秒超过90秒预算，拆分保留全部断言的feature/layout套件，补显式初始页面与有界剪贴板清理重试。",
+      "verification": [
+        "从最终候选源码完整Release构建成功；三个EXE版本与CLI均为0.0.0-dev.20261126.9。",
+        "14项核心、Broker和Node定向Release CTest全部通过。",
+        "Release cred_ui_tests、cred_ui_feature_tests、cred_ui_locale_tests共3/3通过，分别11.46秒、23.74秒、0.52秒；仍使用90秒时限。",
+        "最终完整合成验收及发行包核验另记本轮发布回执，不用本条专项结果替代。"
+      ],
+      "sources": {
+        "CMakeLists.txt": "39eadc808e8d4799e79d07c66fc0996262f981d8171376ee8244b09a327797c9",
+        "src/pipeline/L0-Pre/L0-Cli.cpp": "8548d232023dd52b8ed79a058940f0af9892fe19327dd0953d9c4c84bd7c7507",
+        "tests/ui/cred_ui_tests.cpp": "2cb80977edb7427e547b10ac01de81aa8df76bd64113393236598d42242930b3",
+        "tests/ui/round31_ui_tests.cpp": "f1b2a432811b135da758ed047df62d47193e800b0a46803c2ff1d1f4c4a0528f"
+      }
+    },
+    {
+      "id": "UIFIX05",
+      "kind": "bug-fix",
+      "status": "verified",
+      "reason": "公开测试夹具不应包含真实私有服务器地址；替换为相同CGNAT类型的合成地址，保留URL/正则和授权断言语义。同时修正CPack分量版本默认值与完整版本不一致，由唯一Windows版本源派生。",
+      "verification": [
+        "完整Release重建exit0。",
+        "四项URL/网络/Git/SSH夹具CTest全部通过，exit0。",
+        "CPack完整版本及major/minor/patch均由同一版本源生成；产品版本仍为0.0.0-dev.20261126.9。"
+      ],
+      "sources": {
+        "CMakeLists.txt": "c4e3c862dc140c37f30f34d262225266230cc3d11b0be0b18a8bcf0197db1dc3",
+        "tests/core/cred_network_view_tests.cpp": "b212385d8a468bd10b1782d58828f398b8e953d60bac0804deb5362b4f94c7b5",
+        "tests/integration/cred_auth_cli_tests.cpp": "3b2092d305b60bdc5146174fe93eeeadefa8b14a73d5ff406c501942d08b9cd3",
+        "tests/integration/cred_git_tests.cpp": "90466c02e8b43373fdb80fa8b2596b3d493bfe2d96b3f87265157ecb7465119c",
+        "tests/integration/cred_ssh_tests.cpp": "8cd8f692dafd14858d9276197711b798ec3899826b4cf1273abaab9fe729f41a"
+      }
+    },
+    {
+      "id": "UIFIX06",
+      "kind": "bug-fix",
+      "status": "verified",
+      "reason": "窗口呈现测试在最大化、隐藏与导航间没有等待窗口状态生效，导致隐藏恢复断言偶发失败；增加有界状态等待与独立前置条件，不修改产品窗口逻辑。",
+      "verification": [
+        "Release目标重建成功。",
+        "cred_window_presentation_tests在原时限内通过，0.70秒；原show-preserves-maximized断言保留并增加非最小化条件。"
+      ],
+      "sources": {
+        "tests/ui/workspace_repaint_tests.cpp": "36374fb1388bbbf1949014d25ecddd1162bbe0cb90a810eb37c01f89f2326421"
+      }
+    },
+    {
+      "id": "UIFIX07",
+      "kind": "bug-fix",
+      "status": "verified",
+      "reason": "窗口测试的依赖状态需跨多个消息泵采样保持稳定，避免仅检测瞬态；增加250ms连续状态要求，保持1秒总上限。提升执行上下文仍有原生窗口呈现差异，不用无证据的产品改动消除差异。",
+      "verification": [
+        "Release测试目标重建exit0。",
+        "普通执行上下文的窗口呈现CTest通过，2.98秒。",
+        "提高权限的原生窗口呈现差异单列为环境限制；最终自动测试按每项必需的执行上下文记录。"
+      ],
+      "sources": {
+        "tests/ui/workspace_repaint_tests.cpp": "d1cacf91969abd548ea217436d9d225cbbacd9cb1058cc6b12cead14a2d5effd"
+      }
+    }
+  ]
+}

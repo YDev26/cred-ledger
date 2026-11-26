@@ -1,0 +1,138 @@
+{
+  "sources": [
+    {
+      "title": "学习流程与审阅方法",
+      "path": "docs/guide/learning.md"
+    },
+    {
+      "title": "项目背景与任务路线",
+      "path": "docs/README.zh-CN.md",
+      "collapsed": true
+    },
+    {
+      "title": "已基本认可：设计阅读入口",
+      "path": "docs/design/CRED-CONFIRMED-DESIGN.md",
+      "collapsed": true
+    },
+    {
+      "title": "已大致审阅：凭证目录契约",
+      "path": "docs/design/data/CRED-FOLDER-CONTRACT-DESIGN.md",
+      "collapsed": true
+    },
+    {
+      "title": "模块地图",
+      "path": "src/INDEX_1.md",
+      "collapsed": true
+    },
+    {
+      "title": "功能、规范与复用对照",
+      "path": "docs/design/engineering/CRED-FUNCTION-REUSE-MAP.md",
+      "collapsed": true
+    },
+    {
+      "title": "逐函数审阅与实际复用",
+      "path": "docs/design/engineering/CRED-FUNCTION-AUDIT.md",
+      "collapsed": true
+    },
+    {
+      "title": "具体职责相似性与复用边界",
+      "path": "docs/design/engineering/CRED-FUNCTION-SIMILARITY.md",
+      "collapsed": true
+    },
+    {
+      "title": "专项复用核对与替换设计",
+      "path": "docs/design/engineering/CRED-REUSE-REPLACEMENT-PLAN.md",
+      "collapsed": true
+    },
+    {
+      "title": "统一复用实施规格",
+      "path": "docs/design/engineering/CRED-REUSE-EXECUTION-SPEC.md",
+      "collapsed": true
+    },
+    {
+      "title": "已大致审阅：JSONL与接口契约",
+      "path": "docs/manuals/CRED-JSONL-CONTRACT-REFERENCE.md",
+      "collapsed": true
+    },
+    {
+      "title": "思想吸收与设计依据",
+      "path": "docs/design/engineering/CRED-DESIGN-REFERENCE-CATALOG.md",
+      "collapsed": true
+    },
+    {
+      "title": "当前状态与未验证范围",
+      "path": "docs/log/STATUS.md",
+      "collapsed": true
+    },
+    {
+      "title": "已大致审阅：权限目录",
+      "path": "docs/manuals/CRED-JSONL-PERMISSIONS-DIRECTORY-1.md",
+      "collapsed": true
+    },
+    {
+      "title": "已大致审阅：配置归属",
+      "path": "docs/design/engineering/CRED-CONFIGURATION-OWNERSHIP.md",
+      "collapsed": true
+    },
+    {
+      "title": "已大致审阅：Broker协议",
+      "path": "docs/design/access/CRED-BROKER-v0.md",
+      "collapsed": true
+    },
+    {
+      "title": "已大致审阅：HTTP RPC",
+      "path": "docs/design/access/CRED-BROKER-HTTP-RPC.md",
+      "collapsed": true
+    },
+    {
+      "title": "已大致审阅：机器接入",
+      "path": "docs/manuals/CRED-AI-INTEGRATION.md",
+      "collapsed": true
+    },
+    {
+      "title": "已大致审阅：中转与Git",
+      "path": "docs/manuals/CRED-JSONL-PROXY-GIT.md",
+      "collapsed": true
+    },
+    {
+      "title": "已大致审阅：开发手册",
+      "path": "docs/manuals/CRED-DEV-MANUAL.md",
+      "collapsed": true
+    },
+    {
+      "title": "已大致审阅：共享工作区",
+      "path": "docs/design/ui/CRED-JSONL-WORKSPACE-DESIGN.md",
+      "collapsed": true
+    },
+    {
+      "title": "已大致审阅：开发空间",
+      "path": "docs/design/engineering/CRED-AI-DESKTOP-PROVISIONING.md",
+      "collapsed": true
+    },
+    {
+      "title": "已大致审阅：Windows分发",
+      "path": "docs/manuals/CRED-WINDOWS-DISTRIBUTION.md",
+      "collapsed": true
+    },
+    {
+      "title": "已大致审阅配套：项目总览",
+      "path": "docs/manuals/CRED-PROJECT-OVERVIEW.md",
+      "collapsed": true
+    },
+    {
+      "title": "已大致审阅配套：中文用户手册",
+      "path": "docs/manuals/CRED-USER-MANUAL.md",
+      "collapsed": true
+    },
+    {
+      "title": "已大致审阅配套：英文快速开始",
+      "path": "docs/manuals/CRED-USER-QUICKSTART.en.md",
+      "collapsed": true
+    },
+    {
+      "title": "已大致审阅配套：运维手册",
+      "path": "docs/manuals/CRED-ADMIN-MANUAL.md",
+      "collapsed": true
+    }
+  ]
+}

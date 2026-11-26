@@ -1,0 +1,2540 @@
+{
+  "reviewer": "events",
+  "inputs": {
+    "docs/guide/function-index.json": "1e23a536c8d57b7aec646472667c16a07087e026991e42eeca7ed9604a6a8ddc",
+    "docs/guide/reuse-complete-review.json": "c5fd054d798bab711d99c4c7c4b32539321bbac836c652ce6aad512b152bd61d"
+  },
+  "method": "展开全部57个源函数完整分支，并沿关键实际调用者/共同宿主核对同步回调、State所有者、取消/保存/销毁、权限和任务顺序。66对窗口候选逐对引用具体两端事件矩阵；不把窗口过程相似等同业务可互换。",
+  "matrices": [
+    {
+      "id": "EV01",
+      "title": "ChangeBus代际分发",
+      "symbolIds": [
+        "src/pipeline/L1-Core/L1-Events.h:38:definition:1778"
+      ],
+      "branches": [
+        {
+          "trigger": "Dispatch入场",
+          "reads": "mutex下listeners弱引用及两个generation原子计数",
+          "writes": "删除过期弱引用，复制监听快照",
+          "lifetime": "锁只包容器复制；回调在锁外",
+          "error": "callback异常逐次吞掉",
+          "common": "共享弱订阅与代际变化通知",
+          "separate": "不能把业务成功当通知已交付"
+        },
+        {
+          "trigger": "每个监听器/种类",
+          "reads": "listener.seen与当前generation",
+          "writes": "先更新seen后callback",
+          "lifetime": "回调中退订以use_count==1中止下一种类",
+          "error": "异常不会回退seen，因此不是可靠重试队列",
+          "common": "缓存刷新可重用当前总线",
+          "separate": "有写入确认/事务重试语义的事件不能替换为此总线"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L1-Core/L1-Events.h",
+          "line": 38,
+          "detail": "已展开完整函数体；cred::ChangeBus::Dispatch：ChangeBus代际分发"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-AuditDialog.cpp",
+          "line": 118,
+          "detail": "订阅Audit只设置pending；WM_DESTROY先退订"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp",
+          "line": 921,
+          "detail": "订阅Folder只置invalidated，真正读发生在UI计时器"
+        }
+      ]
+    },
+    {
+      "id": "EV02",
+      "title": "工作区功能注册表",
+      "symbolIds": [
+        "src/pipeline/L2-Common/L2_3-AppActions.cpp:12:definition:645"
+      ],
+      "branches": [
+        {
+          "trigger": "第一次AppFeatures",
+          "reads": "WorkspaceResource(workspace)逐行JSON",
+          "writes": "解析id/page/command/core/home/collections并验证三组唯一键",
+          "lifetime": "函数static缓存所有结果",
+          "error": "类型/范围/重复/数量非6抛异常",
+          "common": "FeatureForPage/Command与CreateAppActions共用同一表",
+          "separate": "解析表不是业务按钮执行或动态插件注册"
+        },
+        {
+          "trigger": "AppProc创建",
+          "reads": "AppFeatures及LoadUserConfig",
+          "writes": "构建菜单和页面",
+          "lifetime": "配置错误在WM_CREATE被catch并返回-1",
+          "error": "不生成半有效功能表",
+          "common": "共用目录入口",
+          "separate": "不得把配置解析失败降级成猜测功能"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-AppActions.cpp",
+          "line": 12,
+          "detail": "已展开完整函数体；cred::ui::AppFeatures：工作区功能注册表"
+        }
+      ]
+    },
+    {
+      "id": "EV03",
+      "title": "标签绘制子类",
+      "symbolIds": [
+        "src/pipeline/L2-Common/L2_3-UiControls.cpp:91:definition:4285"
+      ],
+      "branches": [
+        {
+          "trigger": "WM_PAINT/PRINTCLIENT",
+          "reads": "当前font、样式、高度、父窗口颜色画刷",
+          "writes": "擦背景并按单行省略/多行换行绘字",
+          "lifetime": "BeginPaint只在WM_PAINT成对EndPaint",
+          "error": "缺父画刷回退SurfaceBrush",
+          "common": "theme文字和颜色底层已共用",
+          "separate": "不能统一为owner-draw按钮的点击状态绘制"
+        },
+        {
+          "trigger": "WM_NCDESTROY",
+          "reads": "子类ID",
+          "writes": "RemoveWindowSubclass",
+          "lifetime": "仅拆子类不delete父State",
+          "error": "其余消息DefSubclassProc",
+          "common": "可共用纯文本测量/画刷调用",
+          "separate": "不能拿窗口Proc替代子控件subclass协议"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-UiControls.cpp",
+          "line": 91,
+          "detail": "已展开完整函数体；cred::ui::controls::<anonymous-namespace>::LabelProc：标签绘制子类"
+        }
+      ]
+    },
+    {
+      "id": "EV04",
+      "title": "共享模态宿主与草稿委派",
+      "symbolIds": [
+        "src/pipeline/L2-Common/L2_3-UiModal.cpp:43:definition:2396",
+        "src/pipeline/L2-Common/L2_3-UiModal.cpp:54:lambda:3263",
+        "src/pipeline/L2-Common/L2_3-UiModal.cpp:136:definition:7585",
+        "src/pipeline/L2-Common/L2_3-WorkspaceUi.cpp:57:definition:4712"
+      ],
+      "branches": [
+        {
+          "trigger": "RunModal创建",
+          "reads": "owner、class、proc、几何、dialog_messages、draft_owner",
+          "writes": "注册类/监视器钳制/创建弹窗或嵌入子层/安装ModalStyleProc",
+          "lifetime": "ModalScroll在RunModal栈；ToolLayer在UI线程控制owner与焦点",
+          "error": "注册/创建失败false；返回true仅运行过窗而非保存成功",
+          "common": "类注册/消息泵/位置钳制/主题为现有公共层",
+          "separate": "业务State拥有者及save成功由调用方决定"
+        },
+        {
+          "trigger": "Host草稿关闭",
+          "reads": "EN_CHANGE/CBN/LBN/LVN通知dirty；已登记class的save/cancel",
+          "writes": "resolving防重入，调用ResolveWorkspaceDraft，再SendMessage同步save",
+          "lifetime": "Dialog草稿owner禁用此路径，防双提示",
+          "error": "save后IsWindow还在即保存失败/拒绝离开",
+          "common": "共享Yes=实际save结果、No=discard、Cancel=stay",
+          "separate": "通知dirty不等于FieldDialog比较JSON草稿；不能互相强替"
+        },
+        {
+          "trigger": "WM_SIZE/DPICHANGED/滚动",
+          "reads": "逻辑内容尺寸、当前页scroll与嵌入panel",
+          "writes": "两次有界布局；水平垂直滚动位置与焦点可见性",
+          "lifetime": "resizing防显示滚动条造成同步重入",
+          "error": "保留不支持滚动时的消息转发",
+          "common": "滚动钳制和焦点可见性可共用",
+          "separate": "单行步长32px/轮72px与字段页28/84并不相同"
+        },
+        {
+          "trigger": "消息泵退出与层收尾",
+          "reads": "GetMessage结果、dialog存活、hidden child集合",
+          "writes": "layer.Close、去嵌入属性、恢复子窗、重新投递WM_QUIT",
+          "lifetime": "ToolLayer析构仅重新启用原本启用的owner并恢复有效焦点",
+          "error": "WM_QUIT必须传外层；GetMessage错误不造业务成功",
+          "common": "该协议应继续单一宿主实现",
+          "separate": "不可把循环退出解释为业务提交或自动终止工作任务"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-UiModal.cpp",
+          "line": 43,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::ModalStyleProc：共享模态宿主与草稿委派"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-UiModal.cpp",
+          "line": 54,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::<lambda>：共享模态宿主与草稿委派"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-UiModal.cpp",
+          "line": 136,
+          "detail": "已展开完整函数体；cred::ui::RunModal：共享模态宿主与草稿委派"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceUi.cpp",
+          "line": 57,
+          "detail": "已展开完整函数体；cred::ui::ResolveWorkspaceDraft：共享模态宿主与草稿委派"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-UiLayers.h",
+          "line": 33,
+          "detail": "ToolLayer保存owner/focus/enabled，析构Close后恢复原启用态；PageLayer候选创建成功才替换旧页"
+        }
+      ]
+    },
+    {
+      "id": "EV05",
+      "title": "后台读取槽的交付与取消",
+      "symbolIds": [
+        "src/pipeline/L2-Common/L2_3-UiReadTask.h:84:definition:3992",
+        "src/pipeline/L2-Common/L2_3-UiReadTask.h:24:definition:895",
+        "src/pipeline/L2-Common/L2_3-UiReadTask.h:60:lambda:2718"
+      ],
+      "branches": [
+        {
+          "trigger": "Start/worker读取",
+          "reads": "按值拥有read闭包、shared Mailbox、ReadWorkers计数",
+          "writes": "Begin限制4；catch read异常为Err；写result/done后End",
+          "lifetime": "线程detach，不捕获HWND/State；每槽Busy直到Take",
+          "error": "线程创建失败归还End；read异常被转换；result move/emplace在该catch外",
+          "common": "文件读取可复用同一邮箱槽",
+          "separate": "不能把Cancel解释为终止线程或自动使Busy=false"
+        },
+        {
+          "trigger": "Cancel/Take",
+          "reads": "共享邮箱mutex",
+          "writes": "cancelled=true并reset result；done后Take释放UI槽",
+          "lifetime": "worker仍持有mailbox可安全结束；Drain仅最终进程退出",
+          "error": "取消后无成功结果；完成前仍Busy",
+          "common": "丢弃异步结果的生命周期公共层已成立",
+          "separate": "进程Start/Stop与文件读取取消不能统一为同一个取消策略"
+        },
+        {
+          "trigger": "泛型异常边界",
+          "reads": "当前T=FolderLoad/FolderReadSnapshot/ProxyObservation/RequestAuditPage",
+          "writes": "结果移动可能影响计数归还",
+          "lifetime": "End无RAII，当前类型无自定义throwing move",
+          "error": "父代理MSVC探针已证明当前四种Result<T>为nothrow move；throwing T反例证明泛型不保证，不能扩展为任意T结论",
+          "common": "可用nothrow约束或RAII worker票据独立设计",
+          "separate": "当前生产四种T移动路径无抛异常证据；未来扩展需nothrow约束或RAII End票据，不称当前崩溃"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-UiReadTask.h",
+          "line": 84,
+          "detail": "已展开完整函数体；cred::ui::ReadTask::Cancel：后台读取槽的交付与取消"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-UiReadTask.h",
+          "line": 24,
+          "detail": "已展开完整函数体；cred::ui::ReadWorkers::End：后台读取槽的交付与取消"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-UiReadTask.h",
+          "line": 60,
+          "detail": "已展开完整函数体；cred::ui::ReadTask::<lambda>：后台读取槽的交付与取消"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp",
+          "line": 801,
+          "detail": "ReloadFolder闭包仅复制路径/source/project；PollReload失败保持旧视图"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-AuditDialog.cpp",
+          "line": 26,
+          "detail": "Refresh复制paths/filters/page；关闭只Cancel"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-AppWindow.cpp",
+          "line": 454,
+          "detail": "OpenFolder复制credentials；PollFolder只在主UI计时器允许交互时收回"
+        },
+        {
+          "file": "tests/integration/reuse_move_traits_probe.cpp",
+          "line": 6,
+          "detail": "父代理MSVC仅编译static_assert已通过：四个现有Result<T>为nothrow move，throwing-move T为反例；不证明全部并发异常安全"
+        }
+      ]
+    },
+    {
+      "id": "EV06",
+      "title": "契约动作分派",
+      "symbolIds": [
+        "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp:33:definition:2675"
+      ],
+      "branches": [
+        {
+          "trigger": "DispatchContractAction",
+          "reads": "control匹配binding、contract.actions白名单command",
+          "writes": "只执行首个非空execute且command已登记的回调",
+          "lifetime": "同步借用binding/State；不保存回调",
+          "error": "找不到或空execute返回false；异常交调用层",
+          "common": "现有公共分派为所有工具复用",
+          "separate": "是否确认/写入/何时关窗留callback，不能由dispatcher默认完成"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp",
+          "line": 33,
+          "detail": "已展开完整函数体；cred::ui::DispatchContractAction：契约动作分派"
+        }
+      ]
+    },
+    {
+      "id": "EV07",
+      "title": "字段编辑器、分步导航与自身草稿",
+      "symbolIds": [
+        "src/pipeline/L2-Common/L2_3-FieldDialog.cpp:428:definition:29429",
+        "src/pipeline/L2-Common/L2_3-FieldDialog.cpp:354:definition:22021",
+        "src/pipeline/L2-Common/L2_3-FieldDialog.cpp:265:definition:16564",
+        "src/pipeline/L2-Common/L2_3-FieldDialog.cpp:334:definition:21115",
+        "src/pipeline/L2-Common/L2_3-FieldDialog.cpp:699:definition:47764"
+      ],
+      "branches": [
+        {
+          "trigger": "ShowFieldDialog/WM_CREATE",
+          "reads": "字段描述、current快照、layout/source与可选guide",
+          "writes": "复制draft/initial/source，创建控件和自定义tab子类",
+          "lifetime": "FieldDialogState在ShowFieldDialog栈；子窗只借用",
+          "error": "无效guide或只读guide拒绝；RunModal失败false",
+          "common": "单一字段控件/转换/布局已共用",
+          "separate": "布尔返回state.success而非RunModal是否运行"
+        },
+        {
+          "trigger": "StepError/ShowStep/Next/Back",
+          "reads": "步骤field集合与required、candidate JSON",
+          "writes": "step.validate先于required；Next读草稿后单步校验，最终重验0..current；Back保存可读值并回退",
+          "lifetime": "返回/前进不写业务；ShowStep重置scroll并重建分组/焦点",
+          "error": "步错误留本窗；之前步失败切回该步；校验不吞异常",
+          "common": "共享分步壳和类型转换",
+          "separate": "不同领域step.validate、默认选项、最终save不得合并"
+        },
+        {
+          "trigger": "类型切换/引用/重复字段",
+          "reads": "ReadDraft、旧draft、type_view与references",
+          "writes": "重排groups不清隐含值；显式选稳定ID；新增/移除字段先校验许可",
+          "lifetime": "building抑制控件更新重入；source快照在模态期拥有",
+          "error": "坏转换不提交；只读/必填限制不可绕过",
+          "common": "字段匹配与引用查询继续单一实现",
+          "separate": "链接打开、秘密显示/复制带各自审计副作用，不能合成普通SetText"
+        },
+        {
+          "trigger": "保存/关闭",
+          "reads": "ReadDraft结果、required、save_callback、confirm_dirty_close",
+          "writes": "校验成功且callback无错才写result/success并Destroy；关闭比较initial",
+          "lifetime": "ModalDraftOwner::Dialog避免宿主重复确认；嵌套reference查看同ToolLayer",
+          "error": "callback有错仅反馈不关；非最后步关闭专用放弃确认",
+          "common": "可复用现有草稿所有者协议",
+          "separate": "关闭确认语义不同于Host按通知dirty；只读页不产生保存"
+        },
+        {
+          "trigger": "Tab/滚动",
+          "reads": "可见enabled字段/按钮、分组row_top、当前scroll",
+          "writes": "Tab按领域顺序导航并滚入视口；轮84/行28；DPI缩放位置",
+          "lifetime": "FieldTabProc是控件子类，FieldProc是owner，销毁分别拆除",
+          "error": "不可将DefSubclassProc协议当DefWindowProc",
+          "common": "可抽纯粹滚动目标计算",
+          "separate": "Tab特殊组顺序与详情宿主26/78步长不相等"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp",
+          "line": 428,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::FieldProc：字段编辑器、分步导航与自身草稿"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp",
+          "line": 354,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::ShowStep：字段编辑器、分步导航与自身草稿"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp",
+          "line": 265,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::FieldTabProc：字段编辑器、分步导航与自身草稿"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp",
+          "line": 334,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::StepError：字段编辑器、分步导航与自身草稿"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp",
+          "line": 699,
+          "detail": "已展开完整函数体；cred::ui::ShowFieldDialog：字段编辑器、分步导航与自身草稿"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp",
+          "line": 309,
+          "detail": "ReadDraft跳过非当前步骤/折叠advanced和readonly；未选enum删字段，不猜首选"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_4-GatewayEditor.cpp",
+          "line": 74,
+          "detail": "Guided组装领域步骤后调用共享ShowFieldDialog"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp",
+          "line": 261,
+          "detail": "Edit调用ShowFieldDialog，save lambda由领域控制CAS和应用后只读"
+        }
+      ]
+    },
+    {
+      "id": "EV08",
+      "title": "审计窗口读取/筛选/退出",
+      "symbolIds": [
+        "src/pipeline/L2-Common/L2_3-AuditDialog.cpp:85:definition:6723"
+      ],
+      "branches": [
+        {
+          "trigger": "创建/75ms计时器",
+          "reads": "Audit事件订阅、paths/filters/page",
+          "writes": "订阅只置pending；Refresh复制输入到ReadTask；Poll回收",
+          "lifetime": "State在ShowRequestAuditDialog栈，后台不借用State",
+          "error": "繁忙合并pending；旧筛选结果被丢弃后重读",
+          "common": "共享ReadTask/RecordList/RunModal",
+          "separate": "不应把审计页计时器等同权限页60秒内存过期筛选"
+        },
+        {
+          "trigger": "导出/关闭",
+          "reads": "已显示rendered页与导出目标快照",
+          "writes": "确认后save_request_audit_export保护源；关闭KillTimer、退订、Cancel",
+          "lifetime": "取消只丢结果不join；导出仅元数据",
+          "error": "导出不覆盖源及别名；错误留页",
+          "common": "导出前确认/失败保留可抽用例协议",
+          "separate": "不可从尚在读的任务或未经清洗原始JSON导出"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-AuditDialog.cpp",
+          "line": 85,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::Proc：审计窗口读取/筛选/退出"
+        }
+      ]
+    },
+    {
+      "id": "EV09",
+      "title": "历史还原窗口",
+      "symbolIds": [
+        "src/pipeline/L3_1-Credentials/L4_1_3-HistoryDialog.cpp:25:definition:796"
+      ],
+      "branches": [
+        {
+          "trigger": "创建/选中",
+          "reads": "file.all_rows及key；SelectedRecord返回原历史索引",
+          "writes": "FileFieldValue构造历史表",
+          "lifetime": "State栈借用file、期间父窗模态不可替换快照",
+          "error": "无有效选择不写",
+          "common": "现有RecordList与RunModal已共享",
+          "separate": "历史选择语义不等同当前快照列表"
+        },
+        {
+          "trigger": "Restore/close",
+          "reads": "原始row/contract/folder",
+          "writes": "明确确认→append_restore→PostMessage父reload→Destroy",
+          "lifetime": "非自有State不delete；只清GWLP_USERDATA",
+          "error": "append失败显示错误且保留选中窗",
+          "common": "共享底层revision writer",
+          "separate": "不可替换为AI binding保存或直接改旧JSONL"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-HistoryDialog.cpp",
+          "line": 25,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::HistoryProc：历史还原窗口"
+        }
+      ]
+    },
+    {
+      "id": "EV10",
+      "title": "敏感原文只读窗口",
+      "symbolIds": [
+        "src/pipeline/L3_1-Credentials/L4_1_3-RawDialog.cpp:24:definition:680"
+      ],
+      "branches": [
+        {
+          "trigger": "创建/尺寸",
+          "reads": "State.text及sensitive/warning",
+          "writes": "只读Edit显示明文；布局不改数据",
+          "lifetime": "State栈拥有text，HWND借用",
+          "error": "说明明确只清本地副本",
+          "common": "可共享只读文字控件布局",
+          "separate": "显示明文不是普通metadata列表"
+        },
+        {
+          "trigger": "任意确认键/close/destroy",
+          "reads": "敏感标记和text实际size",
+          "writes": "Destroy后仅sensitive分支SecureZeroMemory自有text",
+          "lifetime": "先清文字再解除指针；不delete栈State",
+          "error": "不保证系统/控件全部副本已清",
+          "common": "可以复用明确owner清零scope",
+          "separate": "不能用普通读窗Close替换以致遗漏擦除"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-RawDialog.cpp",
+          "line": 24,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::RawProc：敏感原文只读窗口"
+        }
+      ]
+    },
+    {
+      "id": "EV11",
+      "title": "授权范围草稿窗口",
+      "symbolIds": [
+        "src/pipeline/L3_2-Permissions/L4_2_3-GrantScopeDialog.cpp:157:definition:8710"
+      ],
+      "branches": [
+        {
+          "trigger": "创建/变化",
+          "reads": "draft/ceiling/route、动作和操作选项",
+          "writes": "checkbox和模型输入只改控件/预览文字",
+          "lifetime": "指针借用父state，模态同步",
+          "error": "非法模型提示但不写事件",
+          "common": "字段控件/列表读取可共享",
+          "separate": "动作/操作/模型三种子集不等于简单字符串相等"
+        },
+        {
+          "trigger": "ApplyScope/close",
+          "reads": "当前勾选集合+模型",
+          "writes": "复制draft→grant_scope_subset→route scope→写回draft/accepted→Destroy",
+          "lifetime": "更新只是父草稿，未签发磁盘grant",
+          "error": "有限models清空是放宽须拒绝；失败留窗",
+          "common": "已有公共scope检验可复用",
+          "separate": "不能替代PermissionForms提交writer或RouteRequirement无授权元数据"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-GrantScopeDialog.cpp",
+          "line": 157,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::Proc：授权范围草稿窗口"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-GrantScopeDialog.cpp",
+          "line": 128,
+          "detail": "ApplyScope先校验ceiling/route再写*draft；Close仅Destroy不改accepted"
+        }
+      ]
+    },
+    {
+      "id": "EV12",
+      "title": "授权主体导航窗口",
+      "symbolIds": [
+        "src/pipeline/L3_2-Permissions/L4_2_3-IssuanceNavigation.cpp:18:definition:954"
+      ],
+      "branches": [
+        {
+          "trigger": "创建/选择",
+          "reads": "两个subject类型",
+          "writes": "默认未选禁用Continue；选0/1才启用",
+          "lifetime": "State栈，只有确认才设置enum",
+          "error": "非法index拒绝，不沿用前选择",
+          "common": "可共享显式selection控件",
+          "separate": "不是授予权限、保存配置或执行Git"
+        },
+        {
+          "trigger": "IDOK/Cancel",
+          "reads": "当前index",
+          "writes": "确认写subject并Destroy；取消不改None",
+          "lifetime": "调用者NewAuthorization随后清AI旧草稿",
+          "error": "不默认猜主体",
+          "common": "现有RunModal覆盖窗口壳",
+          "separate": "整个Proc不能替代有写入副作用的表单"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-IssuanceNavigation.cpp",
+          "line": 18,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::Proc：授权主体导航窗口"
+        }
+      ]
+    },
+    {
+      "id": "EV13",
+      "title": "权限主工具窗",
+      "symbolIds": [
+        "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp:592:definition:38107"
+      ],
+      "branches": [
+        {
+          "trigger": "创建/60s计时器",
+          "reads": "绑定/授权存储、筛选和选中CAS快照",
+          "writes": "Reload一次；计时器仅RenderGrants/Buttons不重读",
+          "lifetime": "State栈；timer仅可交互且非DPI更新运行",
+          "error": "选中过期移出组只提示，保留审阅快照",
+          "common": "共用ContractActions与RecordList",
+          "separate": "不能套审计页pending-read或runtime启动轮询"
+        },
+        {
+          "trigger": "选择/范围/签发",
+          "reads": "Candidate/Binding稳定关联、authority/epoch/issuer",
+          "writes": "切候选清scope；Issue确认后revalidate_ai_permission→issue_reviewed_permission",
+          "lifetime": "同步回调只借用state；不删除原授权历史",
+          "error": "expiry必须有效且续期延长；CAS/重验失败留窗",
+          "common": "现有GrantUseCase共用确认后写入链",
+          "separate": "人类授权与AI绑定重验不同，不能合并成一键save"
+        },
+        {
+          "trigger": "缩限/撤销/补充资料",
+          "reads": "明确授权ID和模型上限",
+          "writes": "缩限确认后旧撤销+新签发；备注只写presentation；撤销追加事件",
+          "lifetime": "模型编辑cancel无写；完成Report刷新",
+          "error": "有限模型不能清空扩大；原grant不可原地覆盖",
+          "common": "低层锁/事件验证/追加已共用",
+          "separate": "UI计时器、备注保存、grant写入三路分开"
+        },
+        {
+          "trigger": "WM_CLOSE/NCDESTROY",
+          "reads": "借用state",
+          "writes": "Destroy；KillTimer与清GWLP",
+          "lifetime": "State和tips由调用栈收尾",
+          "error": "不自动发revoke/stop",
+          "common": "主题默认来自RunModal",
+          "separate": "关闭权限窗不能代表撤销权限"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp",
+          "line": 592,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::Proc：权限主工具窗"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp",
+          "line": 367,
+          "detail": "IssueGrant确认之后才重验绑定和分区CAS；HumanGrant重新载入当前目录"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp",
+          "line": 477,
+          "detail": "NarrowModels保留过期时间并单独调用narrow_grant_models，不借用普通save"
+        }
+      ]
+    },
+    {
+      "id": "EV14",
+      "title": "人类授权与模型表单",
+      "symbolIds": [
+        "src/pipeline/L3_2-Permissions/L4_2_3-PermissionForms.cpp:115:definition:7386",
+        "src/pipeline/L3_2-Permissions/L4_2_3-PermissionForms.cpp:174:definition:11841"
+      ],
+      "branches": [
+        {
+          "trigger": "创建/列表与文字联动",
+          "reads": "model_only、ceiling或人/设备/资源目录",
+          "writes": "同步checkbox/text时用syncing抑制重入；预览不写grant",
+          "lifetime": "State栈；load指针仅模态期有效",
+          "error": "不能用未选首项代替显式有效目录对象",
+          "common": "已有ContractField与duration公共模块",
+          "separate": "模式不同只共享字段/标签壳，不共用授权规则"
+        },
+        {
+          "trigger": "Accept",
+          "reads": "Tokens模型、选中合法索引、Expiry",
+          "writes": "model_only校验ceiling；human设置scope/time并validate_human_grant；submit无错后accepted",
+          "lifetime": "submit可能writer且借用父上下文",
+          "error": "重复/越界/过期/提交错都留输入；permanent另确认",
+          "common": "成功callback才关闭为可重用协议",
+          "separate": "human不能套AI绑定，模型选择不等同写事件"
+        },
+        {
+          "trigger": "关闭",
+          "reads": "close/cancel",
+          "writes": "仅Destroy",
+          "lifetime": "没有文件写入的默认关闭",
+          "error": "宿主可负责已登记dirty确认",
+          "common": "可复用RunModal",
+          "separate": "保存和取消返回必须看accepted，不看窗运行成功"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionForms.cpp",
+          "line": 115,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::Accept：人类授权与模型表单"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionForms.cpp",
+          "line": 174,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::Proc：人类授权与模型表单"
+        }
+      ]
+    },
+    {
+      "id": "EV15",
+      "title": "路由需求元数据窗口",
+      "symbolIds": [
+        "src/pipeline/L3_2-Permissions/L4_2_3-RouteRequirementDialog.cpp:30:definition:2058"
+      ],
+      "branches": [
+        {
+          "trigger": "创建/应用",
+          "reads": "prefix/subject/run/node/credential/models",
+          "writes": "从控件构造RouteRequirement；全空可清需求，非空须完整valid_route_requirement",
+          "lifetime": "只提交State.draft和accepted",
+          "error": "半填拒绝提示；不读secret或token",
+          "common": "标量输入可共享控件",
+          "separate": "需求metadata不是实际授权通过"
+        },
+        {
+          "trigger": "关闭",
+          "reads": "state栈",
+          "writes": "Cancel/Close仅Destroy",
+          "lifetime": "无后台/计时器/自有对象删除",
+          "error": "不自动保存旧draft",
+          "common": "共享ModalDraftOwner Host确认",
+          "separate": "不能复用模型scope审批的提交规则"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-RouteRequirementDialog.cpp",
+          "line": 30,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::Proc：路由需求元数据窗口"
+        }
+      ]
+    },
+    {
+      "id": "EV16",
+      "title": "Git预览应用工具窗",
+      "symbolIds": [
+        "src/pipeline/L3_4-Git/L4_4_3-GitHelperUi.cpp:103:definition:7251"
+      ],
+      "branches": [
+        {
+          "trigger": "创建/初始action",
+          "reads": "file/id及action参数",
+          "writes": "Read重载配置；PostMessage初始动作等待创建完成",
+          "lifetime": "State栈；依赖回调只同步借用row",
+          "error": "不存在/远端设备报错，不展示secret",
+          "common": "共享ContractActions与RunModal",
+          "separate": "初始Preview/Apply/Remove仍走显式确认用例"
+        },
+        {
+          "trigger": "预览/安装/卸载",
+          "reads": "当前配置完整row、device、URL及现有helper",
+          "writes": "预览Build；安装确认/冲突确认→install；卸载可清folder/key按URL",
+          "lifetime": "每个build/apply/remove回调SameConfig重新读取",
+          "error": "配置变化git_config_changed，不沿用旧审阅",
+          "common": "GitUseCase已被UI/CLI共用",
+          "separate": "preview只读与external git write不能压成任意execute"
+        },
+        {
+          "trigger": "close",
+          "reads": "close/cancel",
+          "writes": "Destroy清GWLP",
+          "lifetime": "无自有后台worker；State栈收尾",
+          "error": "取消用例不写配置",
+          "common": "窗口定位/主题已共有",
+          "separate": "不可附加代理Stop或workspace注销"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_4-Git/L4_4_3-GitHelperUi.cpp",
+          "line": 103,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::Proc：Git预览应用工具窗"
+        },
+        {
+          "file": "src/pipeline/L3_4-Git/L4_4_3-GitHelperUi.cpp",
+          "line": 56,
+          "detail": "Dependencies每个实际阶段重查SameConfig；Install/Uninstall确认由GitUseCase调用"
+        }
+      ]
+    },
+    {
+      "id": "EV17",
+      "title": "偏好子页面",
+      "symbolIds": [
+        "src/pipeline/L3_5-Preferences/L4_5_2-UserSettingsPage.cpp:72:definition:5853"
+      ],
+      "branches": [
+        {
+          "trigger": "WM_CREATE",
+          "reads": "WorkspaceSession指针",
+          "writes": "new State；创建列表和契约动作",
+          "lifetime": "这是页面自有heap State，非模态栈借用",
+          "error": "解析/保存由UserConfig流程负责",
+          "common": "可复用CreateWorkspacePage主题",
+          "separate": "和Route/Permission栈State不可用相同delete清理"
+        },
+        {
+          "trigger": "选择/动作/NCDESTROY",
+          "reads": "选中偏好key与session",
+          "writes": "显示详情；分派SettingsActions；最终delete State清GWLP",
+          "lifetime": "无轮询也不持有最终session",
+          "error": "配置保存冲突由回调返回",
+          "common": "已有通用字段编辑器",
+          "separate": "不能把关页当所有偏好保存成功"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_5-Preferences/L4_5_2-UserSettingsPage.cpp",
+          "line": 72,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::Proc：偏好子页面"
+        }
+      ]
+    },
+    {
+      "id": "EV18",
+      "title": "首次配置向导",
+      "symbolIds": [
+        "src/pipeline/L5-Workspace/L5-InitializationGuide.cpp:75:definition:5685",
+        "src/pipeline/L5-Workspace/L5-InitializationGuide.cpp:139:definition:11193"
+      ],
+      "branches": [
+        {
+          "trigger": "Show/创建/选择",
+          "reads": "明确folder/choose回调与valid个人来源",
+          "writes": "State栈；创建/选择/体验/跳过四路结果分开",
+          "lifetime": "RunModal结束才返回GuideResult",
+          "error": "模板路径不能当个人目录；未选不猜",
+          "common": "共享RunModal与picker",
+          "separate": "入口导航不同于普通记录编辑，不直接授予账号权限"
+        },
+        {
+          "trigger": "Action/creation",
+          "reads": "progress/workspace/current",
+          "writes": "步骤受progress钳制；最后CanCreateWorkspace+CreateCredentialFolder；既有目录路径与demo不同",
+          "lifetime": "不会在中间步骤写结果完成状态",
+          "error": "创建失败重置progress并保留错误，不报告completed",
+          "common": "创建底层可复用已有seed流程",
+          "separate": "不可把选择既有目录/跳过/体验当完成创建"
+        },
+        {
+          "trigger": "close/ApplyGuide",
+          "reads": "result仅feature有效才应用",
+          "writes": "Close返回默认；父级ApplyGuide准备RunWorkspaces后设置来源",
+          "lifetime": "向导自身不切主app会话",
+          "error": "Apply失败保持未完成记录",
+          "common": "明确结果类型可共享导航协议",
+          "separate": "不能用bool accepted丢失demo/skipped/existing区分"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L5-Workspace/L5-InitializationGuide.cpp",
+          "line": 75,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::Proc：首次配置向导"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-InitializationGuide.cpp",
+          "line": 139,
+          "detail": "已展开完整函数体；cred::ui::ShowInitializationGuide：首次配置向导"
+        }
+      ]
+    },
+    {
+      "id": "EV19",
+      "title": "ServiceAPI语法策略与输入编辑",
+      "symbolIds": [
+        "src/pipeline/L3_3-Proxy/L4_3_1-ServiceApi.cpp:325:definition:12654",
+        "src/pipeline/L3_3-Proxy/L4_3_1-ServiceApi.cpp:538:definition:21746",
+        "src/pipeline/L3_3-Proxy/L4_3_4-ServiceApiDialog.cpp:217:definition:9166",
+        "src/pipeline/L3_3-Proxy/L4_3_4-ServiceApiDialog.cpp:133:definition:4980",
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp:262:definition:13724"
+      ],
+      "branches": [
+        {
+          "trigger": "BuildServiceApi",
+          "reads": "endpoint索引与ContractField控件",
+          "writes": "只组api JSON，要求正整数/方法/路径，默认private=false",
+          "lifetime": "临时api失败可能部分构造，调用者不能当成功",
+          "error": "转换/必填错返回false+error",
+          "common": "字段类型转换已共享",
+          "separate": "不是完整URL/认证/headers策略验证器"
+        },
+        {
+          "trigger": "load/parse_service_api",
+          "reads": "service active、唯一endpoint、HTTPS host/path及auth",
+          "writes": "load输出策略，限制methods/path/headers，预算钳到1MiB/16MiB/300s；parse包装临时单行folder",
+          "lifetime": "返回policy拥有值；load不写磁盘且不请求网络",
+          "error": "缺服务/endpoint/私网/非法认证各保留code；部分value类型错误可能抛",
+          "common": "parse已委托load，UI不应再建第二套安全validator",
+          "separate": "policy解析与控件组装上下游，不应直接相互替换"
+        },
+        {
+          "trigger": "ServiceApiProc Validate/Save",
+          "reads": "candidate=service副本+api",
+          "writes": "两者共用parse_service_api；Validate只提示；Save callback无错才result/success/Destroy",
+          "lifetime": "State借用current；CommandServiceApi复制当前row与预期rev",
+          "error": "UpsertService失败留窗；cancel不写",
+          "common": "校验可直接复用已有parser",
+          "separate": "固定安全默认与原有效配置编辑的差异需显式保留"
+        },
+        {
+          "trigger": "创建/close",
+          "reads": "旧api或安全默认与HTTPS endpoints",
+          "writes": "应用Preset不写；无endpoint禁Save/Preset；Close只Destroy",
+          "lifetime": "RunModal Host可处理dirty；不自动发网络",
+          "error": "不吞领域校验错误",
+          "common": "模态壳/字段控件共有",
+          "separate": "不能把参数变化当保存或API连通成功"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_1-ServiceApi.cpp",
+          "line": 325,
+          "detail": "已展开完整函数体；cred::load_service_api：ServiceAPI语法策略与输入编辑"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_1-ServiceApi.cpp",
+          "line": 538,
+          "detail": "已展开完整函数体；cred::parse_service_api：ServiceAPI语法策略与输入编辑"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_4-ServiceApiDialog.cpp",
+          "line": 217,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::ServiceApiProc：ServiceAPI语法策略与输入编辑"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_4-ServiceApiDialog.cpp",
+          "line": 133,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::BuildServiceApi：ServiceAPI语法策略与输入编辑"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp",
+          "line": 262,
+          "detail": "已展开完整函数体；cred::ui::folder::CommandServiceApi：ServiceAPI语法策略与输入编辑"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp",
+          "line": 262,
+          "detail": "CommandServiceApi把expected_rev及backup传UpsertService；编辑成功后按file/key重载"
+        }
+      ]
+    },
+    {
+      "id": "EV20",
+      "title": "网络只读概览工具",
+      "symbolIds": [
+        "src/pipeline/L3_1-Credentials/L4_1_3-NetworkDialog.cpp:164:definition:6753",
+        "src/pipeline/L3_1-Credentials/L4_1_3-NetworkDialog.cpp:365:definition:17659"
+      ],
+      "branches": [
+        {
+          "trigger": "Show/创建/筛选",
+          "reads": "row的network_endpoints/overview快照",
+          "writes": "建立Hostname/domains/list/filter；NetworkPopulate不写来源",
+          "lifetime": "State在ShowNetworkDialog栈；非所有者不能释放row外对象",
+          "error": "invalid selection只禁用动作",
+          "common": "RecordList/RunModal/picker共有",
+          "separate": "endpoint字段及搜索语义不是历史修订"
+        },
+        {
+          "trigger": "复制/打开/关闭",
+          "reads": "所选endpoint与安全URL",
+          "writes": "复制经clipboard工具；Open经NetworkOpen；展开只布局",
+          "lifetime": "关闭仅清GWLP，非secret buffer清零窗口",
+          "error": "URL动作必须保留SafeSshHost/web检查",
+          "common": "复制写剪贴板属于明确动作",
+          "separate": "不可换为raw文本显示以致忽略允许的open/metadata"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-NetworkDialog.cpp",
+          "line": 164,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::NetworkProc：网络只读概览工具"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-NetworkDialog.cpp",
+          "line": 365,
+          "detail": "已展开完整函数体；cred::ui::ShowNetworkDialog：网络只读概览工具"
+        }
+      ]
+    },
+    {
+      "id": "EV21",
+      "title": "单事件与双事件授权交易",
+      "symbolIds": [
+        "src/pipeline/L3_2-Permissions/L4_2_2-GrantWrite.cpp:262:definition:8923",
+        "src/pipeline/L3_2-Permissions/L4_2_2-GrantWrite.cpp:440:definition:16868"
+      ],
+      "branches": [
+        {
+          "trigger": "WriteGrantEvent",
+          "reads": "grants路径、options tail CAS、issue或revoke",
+          "writes": "锁→读原字节/store→CAS→construct one event→candidate重载和事件验证→Finish",
+          "lifetime": "锁包完整读校验提交；temporary candidate不代表正式写入",
+          "error": "缺失revoke拒绝；重复/已撤销冲突；schema和usage保留码",
+          "common": "ReadRaw/BuildCandidate/ValidateCandidate/Finish已共有",
+          "separate": "单事件语义不等于模型收窄双事件交易"
+        },
+        {
+          "trigger": "narrow_grant_models",
+          "reads": "模型非空/范围、旧授权和新的两个ID",
+          "writes": "目录WritePartition或单file锁；检查有效/AI敏感action；revoke+issue构造后一次Finish",
+          "lifetime": "旧过期和未来not_before保留；双事件不可拆两次commit",
+          "error": "不把清空扩大、不延续高权限AI grant；检查替代ID",
+          "common": "可以共享事务资源壳，但事件验证和准备仍领域",
+          "separate": "不可以调用两次WriteGrantEvent导致半完成；错误及CAS范围不改"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_2-GrantWrite.cpp",
+          "line": 262,
+          "detail": "已展开完整函数体；cred::<anonymous-namespace>::WriteGrantEvent：单事件与双事件授权交易"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_2-GrantWrite.cpp",
+          "line": 440,
+          "detail": "已展开完整函数体；cred::narrow_grant_models：单事件与双事件授权交易"
+        }
+      ]
+    },
+    {
+      "id": "EV22",
+      "title": "代理运行意图与串行轮询",
+      "symbolIds": [
+        "src/pipeline/L3_3-Proxy/L4_3_3-ProxyRuntime.cpp:83:definition:5608",
+        "src/pipeline/L3_3-Proxy/L4_3_3-ProxyRuntime.cpp:58:definition:3547",
+        "src/pipeline/L3_3-Proxy/L4_3_3-ProxyRuntime.cpp:77:definition:5101"
+      ],
+      "branches": [
+        {
+          "trigger": "StartSelected",
+          "reads": "Selected实例known/running/busy/start_requested",
+          "writes": "未知先Status再标start_requested；known才Start",
+          "lifetime": "按配置独立实例；不等同全部代理启动",
+          "error": "无实例config_required，worker_busy不猜stopped",
+          "common": "纯ProxyState与controller已分层",
+          "separate": "和Workspace账号ON/窗口ON双状态不能互换"
+        },
+        {
+          "trigger": "ConfigureStartup/Tick",
+          "reads": "startup_requested/close/start/stop意图和三任务Busy",
+          "writes": "先收观察、再序列化startup→close→start→周期command",
+          "lifetime": "关闭中等待已派发启动完成，再停止owned实例",
+          "error": "未知状态启动失败给notice；不对外部未owned代理停机",
+          "common": "可抽显式队列状态原语",
+          "separate": "新公共层必须保存当前派发顺序和不自动无限重试"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_3-ProxyRuntime.cpp",
+          "line": 83,
+          "detail": "已展开完整函数体；cred::ui::ProxyRuntime::Tick：代理运行意图与串行轮询"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_3-ProxyRuntime.cpp",
+          "line": 58,
+          "detail": "已展开完整函数体；cred::ui::ProxyRuntime::StartSelected：代理运行意图与串行轮询"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_3-ProxyRuntime.cpp",
+          "line": 77,
+          "detail": "已展开完整函数体；cred::ui::ProxyRuntime::ConfigureStartup：代理运行意图与串行轮询"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_3-ProxyRuntime.cpp",
+          "line": 43,
+          "detail": "Begin先proxy_command_allowed，状态已begin；失败reject；成功仅标dispatched不假定运行"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_3-GatewayController.cpp",
+          "line": 45,
+          "detail": "Gateway析构/20秒超时可Terminate控制脚本；Workspace控制器仅解除观察且Apply不限时"
+        }
+      ]
+    },
+    {
+      "id": "EV23",
+      "title": "代理工具窗与配置保存",
+      "symbolIds": [
+        "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.cpp:239:definition:17686",
+        "src/pipeline/L3_3-Proxy/L4_3_4-GatewayEditor.cpp:123:definition:9490"
+      ],
+      "branches": [
+        {
+          "trigger": "GatewayProc创建/100ms轮询",
+          "reads": "runtime是否提供、controller Busy",
+          "writes": "runtime模式RenderStatus，独立模式Poll；contract action通用分派",
+          "lifetime": "State栈借用runtime/controller，NCDESTROY仅KillTimer/clear",
+          "error": "Busy时拒绝普通Close和编辑；不delete会话runtime",
+          "common": "共享RunModal和ContractActions",
+          "separate": "权限窗时间过滤与此实际运行状态轮询不同"
+        },
+        {
+          "trigger": "配置保存",
+          "reads": "id、validate_gateway_config、原行CAS",
+          "writes": "save_config_record成功后仅标running实例pending_restart",
+          "lifetime": "保存与启停分开；不会自动重启",
+          "error": "失败返回error，调用者保留草稿",
+          "common": "已共享持锁配置writer",
+          "separate": "不能用普通bool save遗漏pending_restart、one_proxy_per_file"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.cpp",
+          "line": 239,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::Proc：代理工具窗与配置保存"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_4-GatewayEditor.cpp",
+          "line": 123,
+          "detail": "已展开完整函数体；cred::ui::SaveGatewayWorkspaceRecord：代理工具窗与配置保存"
+        }
+      ]
+    },
+    {
+      "id": "EV24",
+      "title": "开发空间旧工具与原生页面",
+      "symbolIds": [
+        "src/pipeline/L3_6-Isolation/L4_6_1-IsolationSetup.cpp:106:definition:7167",
+        "src/pipeline/L3_6-Isolation/L4_6_1-IsolationSetup.cpp:121:definition:8191",
+        "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp:334:definition:25206",
+        "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp:421:definition:31653"
+      ],
+      "branches": [
+        {
+          "trigger": "DevelopmentProc/BeginDevelopment",
+          "reads": "选中manifest、setup、controller result",
+          "writes": "setup启动Plan后允许Apply；runtime根据能力Start/Close；轮询完成后3秒再读",
+          "lifetime": "旧工具State栈，关闭只KillTimer；不等脚本",
+          "error": "manifest不存在/重解析设置unknown；busy禁止第二工作",
+          "common": "Controller已有统一入口",
+          "separate": "和代理Busy阻止关窗不同：此工具关闭可以解除观察"
+        },
+        {
+          "trigger": "ModuleProc/OperationDone",
+          "reads": "selected/operation_id/plan_id/plan_rev、双状态",
+          "writes": "结果选择漂移丢弃非Apply；Apply回定位原对象；Plan成功记rev；Apply成功SaveRow收据",
+          "lifetime": "页面State heap自有，WM_DESTROY delete；Apply运行时kWorkspaceLeave拒绝离开",
+          "error": "异常/非0/错code不能标applied；保存收据失败保留issue",
+          "common": "共用Result解释/字段控件可复用",
+          "separate": "Plan/Apply/Account/Window是不同副作用和确认边界，不能合成start/stop"
+        },
+        {
+          "trigger": "账号→窗口及结束",
+          "reads": "账号signed_in、manifest合法、start_window_after_account",
+          "writes": "仅AccountStart成功后再发WindowStart；AccountStop前列受影响窗口确认",
+          "lifetime": "页面销毁不杀外部工作；controller析构只CloseHandle",
+          "error": "未确认能力或manifest拒绝，unknown不当OFF",
+          "common": "可以共享显式意图序列器概念",
+          "separate": "不能套ProxyRuntime自动StopOnExit；system Apply不可被超时Terminate"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-IsolationSetup.cpp",
+          "line": 106,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::BeginDevelopment：开发空间旧工具与原生页面"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-IsolationSetup.cpp",
+          "line": 121,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::DevelopmentProc：开发空间旧工具与原生页面"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp",
+          "line": 334,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::OperationDone：开发空间旧工具与原生页面"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp",
+          "line": 421,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::Proc：开发空间旧工具与原生页面"
+        }
+      ]
+    },
+    {
+      "id": "EV25",
+      "title": "主应用会话装配及入口",
+      "symbolIds": [
+        "src/pipeline/L5-Workspace/L5-AppWindow.cpp:549:definition:37095",
+        "src/pipeline/L5-Workspace/L5-AppWindow.cpp:490:definition:32484",
+        "src/pipeline/L5-Workspace/L5-AppWindow.cpp:512:definition:34399",
+        "src/pipeline/L5-Workspace/L5-AppWindow.cpp:99:definition:5354",
+        "src/pipeline/L5-Workspace/L5-AppWindow.cpp:344:definition:23448"
+      ],
+      "branches": [
+        {
+          "trigger": "创建/首次向导",
+          "reads": "AppFeatures/UserConfig/启动来源",
+          "writes": "new AppState、注册对外借用props、菜单/页面/75mstimer；ApplyGuide先准备目录再切来源",
+          "lifetime": "配置异常delete并WM_CREATE=-1；最终NCDESTROY去props/delete",
+          "error": "失败保留来源/未完成；demo/existing/skip不同",
+          "common": "目录准备和功能描述已有单一来源",
+          "separate": "不能以初始化成功代表账号/ACL/provider验收"
+        },
+        {
+          "trigger": "导航/引用/粘贴/动作",
+          "reads": "CanLeave:owner启用、ToolLayer深度、页面kWorkspaceLeave及剪贴板清理",
+          "writes": "同步复制跨窗request，限定reference可跨到已选凭证源；OpenTool按领域ID调用",
+          "lifetime": "PostMessage只传值命令，含指针request用SendMessage同步借用",
+          "error": "不允许跳到未授权来源；编辑运行时拒绝离开",
+          "common": "可共享边界request/adapter",
+          "separate": "主窗是长期会话所有者，不可替换普通modal Proc"
+        },
+        {
+          "trigger": "计时器/SyncRuntime",
+          "reads": "runtime、folder_read、托盘/management_open",
+          "writes": "即使owner禁用也Tick runtime；仅可交互时Dispatch/PollFolder；notice推迟导航",
+          "lifetime": "无UI时仍RetainHost；托盘失败回滚新启动而不停止先前实例",
+          "error": "failed async保留旧视图；未知不是stopped",
+          "common": "共有观察结果与通知队列概念",
+          "separate": "页面轮询频率和宿主存活条件不共用单窗销毁策略"
+        },
+        {
+          "trigger": "WM_CLOSE/DESTROY/NCDESTROY",
+          "reads": "页面离开检查、clipboard、stop_on_exit配置",
+          "writes": "CloseManagement先取消观察/请求按策略关代理并隐藏；SyncRuntime决定真Destroy；Destroy发Quit；NCDESTROY delete",
+          "lifetime": "WM_CLOSE不必立即进程退出；要等待自有worker最终Drain",
+          "error": "拒绝离开/清剪贴板失败不收尾；不能强杀外部",
+          "common": "宿主生命周期可独立显式接口",
+          "separate": "不把所有子窗Close都映成PostQuitMessage或注销账号"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L5-Workspace/L5-AppWindow.cpp",
+          "line": 549,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::AppProc：主应用会话装配及入口"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-AppWindow.cpp",
+          "line": 490,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::ApplyGuide：主应用会话装配及入口"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-AppWindow.cpp",
+          "line": 512,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::RunGuide：主应用会话装配及入口"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-AppWindow.cpp",
+          "line": 99,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::SyncRuntime：主应用会话装配及入口"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-AppWindow.cpp",
+          "line": 344,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::OpenFeatureTool：主应用会话装配及入口"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-AppWindow.cpp",
+          "line": 314,
+          "detail": "CanLeave同时检查ToolLayer和kWorkspaceLeave，防系统Apply中导航"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-AppWindow.cpp",
+          "line": 442,
+          "detail": "CloseManagement先Cancel读槽再runtime.CloseManagement，只隐藏；SyncRuntime判断是否终止宿主"
+        }
+      ]
+    },
+    {
+      "id": "EV26",
+      "title": "首页自绘与控件子类",
+      "symbolIds": [
+        "src/pipeline/L5-Workspace/L5-WelcomeUi.cpp:293:definition:21118",
+        "src/pipeline/L5-Workspace/L5-WelcomeUi.cpp:279:definition:19996"
+      ],
+      "branches": [
+        {
+          "trigger": "WelcomeProc创建/refresh",
+          "reads": "AppFeature描述/运行事实",
+          "writes": "new WelcomeState；按钮分派；事实变更才更新toggle文本、可用和失效区域",
+          "lifetime": "页面State heap；NCDESTROY delete",
+          "error": "pending禁重复点击；点击不假定启停成功",
+          "common": "主题/feature表/按钮绘制已共有",
+          "separate": "WelcomeButtonProc是子类，不拥有WelcomeState"
+        },
+        {
+          "trigger": "按钮Tab/Return/页面命令",
+          "reads": "兄弟按钮ID、Shift、enabled/visible",
+          "writes": "局部相邻Tab和Return BM_CLICK；页面PostMessage父命令",
+          "lifetime": "子类NCDESTROY只RemoveWindowSubclass；parentproc负责状态",
+          "error": "禁用不能激活；不同消息返回DefSubclass/DefWindow",
+          "common": "仅通用可访问键盘hook可独立抽取",
+          "separate": "不能把控件子类和owner Proc整函数合并"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L5-Workspace/L5-WelcomeUi.cpp",
+          "line": 293,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::WelcomeProc：首页自绘与控件子类"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-WelcomeUi.cpp",
+          "line": 279,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::WelcomeButtonProc：首页自绘与控件子类"
+        }
+      ]
+    },
+    {
+      "id": "EV27",
+      "title": "共享FolderView及详情宿主",
+      "symbolIds": [
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:310:definition:13919",
+        "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:866:definition:44278"
+      ],
+      "branches": [
+        {
+          "trigger": "FolderProc创建/后台刷新",
+          "reads": "自有FolderViewState、adapter/source、事件订阅",
+          "writes": "CreateControls；订阅仅置invalidated；75ms取read结果，3号计时器quiet reload",
+          "lifetime": "reload闭包拥有路径和project，不持有State/窗口",
+          "error": "失败保留旧load；相同snapshot避免重建",
+          "common": "后台ReadTask/RecordList/WorkspaceAdapter已共用",
+          "separate": "主表不能重建一套授权/Git/代理领域读写"
+        },
+        {
+          "trigger": "详情滚动和命令转发",
+          "reads": "detail_scroll、内容范围、展开分组",
+          "writes": "DetailHostProc只布局/scroll/转发WM_COMMAND给父；父分派复制/显示/打开",
+          "lifetime": "详情宿主借用FolderViewState，不拥有其销毁",
+          "error": "只处理几何；不能把转发当业务验证",
+          "common": "可共享纯scroll目标计算",
+          "separate": "详情步26/78与字段编辑28/84以及Modal32/72须参数化"
+        },
+        {
+          "trigger": "业务动作/close",
+          "reads": "Stable record/key、selected row、Busy、readonly",
+          "writes": "编辑/删除/历史走领域命令；Git/Proxy转主窗显式消息；修改完成按file/key重载",
+          "lifetime": "WM_DESTROY先ClearClipboard、KillTimer、退订、Cancel，再分离/销毁imageList并delete State",
+          "error": "异步Busy屏蔽部分变更；不能将旧索引用于新snapshot",
+          "common": "可以提取显式资源owner与取消顺序",
+          "separate": "不要把此自有heap状态清理套到栈借用模态State"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp",
+          "line": 310,
+          "detail": "已展开完整函数体；cred::ui::folder::DetailHostProc：共享FolderView及详情宿主"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp",
+          "line": 866,
+          "detail": "已展开完整函数体；cred::ui::folder::FolderProc：共享FolderView及详情宿主"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp",
+          "line": 801,
+          "detail": "后台闭包不捕获State；PollReload在UI线程接收并按稳定key恢复"
+        }
+      ]
+    },
+    {
+      "id": "EV28",
+      "title": "AI HTTP绑定选择器",
+      "symbolIds": [
+        "src/pipeline/L3_2-Permissions/L4_2_3-AiHttpDialog.cpp:101:definition:4107"
+      ],
+      "branches": [
+        {
+          "trigger": "创建/选择",
+          "reads": "active credential候选、api_configured与narrow_warning",
+          "writes": "建立metadata列表；保存按钮无候选禁用",
+          "lifetime": "State模态栈，指向load中行仅在同步Show调用期",
+          "error": "初始preferred只决定显式候选选择，不等同权限授予",
+          "common": "列表/标签/控件层可复用",
+          "separate": "绑定选择与授权签发/历史还原不是同操作"
+        },
+        {
+          "trigger": "Save/Cancel",
+          "reads": "当前有效row索引",
+          "writes": "先确认无API/范围收窄提示，再save_callback(credentialId)，无错才success/Destroy",
+          "lifetime": "callback可能append_update且重载父load，选中credential复制为string后不再用行指针",
+          "error": "回调有错保留窗口；cancel不写",
+          "common": "同步成功callback关闭协议可共用",
+          "separate": "实际增加http.request关联不代表已签发grant，不能抽成自动授权"
+        }
+      ],
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-AiHttpDialog.cpp",
+          "line": 101,
+          "detail": "已展开完整函数体；cred::ui::<anonymous-namespace>::AiHttpProc：AI HTTP绑定选择器"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp",
+          "line": 533,
+          "detail": "HttpBinding回调使用AddAiHttpPermission和append_update；未调用issue_grant"
+        }
+      ]
+    }
+  ],
+  "resolutions": [
+    {
+      "kind": "pair",
+      "id": "P-0027623020af4172",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV15",
+        "EV17"
+      ],
+      "reason": "需求窗允许全空清元数据，半填非法；不授予访问；偏好页按契约分派编辑/保存/修复；选择只刷新详情。寿命差异：栈State；只写accepted/draft，Host可处理dirty；new State；NCDESTROY delete，借用WorkspaceSession。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-05e2ba06573a4327",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV12",
+        "EV16"
+      ],
+      "reason": "主体导航仅写Ai/Human枚举，未选禁用继续；Git窗创建后PostMessage启动动作；每执行阶段重读完整配置再预览/确认写Git。寿命差异：栈State；取消保留None，无文件副作用；栈State；无异步任务所有者，close不卸载helper。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-066fd639c769d5c0",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV12",
+        "EV13"
+      ],
+      "reason": "主体导航仅写Ai/Human枚举，未选禁用继续；权限窗60s只重算列表有效性；签发/续期/撤销各有确认与CAS用例。寿命差异：栈State；取消保留None，无文件副作用；栈State；NCDESTROY关timer，不撤销授权。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-0bcb223598e42565",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV26"
+      ],
+      "reason": "WelcomeButtonProc处理相邻兄弟按钮Tab、Return转BM_CLICK及移除subclass；WelcomeProc创建/删除WelcomeState、画背景和转发父命令。两者是子控件与owner协议，DefSubclassProc与DefWindowProc不能互换。",
+      "proposal": "保持现有两层；若抽公共键盘hook只提供目标选择回调，不接管owner状态。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-17a066670e168d78",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV16",
+        "EV18"
+      ],
+      "reason": "Git窗创建后PostMessage启动动作；每执行阶段重读完整配置再预览/确认写Git；初始化向导按progress分创建/既有/体验/跳过，最后才创建目录。寿命差异：栈State；无异步任务所有者，close不卸载helper；栈State；返回结构化GuideResult，不用单一保存成功值。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-1c14c0461edfa88c",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV12",
+        "EV17"
+      ],
+      "reason": "主体导航仅写Ai/Human枚举，未选禁用继续；偏好页按契约分派编辑/保存/修复；选择只刷新详情。寿命差异：栈State；取消保留None，无文件副作用；new State；NCDESTROY delete，借用WorkspaceSession。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-24c6c43cdcb9a8f5",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV16",
+        "EV17"
+      ],
+      "reason": "Git窗创建后PostMessage启动动作；每执行阶段重读完整配置再预览/确认写Git；偏好页按契约分派编辑/保存/修复；选择只刷新详情。寿命差异：栈State；无异步任务所有者，close不卸载helper；new State；NCDESTROY delete，借用WorkspaceSession。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-259ff61ceaa07319",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV11",
+        "EV24"
+      ],
+      "reason": "范围窗只把子集校验后的动作/操作/模型写回父draft；开发空间页轮询Plan/Apply及账号/窗口，Apply中拒绝离开。寿命差异：栈State；取消不accepted、不写grant；heap State；销毁仅释放观察，不能杀应用中的外部工作。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-2b3e6991ca23175f",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV13",
+        "EV18"
+      ],
+      "reason": "权限窗60s只重算列表有效性；签发/续期/撤销各有确认与CAS用例；初始化向导按progress分创建/既有/体验/跳过，最后才创建目录。寿命差异：栈State；NCDESTROY关timer，不撤销授权；栈State；返回结构化GuideResult，不用单一保存成功值。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-31a34268527b47ba",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV14",
+        "EV15"
+      ],
+      "reason": "表单区分model_only选择与human签发；submit无错才accepted；需求窗允许全空清元数据，半填非法；不授予访问。寿命差异：栈State；父传load及同步submit，保存失败不关窗；栈State；只写accepted/draft，Host可处理dirty。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-333aadd1d9ff0e3f",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV08",
+        "EV14"
+      ],
+      "reason": "审计窗75ms合并pending并异步读；Export仅当前脱敏页；表单区分model_only选择与human签发；submit无错才accepted。寿命差异：栈State；先退订/Cancel再返回，不join；栈State；父传load及同步submit，保存失败不关窗。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-37acef03152031b6",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV08",
+        "EV12"
+      ],
+      "reason": "审计窗75ms合并pending并异步读；Export仅当前脱敏页；主体导航仅写Ai/Human枚举，未选禁用继续。寿命差异：栈State；先退订/Cancel再返回，不join；栈State；取消保留None，无文件副作用。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-3861f0020078fe70",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV11",
+        "EV13"
+      ],
+      "reason": "范围窗只把子集校验后的动作/操作/模型写回父draft；权限窗60s只重算列表有效性；签发/续期/撤销各有确认与CAS用例。寿命差异：栈State；取消不accepted、不写grant；栈State；NCDESTROY关timer，不撤销授权。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-3af1012a0f0d50af",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV07"
+      ],
+      "reason": "FieldTabProc只消费VK_TAB并根据字段/分组顺序滚动和转焦点；FieldProc持有JSON草稿、读写控件、提交、确认关闭。共用state并不意味着同一入口，子类和owner销毁不同。",
+      "proposal": "保留控制器；可只抽纯Tab目标或滚动目标计算，保存路径仍在FieldProc。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-3d4d16acda7b059e",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV15",
+        "EV16"
+      ],
+      "reason": "需求窗允许全空清元数据，半填非法；不授予访问；Git窗创建后PostMessage启动动作；每执行阶段重读完整配置再预览/确认写Git。寿命差异：栈State；只写accepted/draft，Host可处理dirty；栈State；无异步任务所有者，close不卸载helper。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-3fd172a6c6af1ad0",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV19"
+      ],
+      "reason": "BuildServiceApi从控件组装JSON并检查方法/正整数；load_service_api解析当前service/唯一HTTPS endpoint、auth/路径/header与私网/预算策略。前者的成功必须接后者验证，不能互换成单函数。",
+      "proposal": "保留输入adapter→生产parser；控件转换仅共用ReadContractFieldValue。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-41878e2b7fddc7d3",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV19"
+      ],
+      "reason": "parse_service_api包装候选service为临时FolderLoad后委托load_service_api；BuildServiceApi组装候选api。两个阶段已在ServiceApiProc串接，前者没有HWND，后者不能代替生产安全校验。",
+      "proposal": "保留现有组装与解析分层；不创建第二个UI validator。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-42054d1af36ca9cc",
+      "decision": "shared-core",
+      "matrixIds": [
+        "EV07",
+        "EV20"
+      ],
+      "reason": "ShowFieldDialog返回保存成功bool且拥有draft/source快照，ShowNetworkDialog只构造只读网络State。两者类注册、监视器边界、嵌套owner/消息循环已实际共用RunModal，剩余位置计算可用显式ModalOptions描述。",
+      "proposal": "只整合模态geometry/options；保持不同State拥有者、返回值、初始焦点和callback。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-42b5fca552210440",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV14",
+        "EV18"
+      ],
+      "reason": "表单区分model_only选择与human签发；submit无错才accepted；初始化向导按progress分创建/既有/体验/跳过，最后才创建目录。寿命差异：栈State；父传load及同步submit，保存失败不关窗；栈State；返回结构化GuideResult，不用单一保存成功值。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-465fa6fb157296bb",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV13",
+        "EV14"
+      ],
+      "reason": "权限窗60s只重算列表有效性；签发/续期/撤销各有确认与CAS用例；表单区分model_only选择与human签发；submit无错才accepted。寿命差异：栈State；NCDESTROY关timer，不撤销授权；栈State；父传load及同步submit，保存失败不关窗。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-4db11ae3ff69bb3e",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV21"
+      ],
+      "reason": "WriteGrantEvent在同一锁/CAS下追加单issue/revoke；narrow_grant_models在同一锁下构造revoke+replacement issue并保留expiry/not_before，最后一次Finish。调用两次单事件writer会改变原子性，两者已共用ReadRaw/BuildCandidate/ValidateCandidate/Finish。",
+      "proposal": "不合并交易；若抽事务context只持锁和原字节，双事件验证/commit边界仍显式。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-54dc6e4699e5095b",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV11",
+        "EV14"
+      ],
+      "reason": "范围窗只把子集校验后的动作/操作/模型写回父draft；表单区分model_only选择与human签发；submit无错才accepted。寿命差异：栈State；取消不accepted、不写grant；栈State；父传load及同步submit，保存失败不关窗。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-553765670bb6c429",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV13",
+        "EV23"
+      ],
+      "reason": "权限窗60s只重算列表有效性；签发/续期/撤销各有确认与CAS用例；代理窗100ms显示运行观察；编辑只标pending_restart，启停另行分派。寿命差异：栈State；NCDESTROY关timer，不撤销授权；栈State借用runtime；Busy拒绝close，不delete会话。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-55ff939cfeb3f01f",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV13",
+        "EV17"
+      ],
+      "reason": "权限窗60s只重算列表有效性；签发/续期/撤销各有确认与CAS用例；偏好页按契约分派编辑/保存/修复；选择只刷新详情。寿命差异：栈State；NCDESTROY关timer，不撤销授权；new State；NCDESTROY delete，借用WorkspaceSession。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-67030982547afef2",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV16",
+        "EV24"
+      ],
+      "reason": "Git窗创建后PostMessage启动动作；每执行阶段重读完整配置再预览/确认写Git；开发空间页轮询Plan/Apply及账号/窗口，Apply中拒绝离开。寿命差异：栈State；无异步任务所有者，close不卸载helper；heap State；销毁仅释放观察，不能杀应用中的外部工作。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-69f85cfa1a10be14",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV08",
+        "EV15"
+      ],
+      "reason": "审计窗75ms合并pending并异步读；Export仅当前脱敏页；需求窗允许全空清元数据，半填非法；不授予访问。寿命差异：栈State；先退订/Cancel再返回，不join；栈State；只写accepted/draft，Host可处理dirty。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-6c5c4f0a8e85cc31",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV17",
+        "EV18"
+      ],
+      "reason": "偏好页按契约分派编辑/保存/修复；选择只刷新详情；初始化向导按progress分创建/既有/体验/跳过，最后才创建目录。寿命差异：new State；NCDESTROY delete，借用WorkspaceSession；栈State；返回结构化GuideResult，不用单一保存成功值。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-7067a1127fbb48df",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV24",
+        "EV18"
+      ],
+      "reason": "开发空间页轮询Plan/Apply及账号/窗口，Apply中拒绝离开；初始化向导按progress分创建/既有/体验/跳过，最后才创建目录。寿命差异：heap State；销毁仅释放观察，不能杀应用中的外部工作；栈State；返回结构化GuideResult，不用单一保存成功值。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-711f7fddcec2bbda",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV15",
+        "EV18"
+      ],
+      "reason": "需求窗允许全空清元数据，半填非法；不授予访问；初始化向导按progress分创建/既有/体验/跳过，最后才创建目录。寿命差异：栈State；只写accepted/draft，Host可处理dirty；栈State；返回结构化GuideResult，不用单一保存成功值。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-746b8b177f99753c",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV09",
+        "EV28"
+      ],
+      "reason": "HistoryProc的确认执行append_restore，操作历史索引并通知重载；AiHttpProc的确认经两层警告后只提交绑定凭证选择。相同RecordList/按钮不能抹平版本写入与绑定更新的差异。",
+      "proposal": "继续共享列表和模态壳，业务提交回调保持独立。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-79700c42cc3f4e55",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV12",
+        "EV14"
+      ],
+      "reason": "主体导航仅写Ai/Human枚举，未选禁用继续；表单区分model_only选择与human签发；submit无错才accepted。寿命差异：栈State；取消保留None，无文件副作用；栈State；父传load及同步submit，保存失败不关窗。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-7986c32c7d41442b",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV12",
+        "EV23"
+      ],
+      "reason": "主体导航仅写Ai/Human枚举，未选禁用继续；代理窗100ms显示运行观察；编辑只标pending_restart，启停另行分派。寿命差异：栈State；取消保留None，无文件副作用；栈State借用runtime；Busy拒绝close，不delete会话。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-7ae91429a4b327be",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV12",
+        "EV24"
+      ],
+      "reason": "主体导航仅写Ai/Human枚举，未选禁用继续；开发空间页轮询Plan/Apply及账号/窗口，Apply中拒绝离开。寿命差异：栈State；取消保留None，无文件副作用；heap State；销毁仅释放观察，不能杀应用中的外部工作。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-7eb72b84b790af3a",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV23",
+        "EV18"
+      ],
+      "reason": "代理窗100ms显示运行观察；编辑只标pending_restart，启停另行分派；初始化向导按progress分创建/既有/体验/跳过，最后才创建目录。寿命差异：栈State借用runtime；Busy拒绝close，不delete会话；栈State；返回结构化GuideResult，不用单一保存成功值。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-828101696882922d",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV15",
+        "EV24"
+      ],
+      "reason": "需求窗允许全空清元数据，半填非法；不授予访问；开发空间页轮询Plan/Apply及账号/窗口，Apply中拒绝离开。寿命差异：栈State；只写accepted/draft，Host可处理dirty；heap State；销毁仅释放观察，不能杀应用中的外部工作。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-890bf623d4ad5ab3",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV11",
+        "EV12"
+      ],
+      "reason": "范围窗只把子集校验后的动作/操作/模型写回父draft；主体导航仅写Ai/Human枚举，未选禁用继续。寿命差异：栈State；取消不accepted、不写grant；栈State；取消保留None，无文件副作用。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-8965cec554e30dcd",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV08",
+        "EV24"
+      ],
+      "reason": "审计窗75ms合并pending并异步读；Export仅当前脱敏页；开发空间页轮询Plan/Apply及账号/窗口，Apply中拒绝离开。寿命差异：栈State；先退订/Cancel再返回，不join；heap State；销毁仅释放观察，不能杀应用中的外部工作。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-8c5fc3b753ab7e6c",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV13",
+        "EV24"
+      ],
+      "reason": "权限窗60s只重算列表有效性；签发/续期/撤销各有确认与CAS用例；开发空间页轮询Plan/Apply及账号/窗口，Apply中拒绝离开。寿命差异：栈State；NCDESTROY关timer，不撤销授权；heap State；销毁仅释放观察，不能杀应用中的外部工作。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-8c760dc7b022db7c",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV11",
+        "EV16"
+      ],
+      "reason": "范围窗只把子集校验后的动作/操作/模型写回父draft；Git窗创建后PostMessage启动动作；每执行阶段重读完整配置再预览/确认写Git。寿命差异：栈State；取消不accepted、不写grant；栈State；无异步任务所有者，close不卸载helper。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-8d6860b76a2ae351",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV11",
+        "EV23"
+      ],
+      "reason": "范围窗只把子集校验后的动作/操作/模型写回父draft；代理窗100ms显示运行观察；编辑只标pending_restart，启停另行分派。寿命差异：栈State；取消不accepted、不写grant；栈State借用runtime；Busy拒绝close，不delete会话。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-90b241eedbfe0d95",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV15",
+        "EV23"
+      ],
+      "reason": "需求窗允许全空清元数据，半填非法；不授予访问；代理窗100ms显示运行观察；编辑只标pending_restart，启停另行分派。寿命差异：栈State；只写accepted/draft，Host可处理dirty；栈State借用runtime；Busy拒绝close，不delete会话。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-92b3a75c7a6ebce0",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV08",
+        "EV11"
+      ],
+      "reason": "审计窗75ms合并pending并异步读；Export仅当前脱敏页；范围窗只把子集校验后的动作/操作/模型写回父draft。寿命差异：栈State；先退订/Cancel再返回，不join；栈State；取消不accepted、不写grant。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-9a2c7d65d1b7047f",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV23",
+        "EV16"
+      ],
+      "reason": "代理窗100ms显示运行观察；编辑只标pending_restart，启停另行分派；Git窗创建后PostMessage启动动作；每执行阶段重读完整配置再预览/确认写Git。寿命差异：栈State借用runtime；Busy拒绝close，不delete会话；栈State；无异步任务所有者，close不卸载helper。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-9ebd6c5be9fb562e",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV08",
+        "EV16"
+      ],
+      "reason": "审计窗75ms合并pending并异步读；Export仅当前脱敏页；Git窗创建后PostMessage启动动作；每执行阶段重读完整配置再预览/确认写Git。寿命差异：栈State；先退订/Cancel再返回，不join；栈State；无异步任务所有者，close不卸载helper。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-a1faefc30e5d0780",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV11",
+        "EV15"
+      ],
+      "reason": "范围窗只把子集校验后的动作/操作/模型写回父draft；需求窗允许全空清元数据，半填非法；不授予访问。寿命差异：栈State；取消不accepted、不写grant；栈State；只写accepted/draft，Host可处理dirty。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-ab311d91b023b022",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV12",
+        "EV18"
+      ],
+      "reason": "主体导航仅写Ai/Human枚举，未选禁用继续；初始化向导按progress分创建/既有/体验/跳过，最后才创建目录。寿命差异：栈State；取消保留None，无文件副作用；栈State；返回结构化GuideResult，不用单一保存成功值。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-af154b00701324c1",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV14",
+        "EV24"
+      ],
+      "reason": "表单区分model_only选择与human签发；submit无错才accepted；开发空间页轮询Plan/Apply及账号/窗口，Apply中拒绝离开。寿命差异：栈State；父传load及同步submit，保存失败不关窗；heap State；销毁仅释放观察，不能杀应用中的外部工作。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-b4d7ab66d1fd1c4d",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV08",
+        "EV18"
+      ],
+      "reason": "审计窗75ms合并pending并异步读；Export仅当前脱敏页；初始化向导按progress分创建/既有/体验/跳过，最后才创建目录。寿命差异：栈State；先退订/Cancel再返回，不join；栈State；返回结构化GuideResult，不用单一保存成功值。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-b4dbaf3460086c6a",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV14",
+        "EV17"
+      ],
+      "reason": "表单区分model_only选择与human签发；submit无错才accepted；偏好页按契约分派编辑/保存/修复；选择只刷新详情。寿命差异：栈State；父传load及同步submit，保存失败不关窗；new State；NCDESTROY delete，借用WorkspaceSession。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-b5107bf04a914376",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV08",
+        "EV23"
+      ],
+      "reason": "审计窗75ms合并pending并异步读；Export仅当前脱敏页；代理窗100ms显示运行观察；编辑只标pending_restart，启停另行分派。寿命差异：栈State；先退订/Cancel再返回，不join；栈State借用runtime；Busy拒绝close，不delete会话。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-b6bc9008d75d036c",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV19"
+      ],
+      "reason": "CommandServiceApi是外层选择/readonly检查和UpsertService预期rev/backup的写入adapter；ServiceApiProc是内层表单、预设与生产parser调用。同步callback把两者已连接，不是两个可替换实现。",
+      "proposal": "保留外层CAS写入与内层输入转换；不要让UI控件直接跳过UpsertService。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-b890e1eb39339b3f",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV08",
+        "EV13"
+      ],
+      "reason": "审计窗75ms合并pending并异步读；Export仅当前脱敏页；权限窗60s只重算列表有效性；签发/续期/撤销各有确认与CAS用例。寿命差异：栈State；先退订/Cancel再返回，不join；栈State；NCDESTROY关timer，不撤销授权。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-bd0458cc8ed119f4",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV19"
+      ],
+      "reason": "parse_service_api不显示窗口，只对候选调用load_service_api；ServiceApiProc先BuildServiceApi，再parse，Validate按钮不保存，Save才调用callback。解析是该Proc下游依赖。",
+      "proposal": "保持生产parser唯一来源，不能把整个事件循环换成parser。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-ca3a62708d6b73b2",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV12",
+        "EV15"
+      ],
+      "reason": "主体导航仅写Ai/Human枚举，未选禁用继续；需求窗允许全空清元数据，半填非法；不授予访问。寿命差异：栈State；取消保留None，无文件副作用；栈State；只写accepted/draft，Host可处理dirty。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-cced35ac3cc8d0c7",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV11",
+        "EV18"
+      ],
+      "reason": "范围窗只把子集校验后的动作/操作/模型写回父draft；初始化向导按progress分创建/既有/体验/跳过，最后才创建目录。寿命差异：栈State；取消不accepted、不写grant；栈State；返回结构化GuideResult，不用单一保存成功值。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-d4cd128c59d8c4f0",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV23",
+        "EV24"
+      ],
+      "reason": "代理窗100ms显示运行观察；编辑只标pending_restart，启停另行分派；开发空间页轮询Plan/Apply及账号/窗口，Apply中拒绝离开。寿命差异：栈State借用runtime；Busy拒绝close，不delete会话；heap State；销毁仅释放观察，不能杀应用中的外部工作。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-d997a91f5b896ab3",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV19"
+      ],
+      "reason": "BuildServiceApi是ServiceApiProc中Validate和Save共同调用的输入函数；Proc还负责控件生命周期、Preset和取消，两者已经是调用复用而非重实现。",
+      "proposal": "不把下游调用再计新增优化，继续使Validate与Save共用Build→parse链。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-df7dafe737b78a7b",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV14",
+        "EV23"
+      ],
+      "reason": "表单区分model_only选择与human签发；submit无错才accepted；代理窗100ms显示运行观察；编辑只标pending_restart，启停另行分派。寿命差异：栈State；父传load及同步submit，保存失败不关窗；栈State借用runtime；Busy拒绝close，不delete会话。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-eb98ad07744e6d35",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV13",
+        "EV15"
+      ],
+      "reason": "权限窗60s只重算列表有效性；签发/续期/撤销各有确认与CAS用例；需求窗允许全空清元数据，半填非法；不授予访问。寿命差异：栈State；NCDESTROY关timer，不撤销授权；栈State；只写accepted/draft，Host可处理dirty。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-eea1628aafc23a71",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV17",
+        "EV24"
+      ],
+      "reason": "偏好页按契约分派编辑/保存/修复；选择只刷新详情；开发空间页轮询Plan/Apply及账号/窗口，Apply中拒绝离开。寿命差异：new State；NCDESTROY delete，借用WorkspaceSession；heap State；销毁仅释放观察，不能杀应用中的外部工作。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-eee17e62c06207cb",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV14",
+        "EV16"
+      ],
+      "reason": "表单区分model_only选择与human签发；submit无错才accepted；Git窗创建后PostMessage启动动作；每执行阶段重读完整配置再预览/确认写Git。寿命差异：栈State；父传load及同步submit，保存失败不关窗；栈State；无异步任务所有者，close不卸载helper。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-ef224fa276a71fa4",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV08",
+        "EV17"
+      ],
+      "reason": "审计窗75ms合并pending并异步读；Export仅当前脱敏页；偏好页按契约分派编辑/保存/修复；选择只刷新详情。寿命差异：栈State；先退订/Cancel再返回，不join；new State；NCDESTROY delete，借用WorkspaceSession。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-f0d93daffdcfd746",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV19"
+      ],
+      "reason": "load_service_api完成唯一endpoint/HTTPS/auth/私网/预算策略；ServiceApiProc额外处理选择、默认值和显式提交。当前Proc已调用parse→load，无需复制或合并生产策略进窗口。",
+      "proposal": "保留前端控件与无HWND生产策略边界；验证无网络请求。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-f11c0a2fc2e711e0",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV23",
+        "EV17"
+      ],
+      "reason": "代理窗100ms显示运行观察；编辑只标pending_restart，启停另行分派；偏好页按契约分派编辑/保存/修复；选择只刷新详情。寿命差异：栈State借用runtime；Busy拒绝close，不delete会话；new State；NCDESTROY delete，借用WorkspaceSession。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-fac4f0f3722a06e0",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV13",
+        "EV16"
+      ],
+      "reason": "权限窗60s只重算列表有效性；签发/续期/撤销各有确认与CAS用例；Git窗创建后PostMessage启动动作；每执行阶段重读完整配置再预览/确认写Git。寿命差异：栈State；NCDESTROY关timer，不撤销授权；栈State；无异步任务所有者，close不卸载helper。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "pair",
+      "id": "P-fac65698d6b4bdff",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV11",
+        "EV17"
+      ],
+      "reason": "范围窗只把子集校验后的动作/操作/模型写回父draft；偏好页按契约分派编辑/保存/修复；选择只刷新详情。寿命差异：栈State；取消不accepted、不写grant；new State；NCDESTROY delete，借用WorkspaceSession。仅共有L2控件/模态/主题，不支持整段互换。",
+      "proposal": "保留两端领域事件控制器；从已共用RunModal/ContractActions/RecordList继续消除纯壳重复，若采用声明式事件表，需显式保留上述提交与销毁策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L1-Core/L1-Events.h:38:definition:1778",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV01"
+      ],
+      "reason": "代际值先记seen、回调在锁外执行且异常吞掉；这是刷新合并总线，不具备事务提交或可靠重试语义。",
+      "proposal": "保留当前UI刷新用途；若要业务事件队列需另定义确认/重试协议。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-AppActions.cpp:12:definition:645",
+      "decision": "shared-core",
+      "matrixIds": [
+        "EV02"
+      ],
+      "reason": "唯一静态解析表同时验证id/page/command和六项数量，供导航/菜单使用；已经是共同来源，不应再复制另一张动作表。",
+      "proposal": "继续让页面工厂/菜单只引用此表；不把缓存失败降为部分注册。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp:334:definition:21115",
+      "decision": "shared-core",
+      "matrixIds": [
+        "EV07"
+      ],
+      "reason": "先执行当前步骤validate，再按StepContains和required检查null/空白；最后一步可重验先前步骤。逻辑对所有guided字段可复用。",
+      "proposal": "继续通过FieldDialogGuide注入领域validator，别把required检查当领域有效性。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-FieldDialog.cpp:354:definition:22021",
+      "decision": "shared-core",
+      "matrixIds": [
+        "EV07"
+      ],
+      "reason": "只切步骤/scroll/groups和焦点，未写业务；返回/前进均经ReadDraft保存可读草稿。",
+      "proposal": "保持纯UI步骤切换，step-specific说明和高级分组用数据提供。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-UiControls.cpp:91:definition:4285",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV03"
+      ],
+      "reason": "WM_PAINT/PRINTCLIENT的HDC拥有关系和父颜色查询明确；这是STATIC子类不是按钮owner-draw。",
+      "proposal": "复用theme文本测量，保留BeginPaint/EndPaint与DefSubclassProc协议。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-UiModal.cpp:136:definition:7585",
+      "decision": "design-choice",
+      "matrixIds": [
+        "EV04"
+      ],
+      "reason": "类注册、monitor clamp、嵌入面板、消息泵和WM_QUIT转发已统一；当前hard-coded editor registry仍决定Host草稿按钮，需选择显式options迁移方式。",
+      "proposal": "可用ModalOptions显式传save/cancel/geometry，或保留稳定注册表；两种都必须保留ToolLayer owner/focus恢复。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-UiModal.cpp:43:definition:2396",
+      "decision": "shared-core",
+      "matrixIds": [
+        "EV04"
+      ],
+      "reason": "Host模式resolving屏蔽同步save重入，Dialog模式由FieldProc自行决定dirty；关闭后scroll仍在RunModal栈上。",
+      "proposal": "继续单一host样式/几何；对外提供明确草稿owner，不建立默认万能保存。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-UiModal.cpp:54:lambda:3263",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV04"
+      ],
+      "reason": "lambda同步发送宿主save并以IsWindow判是否离开；scroll由尚未返回的RunModal栈拥有，resolving防止再次提示。不是可延后执行的异步任务。",
+      "proposal": "保持同步保存回调，不能持久保存该引用闭包。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-UiReadTask.h:24:definition:895",
+      "decision": "shared-core",
+      "matrixIds": [
+        "EV05"
+      ],
+      "reason": "End在mutex中只减少全局活动计数并唤醒Drain；成功启动/线程失败路径成对。当前四种Result<T>移动性质已由独立探针证明。",
+      "proposal": "把计数票据RAII作为未来异常安全改进；普通关闭不Drain，避免UI阻塞。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-UiReadTask.h:60:lambda:2718",
+      "decision": "design-choice",
+      "matrixIds": [
+        "EV05"
+      ],
+      "reason": "read()异常转换为Err，但交付emplace/End在catch外。MSVC探针证明当前四种Result<T>不抛移动，因此不能判当前生产故障；泛型未来支持throwing T仍需选约束或RAII票据。",
+      "proposal": "在不改变四种现有任务取消语义前提下，选择静态nothrow约束或覆盖worker完整作用域的RAII End。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-UiReadTask.h:84:definition:3992",
+      "decision": "shared-core",
+      "matrixIds": [
+        "EV05"
+      ],
+      "reason": "Cancel只置cancelled/reset result；worker继续运行并设置done，Take最终释放UI槽。它已是四种只读任务的共同取消语义。",
+      "proposal": "保持取消观察与终止进程分离；不令Cancel立即Busy=false。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp:33:definition:2675",
+      "decision": "shared-core",
+      "matrixIds": [
+        "EV06"
+      ],
+      "reason": "只在control绑定与contract白名单command双重匹配后同步调用execute；找到返回true，无匹配false。",
+      "proposal": "动作参数表可共用；确认、写入、失败反馈由领域callback保留。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L2-Common/L2_3-WorkspaceUi.cpp:57:definition:4712",
+      "decision": "shared-core",
+      "matrixIds": [
+        "EV04"
+      ],
+      "reason": "dirty=false直接允许；Yes返回save真实结果，No显式discard，Cancel拒绝。无默认自动保存/授权。",
+      "proposal": "继续用单一离开确认原语；调用者负责实际dirty定义和save同步语义。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:310:definition:13919",
+      "decision": "shared-core",
+      "matrixIds": [
+        "EV27"
+      ],
+      "reason": "除自身分组展开之外，其余命令同步转父页；自身只处理26/78步长滚动、布局/颜色，借用FolderViewState。",
+      "proposal": "可提取纯滚动目标计算并显式传步长；不迁移父页业务或delete State。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp:866:definition:44278",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV27"
+      ],
+      "reason": "刷新受ToolLayer/owner enabled/Busy门控，销毁先清clipboard/退订/Cancel，再解绑ImageList与delete State；命令以稳定key重载。",
+      "proposal": "保留领域adapter和可见性规则；只抽明确资源owner，禁止自动把所有窗口都join worker。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_3-NetworkDialog.cpp:164:definition:6753",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV20"
+      ],
+      "reason": "网络窗口在同一快照筛选/展开，复制/打开分别通过工具；无writer和后台寿命。",
+      "proposal": "复用布局控件与安全网络动作，不替换成RawProc以致显示/操作边界变化。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_1-Credentials/L4_1_3-RawDialog.cpp:24:definition:680",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV10"
+      ],
+      "reason": "只读原文但State可能包含secret，销毁需要SecureZeroMemory自有宽串；普通窗口没有该义务。",
+      "proposal": "可共享借用清零scope，但取消/clear条件仍由sensitive字段定义。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionForms.cpp:115:definition:7386",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV14"
+      ],
+      "reason": "model_only只验证模型子集；human还验证目录对象/期限/永久确认，submit返回无错才accepted和Destroy。",
+      "proposal": "保持人类表单与AI绑定/模型选择的领域政策，只有字段转换与callback结果协议共享。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_3-ProxyRuntime.cpp:58:definition:3547",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV22"
+      ],
+      "reason": "无确认known状态先排Status与start_requested，Busy不再派发；此方法控制一份选中代理，不是通用启动进程。",
+      "proposal": "保留L1纯状态规则；可复用显式意图队列原语而不合并开发空间状态。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_3-ProxyRuntime.cpp:77:definition:5101",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV22"
+      ],
+      "reason": "只选择实例并置startup_requested，真正写登录配置由Tick等其它任务空闲后执行。",
+      "proposal": "保持请求与执行解耦，不能直接用Start或同步脚本替换此函数。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_3-ProxyRuntime.cpp:83:definition:5608",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV22"
+      ],
+      "reason": "先Take/Poll三类观察，再序列化startup/close/start/周期命令，停止意图只作用owned；顺序决定不遗留刚启动实例。",
+      "proposal": "设计共享调度器前固定该状态表，禁止把UI可见性作为轮询前提。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_3-Proxy/L4_3_4-GatewayEditor.cpp:123:definition:9490",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV23"
+      ],
+      "reason": "validate→持锁CAS save成功才标正在运行实例pending_restart；保存不是立即重启。",
+      "proposal": "复用现有config writer，保留one_proxy_per_file与延迟重启副作用。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_6-Isolation/L4_6_1-IsolationSetup.cpp:106:definition:7167",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV24"
+      ],
+      "reason": "选manifest和非reparse检查失败构造unknown，成功才Begin；不等待，3秒计时从请求结果刷新。",
+      "proposal": "共用路径查询和WorkspaceController；不要与代理Begin互换终止策略。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_6-Isolation/L4_6_1-IsolationSetup.cpp:121:definition:8191",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV24"
+      ],
+      "reason": "旧工具关闭可以退出观察；只有非setup且空闲才周期Status，Start/Close受已确认能力门控。",
+      "proposal": "保留为轻量adapter或统一到既有WorkspaceModule前先设计兼容入口，不共用代理Busy禁止关闭。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp:334:definition:25206",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV24"
+      ],
+      "reason": "异步结果先按operation_id判选中对象；Plan记rev，Apply成功才SaveRow收据，账号成功后才可接WindowStart。",
+      "proposal": "保持收据写入与运行观察分离；可复用状态结果格式但不省略对象身份和Apply再定位。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L5-Workspace/L5-AppWindow.cpp:344:definition:23448",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV25"
+      ],
+      "reason": "CanLeave/clipboard/Apply门控通过后按feature选择真实来源；Git要求当前row，Proxy保留runtime，Permission用显式凭证源。",
+      "proposal": "用adapter承接后续领域工具工厂，但所需上下文并非同一个文件或句柄。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L5-Workspace/L5-AppWindow.cpp:490:definition:32484",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV25"
+      ],
+      "reason": "先load凭证和PrepareWorkspaceFiles成功才更新路径及导航；实际目录来源优先级和demo状态有业务含义。",
+      "proposal": "可以共享路径计划结构，保留失败前不切工作区与RunWorkspaces初始化顺序。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L5-Workspace/L5-AppWindow.cpp:512:definition:34399",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV25"
+      ],
+      "reason": "检查CanLeave/Busy后记录pending；skip/demo/existing/create分别产生不同RecordGuide结果；ApplyGuide失败不记完成。",
+      "proposal": "保持结构化GuideResult；公共模态bool不得替代教学完成状态。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L5-Workspace/L5-AppWindow.cpp:549:definition:37095",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV25"
+      ],
+      "reason": "拥有AppState/借用属性和最终Quit；服务计时器在模态期间继续Tick，导航/读结果只在可交互时执行，关闭可能只隐藏。",
+      "proposal": "保留唯一主事件控制器；共享的是AppFeatures/RunModal/ReadTask，不复制第二个主窗口壳。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L5-Workspace/L5-AppWindow.cpp:99:definition:5354",
+      "decision": "keep-domain",
+      "matrixIds": [
+        "EV25"
+      ],
+      "reason": "先处理可交互notice与托盘恢复，托盘失败只回滚newly_started；无管理窗口且无RetainHost/读任务才Destroy。",
+      "proposal": "可共享事实到呈现的适配，不能把running=false当立即终止宿主。",
+      "remainingEvidence": []
+    },
+    {
+      "kind": "function",
+      "id": "src/pipeline/L5-Workspace/L5-InitializationGuide.cpp:139:definition:11193",
+      "decision": "shared-core",
+      "matrixIds": [
+        "EV18"
+      ],
+      "reason": "包装合法existing来源与choose回调，借用RunModal，返回GuideResult而不是是否弹出窗口。",
+      "proposal": "只抽可配置模态定位；保留模板拒绝、creds/RunWorkspaces关系和返回结构。",
+      "remainingEvidence": []
+    }
+  ],
+  "designQuestions": [
+    {
+      "id": "E-D01",
+      "question": "模态宿主是否把hard-coded editor save/cancel登记改为显式ModalOptions？现有行为矩阵已清楚，这属于接口形状选择而不是权限批准。",
+      "alternatives": [
+        "保留有限class登记；只减少调用方几何重复",
+        "由调用方明确传draft_owner/save/cancel和几何，保留现有RunModal唯一实现"
+      ],
+      "affectedIds": [
+        "src/pipeline/L2-Common/L2_3-UiModal.cpp:136:definition:7585"
+      ]
+    },
+    {
+      "id": "E-D02",
+      "question": "只读任务槽未来允许throwing-move结果类型，还是以编译期约束限制当前noexcept类型？",
+      "alternatives": [
+        "加nothrow move约束并维持现有四种T",
+        "引入RAII worker票据确保交付异常仍End，并制定异常结果丢弃语义"
+      ],
+      "affectedIds": [
+        "src/pipeline/L2-Common/L2_3-UiReadTask.h:60:lambda:2718"
+      ]
+    }
+  ],
+  "limits": [
+    "本报告为静态代码与实际调用关系深审，不宣称完成Win32实机像素/故障注入验收。",
+    "未修改产品代码、未运行UI、真实账号/ACL/provider或构建。",
+    "父代理独立MSVC探针证明当前四种Result<T>移动无抛异常；此性质不证明所有内存不足路径或未来T的任意异常安全。常规未来回归放在proposal，不假列未决。"
+  ]
+}

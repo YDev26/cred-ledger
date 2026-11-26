@@ -1,0 +1,112 @@
+#!/bin/sh
+# 版本库本地预提交钩子：检查暂存区路径与内容模式，退出1阻止本次提交，绝不自动修复文件。
+# 模式匹配会误报／漏报；它是最后一道操作提醒，不是秘密加密、历史审计或发布许可。
+# ---------------------------------------------------------------------------
+# pre-commit: 拦截疑似凭证入库（HANDOFF-01 D7 的兜底之一）
+#
+# 安装：运行 scripts/dev/install-git-hooks.bat（设置仓库级 core.hooksPath）
+# 局限：
+#   1) git commit --no-verify 可绕过 —— 这是防手滑，不是安全边界
+#   2) 只检查本次暂存内容，不检查历史
+#   3) 需在每台克隆上安装一次（core.hooksPath 是本地配置）
+#
+# 输出只给“规则名 + 文件:行号”，绝不打印匹配到的值原文。
+# ---------------------------------------------------------------------------
+set -u
+
+status=0
+
+# 只搜索“本次暂存的文件”，而不是整个索引。
+# 第三方 vendor 目录排除（含上游模板里的 ${{ secrets.* }} 等误报）。
+scan_content() {
+    rule=$1
+    pattern=$2
+    flags=${3:-}
+    # shellcheck disable=SC2086
+    # 从缓存索引读取即将提交的内容，不扫描工作区未暂存版本；只保留位置，不输出命中值。
+    hits=$(git diff --cached --name-only --diff-filter=ACM -z 2>/dev/null \
+        | grep -zvE '^(src/|CredLedger/)?vendor/' \
+        | xargs -0 -r -n 50 git --literal-pathspecs grep --cached -n -I $flags -E -e "$pattern" -- 2>/dev/null \
+        | grep -v -e '\${{' -e 'process\.env' \
+        | grep -v "publicKeyToken='6595b64144ccf1df'" \
+        | sed -E 's/^([^:]+:[0-9]+):.*/\1/' \
+        | sort -u)
+    if [ -n "$hits" ]; then
+        printf '%s\n' "$hits" | while IFS= read -r loc; do
+            echo "BLOCKED: $rule  $loc" >&2
+        done
+        status=1
+    fi
+}
+
+# ---------- 文件名 / 路径规则 ----------
+staged=$(git diff --cached --name-only --diff-filter=ACM 2>/dev/null)
+if [ -n "$staged" ]; then
+    old_ifs=$IFS
+    IFS='
+'
+    for f in $staged; do
+        case "$f" in
+            *.env.example) continue ;;
+            # Checked-in demo folder. Permit this exact filename only while all
+            # of its secret values are the documented fake "DEMO"; any other
+            # value falls through to the normal sensitive-filename block.
+            # Content rules below still scan the file.
+            examples/creds-demo/credentials.jsonl)
+                demo_values=$(git show ":$f" 2>/dev/null \
+                    | grep -oE '"secret"[[:space:]]*:[[:space:]]*"[^"]*"' || true)
+                if [ -n "$demo_values" ] \
+                    && ! printf '%s\n' "$demo_values" \
+                        | grep -qvE '"secret"[[:space:]]*:[[:space:]]*"DEMO"'; then
+                    continue
+                fi
+                ;;
+        esac
+        base=${f##*/}
+        case "$base" in
+            .env|.env.*|*.pem|*.key|*.p12|*.pfx|*.jks|*.keystore|*.kdbx|id_rsa|id_dsa|id_ecdsa|id_ed25519|credentials|credentials.*)
+                echo "BLOCKED: sensitive-filename  $f" >&2
+                status=1
+                ;;
+        esac
+        case "$f" in
+            .keys/*|*/.keys/*|creds/values/*)
+                echo "BLOCKED: sensitive-path  $f" >&2
+                status=1
+                ;;
+        esac
+    done
+    IFS=$old_ifs
+fi
+
+# ---------- 台账文件不允许值字段 ----------
+# 本段是历史旧 creds 路径防线，不能据此宣称当前任意 JSONL 自定义秘密字段都会被识别。
+ledger_hits=$(git diff --cached --unified=0 -- \
+        creds/index.jsonl creds/presence.jsonl creds/identities.jsonl \
+        creds/devices.jsonl creds/apps.jsonl creds/accounts.jsonl \
+        creds/manifest.json 2>/dev/null \
+    | grep -E '^\+' \
+    | grep -E '"(value|secret|password|token|ciphertext|private_key|credential|blob|passphrase|otp_secret|totp_secret|seed|mnemonic|recovery_code)"[[:space:]]*:' || true)
+if [ -n "$ledger_hits" ]; then
+    echo "BLOCKED: ledger-value-field  creds/*.jsonl|creds/manifest.json" >&2
+    status=1
+fi
+
+# ---------- 内容规则 ----------
+scan_content "private-key"      '-----BEGIN [A-Z ]*PRIVATE KEY-----'
+scan_content "github-token"     'gh[pousr]_[A-Za-z0-9]{20,}'
+scan_content "github-pat"       'github_pat_[A-Za-z0-9_]{20,}'
+scan_content "aws-access-key"   'AKIA[0-9A-Z]{16}'
+scan_content "slack-token"      'xox[baprs]-[A-Za-z0-9-]{10,}'
+scan_content "anthropic-key"    'sk-ant-[A-Za-z0-9_-]{20,}'
+scan_content "google-api-key"   'AIza[0-9A-Za-z_-]{35}'
+scan_content "url-userinfo"     '://[^/[:space:]:@]+:[^/[:space:]@]+@'
+scan_content "generic-secret"   "(password|passwd|secret|token|api[_-]?key|access[_-]?key)[[:space:]]*[:=][[:space:]]*[\"'][^\"']{6,}" "-i"
+
+if [ "$status" -ne 0 ]; then
+    echo "" >&2
+    echo "提交已中止。确认真的是误报后，可临时用: git commit --no-verify" >&2
+    exit 1
+fi
+
+exit 0

@@ -1,0 +1,20 @@
+{
+  "description": "Synthetic draft only. Player must adapt device/run/resource and issue live grants manually. Not a ledger import.",
+  "identity": {
+    "id": "ai-opencode", "kind": "agent", "state": "active", "name": "opencode",
+    "owner_identity_id": "demo-player", "capabilities": ["proxy_exec"],
+    "allowed_devices": ["demo-taishi-01"], "model": "gpt-6-sol"
+  },
+  "binding": {
+    "id": "bind-opencode-taishi-01", "state": "active", "ai_id": "ai-opencode",
+    "device_id": "demo-taishi-01", "profile": "use_only", "scope": "placed",
+    "resource_ids": ["demo-api-token"], "run_id": "demo-opencode",
+    "operation_ids": ["http.request"], "expires_at": "2027-01-01T00:00:00Z"
+  },
+  "route": {
+    "prefix": "/cred/opencode", "service_id": "demo-api", "credential_id": "demo-api-token",
+    "placeholder": "cred-local-opencode", "enforce_auth": true, "subject_id": "ai-opencode",
+    "binding_id": "bind-opencode-taishi-01", "run_id": "demo-opencode", "node": "demo-taishi-01",
+    "mode": "direct", "allowed_models": ["gpt-6-sol"]
+  }
+}

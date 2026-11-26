@@ -1,0 +1,11 @@
+{
+  "name": "cred-ledger-proxy-dependencies",
+  "private": true,
+  "description": "Pinned upstream runtime packages for offline CredLedger gateway use",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "socks-proxy-agent": "10.1.0"
+  }
+}

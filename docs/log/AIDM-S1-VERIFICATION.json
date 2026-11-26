@@ -1,0 +1,3754 @@
+{
+  "record_version": 1,
+  "scope": "AIDM-S1 P0-P4; synthetic only",
+  "status": "CODE/SYNTHETIC",
+  "started_at_utc": "2026-11-17T13:24:32.157Z",
+  "started_at_shanghai": "2026-11-17 21:24:32",
+  "recorded_at_utc": "2026-11-17T14:00:01.732Z",
+  "environment": {
+    "node": "v24.16.0",
+    "powershell": "5.1.19041.6456\r\nEXAMPLE-PC\\CredLedgerAI\r\nFalse",
+    "os": "Windows_NT 10.0.19045",
+    "execution": "tool sandbox escalation; Windows token reports administrator=False",
+    "python": "3.12.12; -B; scoped offline consumer only"
+  },
+  "baseline": {
+    "commit": "18bbcb8b9ebb05b778080d8f0e93830aba52fbbc",
+    "branch": "fix/round29-gateway-security-20261115",
+    "root_items": 15,
+    "files": [
+      {
+        "path": "src/adapters/CredBroker.cpp",
+        "sha256": "677fb58c8a70701e4bf8ce3348b7613a4ee37ec847ea83ae1e6c20e8e1218a78"
+      },
+      {
+        "path": "src/adapters/CredBroker.h",
+        "sha256": "de84aff8431bd4b076bbd8ee42c55a1f8759fa27237b88d0129c9fcc9b7fa7e7"
+      },
+      {
+        "path": "src/adapters/CredBrokerAuth.cpp",
+        "sha256": "6e9a302770f4b5fc23353fd31639d7ca375706fb5704b72adfbe9bb44f4b76ca"
+      },
+      {
+        "path": "src/adapters/CredBrokerAuth.h",
+        "sha256": "69dc56a9ae092f4c04889d17ba23eb5f0f1da8a700879ee0da91c805d9be2af5"
+      },
+      {
+        "path": "src/adapters/CredGitConfig.cpp",
+        "sha256": "3f16229d837eded0b4d4f77c3a18f0e823277ef9957d765032c3252e37e699c1"
+      },
+      {
+        "path": "src/adapters/CredGitConfig.h",
+        "sha256": "0f95c2c52323a4682238322647e1188063020ae3e6374c297042373c44169139"
+      },
+      {
+        "path": "src/adapters/CredGitCredential.cpp",
+        "sha256": "13f54dc0c64dcb168faeacbdb96b076f9b875b4a6cc0fd0879daf8335d9e3eb2"
+      },
+      {
+        "path": "src/adapters/CredGitCredential.h",
+        "sha256": "c10dbee13e3f628a2b55dbfb278946baf9f2aea1abfe69d89a8ff0f4855651d0"
+      },
+      {
+        "path": "src/adapters/CredHttpTransport.cpp",
+        "sha256": "365f5d692fb7dcaa2fa2d45d454243c466b8b91d267b40342a497712ae63bc4c"
+      },
+      {
+        "path": "src/adapters/CredHttpTransport.h",
+        "sha256": "ae2cb7be2a0659edf9b219e6eeebddbc7c3e39a85d716cefa8437b5d4886dc76"
+      },
+      {
+        "path": "src/adapters/CredNativeEndpoint.cpp",
+        "sha256": "333d10890169a541bee19dffdfef9d17d5091a68fa9238a5ff105570fe1dbee2"
+      },
+      {
+        "path": "src/adapters/CredNativeEndpoint.h",
+        "sha256": "65c34d71b6faac8cf829e989cd84ed36296dd1dd23787e9a115ea9325b950592"
+      },
+      {
+        "path": "src/adapters/CredNativeRequest.cpp",
+        "sha256": "cbd658432d118022442b1fd70945cbbc561bab1f21b27d03085db72185a2717f"
+      },
+      {
+        "path": "src/adapters/CredPlatform.cpp",
+        "sha256": "3724f8603cf0b727aa09642476fb3353af3ad5e8c7f12ca50c697af8d7538b2f"
+      },
+      {
+        "path": "src/adapters/CredPlatform.h",
+        "sha256": "9acfe22e21fba2c8da1f12a6b96da81043997a0a156e39dcca6e2b9569685c50"
+      },
+      {
+        "path": "src/adapters/CredSshKey.cpp",
+        "sha256": "e9baa118d81bc279b622b431ed191983d7522b70f69200c1f82f9d25075f9ee4"
+      },
+      {
+        "path": "src/adapters/CredSshKey.h",
+        "sha256": "587791a6f31b355bdad8802e7babdabb92e138e6ccd8e7bbbf2892c2c3b58c3d"
+      },
+      {
+        "path": "src/adapters/gateway/cred-gateway.mjs",
+        "sha256": "bdebbd91a3b037fc4d4a59c5b07c6557f6bba5d4df20aad1855db9dd1b3a32c6"
+      },
+      {
+        "path": "src/adapters/gateway/gateway-model-policy.mjs",
+        "sha256": "e639e77e94786a14430de3ed01b7f08d57c94aeda41c4f730b179e73a289ab52"
+      },
+      {
+        "path": "src/adapters/gateway/gateway-response-redactor.mjs",
+        "sha256": "27f450021dc3cbd852f5884baa395c6e6ecb48f6663a36c86dc7ab9984782e55"
+      },
+      {
+        "path": "src/adapters/gateway/INDEX_3.md",
+        "sha256": "7d18409657000b4ed4867236f10df105031634f8e3baf41b01d47b6b31b458b3"
+      },
+      {
+        "path": "src/adapters/INDEX_2.md",
+        "sha256": "888d6c11454894f6ad78b23d29fd99b1393068c6d99c0756996ff3f8e9fdc8e1"
+      },
+      {
+        "path": "src/core/CredAiBindings.cpp",
+        "sha256": "29485b08bc77ff54ecb855acef7048144b08da6562059ddf813d911795a52bf5"
+      },
+      {
+        "path": "src/core/CredAiBindings.h",
+        "sha256": "1e0e971923b22e8dd94997c629523602efbcbae318e1e09cc27cc98500f0a313"
+      },
+      {
+        "path": "src/core/CredAppContext.cpp",
+        "sha256": "4c83a312ff87b940ba90f60908e7a0b636bf33103cf7fa690807221de5e4f758"
+      },
+      {
+        "path": "src/core/CredAppContext.h",
+        "sha256": "550d0e87543a196abd64f14c2785b54cd4c85e7f604105224fcb354dd4a5e76e"
+      },
+      {
+        "path": "src/core/CredAuditView.cpp",
+        "sha256": "e2ad43703c3312ab2116ef3f2dda24eff387898db10597ba92933ef2322e499c"
+      },
+      {
+        "path": "src/core/CredAuditView.h",
+        "sha256": "f57ec5dcebd1e133b57e5aa662172001cf3c128734c3fcbb8c92782ce81327ec"
+      },
+      {
+        "path": "src/core/CredAuthResolver.cpp",
+        "sha256": "72c03ae96d28bf5a193cf54bf605beb992a501ab9acf345331a20ec83c3aaa9e"
+      },
+      {
+        "path": "src/core/CredAuthResolver.h",
+        "sha256": "2b6c3f0b5eb328fbf122804e6069b4148f53246f939aaa5f3ebfc45a15ee6bce"
+      },
+      {
+        "path": "src/core/CredConfiguredAccess.cpp",
+        "sha256": "638c5371c247caa6533318c12837ea7f8aa41e836f26f252485605fea376305b"
+      },
+      {
+        "path": "src/core/CredConfiguredAccess.h",
+        "sha256": "0e8f8a24cff6d53bfea11a0a9fb2046f1ae2133aa2be5ec362aea6dfe569ff4d"
+      },
+      {
+        "path": "src/core/CredConfiguredHttp.cpp",
+        "sha256": "d38b27ffdfd95e4169dec380b8ff6f975634fdc1f91e1336c7fefa3f1ef22a87"
+      },
+      {
+        "path": "src/core/CredConfiguredHttp.h",
+        "sha256": "f14c1fd9ed6b43996aa389d18bd461f068cc51ee033e321da4ca16d2f0268bf9"
+      },
+      {
+        "path": "src/core/CredEditCommands.cpp",
+        "sha256": "e269abd9a67183413cd1396ce11709161a50b5d34a4dbd582f6edac65f200c5f"
+      },
+      {
+        "path": "src/core/CredEditCommands.h",
+        "sha256": "f0480b65daa0a65cb92b7950fb59d67e38ae9fd6e0a44d433c7dbea33fe785d7"
+      },
+      {
+        "path": "src/core/CredEntityWrite.cpp",
+        "sha256": "006487c526ac31f721eaaa48611fda8809af28752a65f0231f262042f2faeb79"
+      },
+      {
+        "path": "src/core/CredEntityWrite.h",
+        "sha256": "031f7f953909381739538c3f08ff102b94635f50186dbd7680746c8f61291e95"
+      },
+      {
+        "path": "src/core/CredEvents.h",
+        "sha256": "502e06519eebf9a958d328a41ac633903182a91c7725ed40a0ecb99060915a85"
+      },
+      {
+        "path": "src/core/CredFolderAudit.cpp",
+        "sha256": "ca9f71d77c336476ac66d121f8c69f5303b806c75502f94ef80c3c842891f6cb"
+      },
+      {
+        "path": "src/core/CredFolderAudit.h",
+        "sha256": "6e233463c690ed1c4235c19d7b226e0e012e4612dc54d84e16838b71f1ab7e38"
+      },
+      {
+        "path": "src/core/CredFolderMigrateV3.cpp",
+        "sha256": "1b2242fd589a91163db5725beb0cad41cf2fa33fec5e98a1628f4a2607fa80d5"
+      },
+      {
+        "path": "src/core/CredFolderMigrateV3.h",
+        "sha256": "fdafc38cf38703eba33e205143efdcca8a8f6c0a4fea88e40056843c31d60301"
+      },
+      {
+        "path": "src/core/CredFolderModel.cpp",
+        "sha256": "a1e525f8010310ffb11e4174782ee92db3929c77c8cac696e799c1f893cfdacd"
+      },
+      {
+        "path": "src/core/CredFolderModel.h",
+        "sha256": "9ae7ceba19f9ea81bbdd3f86c02ded3d1b941bd364dd2bb7e2e577fd0fed0c4c"
+      },
+      {
+        "path": "src/core/CredFolderRepository.cpp",
+        "sha256": "1ca4fb9f7c4527fe94e77628bf2ee1ef9273096d267619347a70c51a42093e12"
+      },
+      {
+        "path": "src/core/CredFolderRepository.h",
+        "sha256": "f20d3ddfc0b8dc669d36e3ca27ea95512e808dc566ab6e42ff7b7059bfc94f8c"
+      },
+      {
+        "path": "src/core/CredFolderSupport.cpp",
+        "sha256": "28d71dde1c067895938d3ce56effee63f280cdeb217ee07da7dd9c795cbf44c2"
+      },
+      {
+        "path": "src/core/CredFolderSupport.h",
+        "sha256": "48ef2d7eb487d24b57eb7ed027947a6dbfaa6e308ed1c7e66f7b366a61c3177d"
+      },
+      {
+        "path": "src/core/CredFolderValidation.cpp",
+        "sha256": "5b25234e2dce32715c9017de60b01cf0fb4e0acbffb3e5a733111df06d28f1ff"
+      },
+      {
+        "path": "src/core/CredFolderValidation.h",
+        "sha256": "ad997b0acaf6bf1f84850ec06201fa176d47e170a061ef37e29423d64b428fdb"
+      },
+      {
+        "path": "src/core/CredGatewayConfig.cpp",
+        "sha256": "c0b508b3c6d7db7ce359b7fcf1b74744aa2d8a749d7d65a92c29366d219b4936"
+      },
+      {
+        "path": "src/core/CredGatewayConfig.h",
+        "sha256": "26bd1ef375a9b8d442d7d91bf9b28a783cd5018cbf470382739b2d47fc8f324f"
+      },
+      {
+        "path": "src/core/CredGrantEvaluation.cpp",
+        "sha256": "288f1902f39b22f5c0fab703e2fd6f86ba6be8271d0fa87f8b84fb29d754cb28"
+      },
+      {
+        "path": "src/core/CredGrantEvaluation.h",
+        "sha256": "2784fd0aa77d0cf0fd22d34d5cbc41eb0e47ef46c93ca33f189110232683299c"
+      },
+      {
+        "path": "src/core/CredGrants.cpp",
+        "sha256": "6b8724875ee29f3692b7c846b2c17cd664064352e001c03f4d2f2ae62ab0b313"
+      },
+      {
+        "path": "src/core/CredGrants.h",
+        "sha256": "34c894e50d4ee82fe7b178fd230dab2c9b7ccdba27241a76b44f5c8332a9a11e"
+      },
+      {
+        "path": "src/core/CredGrantTypes.h",
+        "sha256": "2c9264041db9e3c10954c8b4480535c63836a37cdba10fb099311c8551d00612"
+      },
+      {
+        "path": "src/core/CredGrantVocabulary.h",
+        "sha256": "636b0c670bada1be9fb221c963702b5c0b5e6069446c8932e69ed0ad25b5e034"
+      },
+      {
+        "path": "src/core/CredGrantWrite.cpp",
+        "sha256": "d1ffbdc34b27e051375036137a736bf80834051ecca31b77e26e241f25d28304"
+      },
+      {
+        "path": "src/core/CredGrantWrite.h",
+        "sha256": "a975999e98a31278a1869d1c25efa9752c0f2199e429d5a0e8ab02b812145a0d"
+      },
+      {
+        "path": "src/core/CredHostPolicy.cpp",
+        "sha256": "5ef23a0a35f2a69dc98bc556b0227f30c5e9e80183b1b4e1f11a1cd92aa13cea"
+      },
+      {
+        "path": "src/core/CredHostPolicy.h",
+        "sha256": "681c2c05f6f562b21e227500de0f47e5fbf04e9a20154bbf71d7622d0f86be5c"
+      },
+      {
+        "path": "src/core/CredHttpAccessPolicy.cpp",
+        "sha256": "ba1b83bfd8dd3318320ed4757d10b8fd46c15d63491ee49f7643499b3bb2f62c"
+      },
+      {
+        "path": "src/core/CredHttpAccessPolicy.h",
+        "sha256": "0dd16530e9bd22638c7f63095a013bb6f8060813978df3e86f8cc0f06f3ce150"
+      },
+      {
+        "path": "src/core/CredHttpTransport.h",
+        "sha256": "3bec9c31c7d4b4ffa4043e6400ab48a40d4e87fb50b23d2b0b8ed647b692faf6"
+      },
+      {
+        "path": "src/core/CredHumanGrant.cpp",
+        "sha256": "269185bf232c744ff23160fba90a4050493366bd21e6da011fe883507fc9e3cd"
+      },
+      {
+        "path": "src/core/CredHumanGrant.h",
+        "sha256": "c481319f6aebbeff964084a8d495f6ac9f2928194a092b9237384d386915d7f6"
+      },
+      {
+        "path": "src/core/CredLog.cpp",
+        "sha256": "d756f0bbbccc1f84c4bd9098e4cec740e61d615779b287c8b45d250c78a48931"
+      },
+      {
+        "path": "src/core/CredLog.h",
+        "sha256": "8724cccd6f0593e0845eade123bafd7ca6a0f255731511ac4b926aa59081c965"
+      },
+      {
+        "path": "src/core/CredModelPolicy.h",
+        "sha256": "c72d9be2be5abdbc99e31c1bafa3d8db662bb3bb95b46013bef1e1f888f3fe73"
+      },
+      {
+        "path": "src/core/CredNetworkView.cpp",
+        "sha256": "c757c50bad1110589349d2813463dd70627723571ddde3311d5197d74da46624"
+      },
+      {
+        "path": "src/core/CredNetworkView.h",
+        "sha256": "08adfe4c59150fc2ba13a5543f5085d3730d0bec282d673affd3c9d0477a48b2"
+      },
+      {
+        "path": "src/core/CredPlacements.cpp",
+        "sha256": "57d38232a411559ba3a13ebfe891a52db5dd4728968e8dc3b2d6b1ad9e205dfd"
+      },
+      {
+        "path": "src/core/CredPlacements.h",
+        "sha256": "d9f7e38731a83005e86f720197eae432b93294ede7cde9676bb779a35acd9c7d"
+      },
+      {
+        "path": "src/core/CredResult.h",
+        "sha256": "c0b1a99a3daba143f8c66e08fac3293ec24839960a676fff617462dcefcc25f4"
+      },
+      {
+        "path": "src/core/CredRouteReadiness.cpp",
+        "sha256": "e3ec8fb40708b115aa72b8e3d71d16dfa291e45db8a689e4070c8eb31fd0accc"
+      },
+      {
+        "path": "src/core/CredRouteReadiness.h",
+        "sha256": "cd8befd75ae8df2e40588fa5ba2180b77b20e74d40cfea29707c1b3dabcbb15c"
+      },
+      {
+        "path": "src/core/CredServiceApi.cpp",
+        "sha256": "d5cebb59281e1ae95abb63d2dfd77004514a3e6a6021ee8ff85cbb83817c0fea"
+      },
+      {
+        "path": "src/core/CredServiceApi.h",
+        "sha256": "a3b49ffa1d912b74ec3472610ee5d7c1de8f01ad3531af09ba831be451f047a6"
+      },
+      {
+        "path": "src/core/CredStreamRedactor.cpp",
+        "sha256": "57ded0a78e5160fc559f0185523276c1ca649922fd553782b49b11c86f14d1c7"
+      },
+      {
+        "path": "src/core/CredStreamRedactor.h",
+        "sha256": "794f9e53b5735b6648da98ece53907aa7ccec2c9146f01758a0232c8936010ca"
+      },
+      {
+        "path": "src/core/CredUtc.cpp",
+        "sha256": "b9cd34c4b34df2c3371f951a6d116263ae034a274b2115b80d310166d1b20e68"
+      },
+      {
+        "path": "src/core/CredUtc.h",
+        "sha256": "7f59f4bccdf488f0b3898e5ce3acd5f92a34c29216ce6707aaf3b37491140827"
+      },
+      {
+        "path": "src/core/INDEX_2.md",
+        "sha256": "5e42579ebfa9397d65910bf5dd1e7e349833e36fda35360556492904778e37dc"
+      },
+      {
+        "path": "src/core/pch_core.h",
+        "sha256": "8586ad2132cfe07dc4ba891c35e23331336845134c2cc266f2831b87bd6a1b38"
+      },
+      {
+        "path": "src/host/CredAuthCli.cpp",
+        "sha256": "ba75abc8b21cdf723b1507bcdf9cea39ce9681ae8a3f07ad8b34d14a4c44bf8f"
+      },
+      {
+        "path": "src/host/CredAuthCli.h",
+        "sha256": "eb7502032658018676b33e6f038bf5f32ef329d63d7e2a12e27905d42df43776"
+      },
+      {
+        "path": "src/host/CredCli.cpp",
+        "sha256": "8e388dd3c70be1020127da066d9fe154b0bf6006ac80c2b960b05b06755346e8"
+      },
+      {
+        "path": "src/host/INDEX_2.md",
+        "sha256": "e7250c1ed61f2d840d2ef1e500c0f91ab85d30304e1d6846308925063541870e"
+      },
+      {
+        "path": "src/host/main.cpp",
+        "sha256": "b62cc418dd3f088e91630c2b7cb4cf14dbef00f5304812851cc9ae33df95a5b9"
+      },
+      {
+        "path": "src/INDEX_1.md",
+        "sha256": "846a87feedb1a06e8c55b821868fbabcc8b37d58ebd72724c115d9bd3d79a954"
+      },
+      {
+        "path": "src/legacy/cred.py",
+        "sha256": "2384801668ae1a9d2e6388fd6f830a573442a74180319d2558f851a2f85289b3"
+      },
+      {
+        "path": "src/legacy/CredAudit.cpp",
+        "sha256": "212439c3e19b325d5309d993f2f556eee9b2323593df6a46e8aba4d990c1c681"
+      },
+      {
+        "path": "src/legacy/CredAudit.h",
+        "sha256": "9805aa3f6290fecec704a3e89acd14f52ffbbd7a63855e7481d7576f9deecb97"
+      },
+      {
+        "path": "src/legacy/CredEntity.cpp",
+        "sha256": "b4c5b3c533c2f4146a57041d92f6025dc4a0a1d7578879cabf132a398ae160b5"
+      },
+      {
+        "path": "src/legacy/CredEntity.h",
+        "sha256": "13a640fc7f916692453e2ba83c8796e8ea1b0ef26e6b5ef9e84e38f6112c69eb"
+      },
+      {
+        "path": "src/legacy/CredHelper.cpp",
+        "sha256": "b032dc6d3eada8073de72f8e5c18e4c8f1b0d95bcd94ed1371c248ee7a76ecef"
+      },
+      {
+        "path": "src/legacy/CredHelper.h",
+        "sha256": "39fca04cae42a38c95425867f0d4f613025ba280c467cccca20152b481e14dcc"
+      },
+      {
+        "path": "src/legacy/CredLedger.cpp",
+        "sha256": "12312516d2eb56bf4d6a73883dc164f3e0e947c8ceb608fc1fc89dd84b05839b"
+      },
+      {
+        "path": "src/legacy/CredLedger.h",
+        "sha256": "4cabc7da9797a2c0f276e841b25002cb6f38aa1cd795b342e9f8d0011e767ab1"
+      },
+      {
+        "path": "src/legacy/CredMigrate.cpp",
+        "sha256": "1d96f8eb6ebdadb8263c3fe4dd24c9c08600637ca7318c23adec309f6f32b14e"
+      },
+      {
+        "path": "src/legacy/CredMigrate.h",
+        "sha256": "f44db27fe6c81fe1f687a3cf661f37f408c17daf5b981dbf8436b78f29dfd644"
+      },
+      {
+        "path": "src/legacy/CredModel.cpp",
+        "sha256": "39a1837d733c509834403125595529182eee64ee03a15084ae12518d3d063e2f"
+      },
+      {
+        "path": "src/legacy/CredModel.h",
+        "sha256": "d3cf095df2991c92d35decad8ecbe85a28ec2d4cc6f3dc92777eda0f97a05e01"
+      },
+      {
+        "path": "src/legacy/CredStore.cpp",
+        "sha256": "fc3b5bd814eac2f27e9a5352e310a852576671dd1133e6fe9bb6fb04377e9a52"
+      },
+      {
+        "path": "src/legacy/CredStore.h",
+        "sha256": "58d1457028d50ebf0dbfea81ed107a2c9673d9406a13ceb0e0c924d6d2170635"
+      },
+      {
+        "path": "src/legacy/INDEX_2.md",
+        "sha256": "8371bde66cbd3bd0bb4fe5d2d6797c8c5fa4ecfe75916f9d1a24207b20c67e7c"
+      },
+      {
+        "path": "src/resources/CredLedger.ico",
+        "sha256": "05840a1062f637ee63762b746e4d06e28d2f8c3bb7204d542516d01e0b8131dc"
+      },
+      {
+        "path": "src/resources/CredLedger.rc",
+        "sha256": "f4bcb272a30b02c0dcd48db065f77fabc6d52a8f01a8c540cbb96911241c0935"
+      },
+      {
+        "path": "src/resources/CredLedger.svg",
+        "sha256": "1e97eb6c26511972d202b042056ccb12f3e1c3e4a59eddc38f5ac604ade88426"
+      },
+      {
+        "path": "src/resources/INDEX_2.md",
+        "sha256": "f2a118244464149a710d9395727acab4f998c0dad813cdf45b1156b94df7116a"
+      },
+      {
+        "path": "src/resources/resource.h",
+        "sha256": "a48a1fca1f6a0fc530fcfb1ca56165467d13be6efc765646c2a76d200b8aae28"
+      },
+      {
+        "path": "src/ui/AiAccessTray.cpp",
+        "sha256": "c31b70dc5eb4b71b75cbe802e285e22007638284582d5138cc79c93944b56b53"
+      },
+      {
+        "path": "src/ui/AiAccessTray.h",
+        "sha256": "0fd0c73f6d91ff4985d7d2290a90d037decd7f6585653aec726931c221a39e2b"
+      },
+      {
+        "path": "src/ui/AppActions.cpp",
+        "sha256": "7ff62727a626c60f9d0aa2ea3fd16c85ba8ea431b8f7dc17b83a2155e0a8d7fe"
+      },
+      {
+        "path": "src/ui/AppActions.h",
+        "sha256": "589c5789435d0678791ffcbe99fc457c336b92c3c0bab8d273ba188056f36c7f"
+      },
+      {
+        "path": "src/ui/AppCommands.h",
+        "sha256": "0f127f9bb7dd2dd3d468483d21ed6e8faf56456e8873b22395611f10e896c21f"
+      },
+      {
+        "path": "src/ui/AppIcon.cpp",
+        "sha256": "c645dc1492915707cde1dfd2e5a0b7e701d53bd2b32423d23c2655c0ef64c447"
+      },
+      {
+        "path": "src/ui/AppIcon.h",
+        "sha256": "db984bd66dd4739751bcd23af9e98fcc8cef6d2596e61d89b27dcaa4af4a7776"
+      },
+      {
+        "path": "src/ui/AppWindow.cpp",
+        "sha256": "9c878aab2705d9d498c5888ab1599bba7b1dc19a6eb794d071eee9f8bb3c9c1e"
+      },
+      {
+        "path": "src/ui/AppWindow.h",
+        "sha256": "4eb5c3be237d280baea8156c8675b2f4ce460bea29507b40c9036aeb20e52b41"
+      },
+      {
+        "path": "src/ui/CredAiHttpDialog.cpp",
+        "sha256": "0ff689d8f62a3259b6ad971df4b800991927d7a950c7c4770768b0f150a6b303"
+      },
+      {
+        "path": "src/ui/CredAuditDialog.cpp",
+        "sha256": "382bab2aa8fec16f8238a1b84cbe80dbff69ec59856514b835c6982f95349b9d"
+      },
+      {
+        "path": "src/ui/CredAuditDialog.h",
+        "sha256": "7450adc29e3ff6a61cbeedae1fcaf1da4075aaf4f24901c6a8097dc225cf771d"
+      },
+      {
+        "path": "src/ui/CredFolderCommands.h",
+        "sha256": "b2ad1d044afda5a629fe271c1f3ed109837871ef7fe24062e39103d5ed4d4b9b"
+      },
+      {
+        "path": "src/ui/CredFolderController.cpp",
+        "sha256": "fe64bc5a3b386644373fc07c96a42a881300d122c96aa6332746da945a6d58ae"
+      },
+      {
+        "path": "src/ui/CredFolderDialogs.h",
+        "sha256": "9f39c742e61764ab0fd3278f25cc2752d53bdf33ba8138cdc5152b9d5bd78fa8"
+      },
+      {
+        "path": "src/ui/CredFolderLayout.cpp",
+        "sha256": "3d0eb1a50a7c68e672f79ce6f38731eddd7d11dd82530c7e36c1839e8c80df9c"
+      },
+      {
+        "path": "src/ui/CredFolderLayout.h",
+        "sha256": "ab06cccc8bec59f2c3473e89966c812fb0a7f3f46e9073b9c8e7f3224e841db1"
+      },
+      {
+        "path": "src/ui/CredFolderPicker.cpp",
+        "sha256": "d8b436317707e8d021f9b0c67a15e0e2530b2b34bf2a76a54c8b1d95b3dc55d7"
+      },
+      {
+        "path": "src/ui/CredFolderPicker.h",
+        "sha256": "02c99fb660a7c4852bee31a4b77c379c48fe107b55b6b2ef6adef51308580581"
+      },
+      {
+        "path": "src/ui/CredFolderUi.cpp",
+        "sha256": "340670561ae048b76cdc9e4335105fe4be7018706870033812513ee6a2d9f1d3"
+      },
+      {
+        "path": "src/ui/CredFolderUi.h",
+        "sha256": "e5d2a7d6e8263febf62dd4478a22bf9e98fac0edddac50fe4e096c23d3db982b"
+      },
+      {
+        "path": "src/ui/CredFolderViewLayout.cpp",
+        "sha256": "1b77a4d813dc07d91cc1b000a23ecda5ade37e6be1d3fb65951801ebe96b0953"
+      },
+      {
+        "path": "src/ui/CredFolderViewState.h",
+        "sha256": "4ee2aa804c3d70ed44e1714e8f04c9eb1d4aee3c587047131b35b1451cdf382f"
+      },
+      {
+        "path": "src/ui/CredGatewayDialog.cpp",
+        "sha256": "9f31076550eff589b4fbc97a23705b06bea868fbc35215d6d89d8db343befdd4"
+      },
+      {
+        "path": "src/ui/CredGatewayDialog.h",
+        "sha256": "79c5fad2c5e3447cda6517e129ac50b6aefc9a73651068f16ca983576502fee2"
+      },
+      {
+        "path": "src/ui/CredGatewayEditor.cpp",
+        "sha256": "7e14dea2729d6c24cb1e150af23d370fd6767a06296d6f99a8e32aa66261e854"
+      },
+      {
+        "path": "src/ui/CredGatewayEditor.h",
+        "sha256": "fa198abebd6bc35f4ef960ae2a5f577a99f44087cc8a5ad35d60336e7dca107f"
+      },
+      {
+        "path": "src/ui/CredGrantScopeDialog.cpp",
+        "sha256": "ab566f2e0229633aed68121909e26353636ecb63fe0b9f0c4990cdb64df57568"
+      },
+      {
+        "path": "src/ui/CredGrantScopeDialog.h",
+        "sha256": "614eae5b07eeffcbc42f40ef5d635b19cc20e8341b03e89f5ecbdfbe827e96fb"
+      },
+      {
+        "path": "src/ui/CredHistoryDialog.cpp",
+        "sha256": "dc43ec6de1313a370a66b9187395c7c991d059b6b8e638ac70a521ffdc73dcbf"
+      },
+      {
+        "path": "src/ui/CredIssuanceNavigation.cpp",
+        "sha256": "4d94dc8b133890cac71da29ba152c826bb34dccf13d1d664ca693c7c1e39fd5a"
+      },
+      {
+        "path": "src/ui/CredIssuanceNavigation.h",
+        "sha256": "1181b4455e8c11e90d3b8884a65d366479bb6c825a752a8149e9c732f756dfa2"
+      },
+      {
+        "path": "src/ui/CredNetworkDialog.cpp",
+        "sha256": "ce77a06a02ac474d83f91c73d5a0ebf481a23922c4ba0bbc9e958148637df616"
+      },
+      {
+        "path": "src/ui/CredPermissionDialog.cpp",
+        "sha256": "05843471585b46da638b0497167606e8c5586f3c9f4dc26303f3ba5d0be3ffe6"
+      },
+      {
+        "path": "src/ui/CredPermissionDialog.h",
+        "sha256": "f47e7968fa6a39120ebfd4ea11c81390eb7710b4bfe4393205d58a41a9653f2f"
+      },
+      {
+        "path": "src/ui/CredPermissionDuration.h",
+        "sha256": "adb258047af6ec6ff4a85a44d161b130b97ca5cc42f3d88b905f65a68533b377"
+      },
+      {
+        "path": "src/ui/CredPermissionForms.cpp",
+        "sha256": "f68cc732c8ee3574a4b44158cc59d915ebae09e953461960b0ffa2cda511b258"
+      },
+      {
+        "path": "src/ui/CredPermissionForms.h",
+        "sha256": "32ccdd40933aa22333fe73b34c8581f29683dc19e730da32029825af9b439f4f"
+      },
+      {
+        "path": "src/ui/CredPermissionHelp.cpp",
+        "sha256": "6e0951101c92501b705bc9f072ca17ff9ecd1f5531444dd4b4454e6c2c52f0cf"
+      },
+      {
+        "path": "src/ui/CredPermissionHelp.h",
+        "sha256": "a89ea0ccc913b3abf9c171f7acf811b9ba5173bec4f1ded0b8160d3628a4c65a"
+      },
+      {
+        "path": "src/ui/CredRawDialog.cpp",
+        "sha256": "42956c3ade9ff4c6ca9b9d4ec080958f0c29db9cb0a4cc27683efd426596ee23"
+      },
+      {
+        "path": "src/ui/CredRecordDialog.cpp",
+        "sha256": "9830785c1476d6ef1b170c8556261cf365df0b51cbd59ef6733c88f7992f6a05"
+      },
+      {
+        "path": "src/ui/CredRouteRequirementDialog.cpp",
+        "sha256": "cc4fad3fef6f9e86fd5f979e7420d9b3b7e3edd025a1e0bf0588cb67b747c89b"
+      },
+      {
+        "path": "src/ui/CredRouteRequirementDialog.h",
+        "sha256": "b608ea8289bfcb09725eb7013bf23499f5260fe6287100d9a423cf6b1c45d57c"
+      },
+      {
+        "path": "src/ui/CredServiceApiDialog.cpp",
+        "sha256": "e2453d89caf340a8645015d2caa7de35c918bdc9092147b84ff5e552d9d90a75"
+      },
+      {
+        "path": "src/ui/GatewayController.cpp",
+        "sha256": "7014ab532f99c81a433e4ef5e19f30d9043c7b2b26040632784f7d805002a31f"
+      },
+      {
+        "path": "src/ui/GatewayController.h",
+        "sha256": "a7dd1ed287896292771202729472b80396e6f913fd5d1f00924f972ba0b1669c"
+      },
+      {
+        "path": "src/ui/GitHelperUi.cpp",
+        "sha256": "646a57e0d95cda552287010e251e4b8b8d6c3c967864d9c0e82cb0257433eb59"
+      },
+      {
+        "path": "src/ui/GitHelperUi.h",
+        "sha256": "65b664cd6b989b6fdcbc660bc062c0fec6cb3349e895d09795534bce7064780f"
+      },
+      {
+        "path": "src/ui/INDEX_2.md",
+        "sha256": "f39506a6de1f5cf9f4fbb01260327cc6c984a57188963353a99dc5aa1d3c2766"
+      },
+      {
+        "path": "src/ui/pch_ui.h",
+        "sha256": "67a9f0566c53a3d4e30d9543c001cb002c5dcea52377a245ffc64423dba505cd"
+      },
+      {
+        "path": "src/ui/UiControls.cpp",
+        "sha256": "1d6faf38e3170238859c7f8ed5fd07fb39eaa10221d574281a970dcfdef7e31b"
+      },
+      {
+        "path": "src/ui/UiControls.h",
+        "sha256": "1f0616a8401d903fa355c94e98045d1b1ff8bb82d25ff2e017d28d3b1aa10575"
+      },
+      {
+        "path": "src/ui/UiDialogSupport.h",
+        "sha256": "1e0937124e66eeea056a3ad595874afea89405fe4c60793d8c7088a232870eb5"
+      },
+      {
+        "path": "src/ui/UiDpi.cpp",
+        "sha256": "aff71e0f1c2df69b5472d496cdb3e502fc6997b89781add1c3ae2cd4da73db19"
+      },
+      {
+        "path": "src/ui/UiFilePicker.cpp",
+        "sha256": "468b1d9abafdb84932b5e29826899e72541e18a320c5eaf8f951c97dacb134c3"
+      },
+      {
+        "path": "src/ui/UiFilePicker.h",
+        "sha256": "0672a0eee38dea9f200871a73a93628671a494941905fa7d8a49c1e5c5867b03"
+      },
+      {
+        "path": "src/ui/UiLayers.h",
+        "sha256": "e1111e39d91d468eef3f00929dbabf85bab7d072dcd9400efd865252bf8b4f92"
+      },
+      {
+        "path": "src/ui/UiLocale.cpp",
+        "sha256": "2be6d98032f8ad87e14e36a28e2da3510e5b635f9b007720b28033f6087b1a92"
+      },
+      {
+        "path": "src/ui/UiLocale.h",
+        "sha256": "cc652038467c65dd00c784dc27c6dbf8c2c47ddb60b96b63d5c1a227bb0c6eff"
+      },
+      {
+        "path": "src/ui/UiLocaleCatalog.inc",
+        "sha256": "ff3f5655fc8b2d3e740e8902abaacc21672b746510f8f881ddeea1e296b5ff1c"
+      },
+      {
+        "path": "src/ui/UiModal.cpp",
+        "sha256": "9c0a9519c5d4513f578999d631ff56df993175b2e623e3ad3e72b96835326882"
+      },
+      {
+        "path": "src/ui/UiModal.h",
+        "sha256": "2e7985cde1d8275bbc59326cbf54f90f8a64a33ccc70b30a9e944d83991600e8"
+      },
+      {
+        "path": "src/ui/UiReadTask.h",
+        "sha256": "48f40359be850e9948b843445d09d7ba5b3556b046ee3fe1811f66393c5be97d"
+      },
+      {
+        "path": "src/ui/UiTheme.cpp",
+        "sha256": "eb81af680d49f75f7114331c869598abf57a6fffba780b9b9972e70f58beb6e6"
+      },
+      {
+        "path": "src/ui/UiTheme.h",
+        "sha256": "ea7fa161f22920d10d55cc9f1824bb30be91a4344f1e427cecebae8b30c67243"
+      },
+      {
+        "path": "src/ui/WelcomeUi.cpp",
+        "sha256": "cc97c6315b7c1851775a52d6f5d08cbf09c84856e0195816095b3f0caef08e71"
+      },
+      {
+        "path": "src/ui/WelcomeUi.h",
+        "sha256": "008e2e0d469520522b83077e762b1b4352d642c0e35e60913f77c2b4d99941b2"
+      },
+      {
+        "path": "docs/design/access/CRED-AI-MACHINE-MODEL.md",
+        "sha256": "9497db13deffca07a6809a631dbb06cf707e24dda85007b3f41c47af1f71f838"
+      },
+      {
+        "path": "docs/design/access/CRED-API-GATEWAY.md",
+        "sha256": "97431059d2c9b80c87b51d4eb88914a693701c45c6bd8e199280bb2e8e7b24f9"
+      },
+      {
+        "path": "docs/design/access/CRED-APP-SERVICE-GRANT-MODEL.md",
+        "sha256": "8aa905e7a7652d8510cd5ddbf35f80558ca9b16250d243d48dd718d8fb365cfb"
+      },
+      {
+        "path": "docs/design/access/CRED-AUTH-BOUNDARY.md",
+        "sha256": "587544f71da09b13c488ebf00b92389392b2e69c4fc6d0bc9968827213f6f042"
+      },
+      {
+        "path": "docs/design/access/CRED-BROKER-HTTP-RPC.md",
+        "sha256": "e5d31bef2521b89f78ef249a7513f5c50af97260e776e7e019d85d7576cfaf45"
+      },
+      {
+        "path": "docs/design/access/CRED-BROKER-v0.md",
+        "sha256": "67f8b162292c942cb6c9519a21f3523ced2e2e7f73e2d22638e123bafad1ad0a"
+      },
+      {
+        "path": "docs/design/access/CRED-CLIENT-MATRIX.md",
+        "sha256": "da67cb47a51f966951c8b5b7f895688d91d995ee8995686caacf0ad2a21f5420"
+      },
+      {
+        "path": "docs/design/access/CRED-EXFIL-WHITELIST.md",
+        "sha256": "df45b1d3d922735c5a417060f546cb7904e821b31a808e95081a3806355ac6a8"
+      },
+      {
+        "path": "docs/design/access/CRED-GRANTS-BROKER-NEXT.md",
+        "sha256": "1d981a6bc7356b36ace2bb3c49aca73b36b2696a3091f4f66ecef9266c5f982e"
+      },
+      {
+        "path": "docs/design/access/CRED-GRANTS-EVALUATOR.md",
+        "sha256": "6af0c63ef17703051559aeea2ca8bf3a2dde68cf0c9343e18cd4a60577de1b24"
+      },
+      {
+        "path": "docs/design/access/CRED-GRANTS-v1.md",
+        "sha256": "1c289622c2e1d2446535af92f2a8ed33c71177420c9f90e385f9dbf4c31cc7cc"
+      },
+      {
+        "path": "docs/design/access/CRED-GRANTS-WRITER.md",
+        "sha256": "355523dea76af7049d3dba587025056aeda888e1340e8fecf804d0b3d56707b3"
+      },
+      {
+        "path": "docs/design/access/CRED-NATIVE-ENDPOINT.md",
+        "sha256": "6e64587dc4dee5e5e2ff3ea5cdf1faaa1188e1651004ceb22ce3d63f3bfa0723"
+      },
+      {
+        "path": "docs/design/access/CRED-OPEN-DECISIONS-v2.md",
+        "sha256": "c12f2b6253c482e001fb897b354b8cbf487fc92a98a2a4b16e68f9a61113cbab"
+      },
+      {
+        "path": "docs/design/access/CRED-OPEN-DECISIONS.md",
+        "sha256": "3b18c04f11bfcdc90c56af0ce6999aed8b3341f66f22f3f017c6344b6a1d0759"
+      },
+      {
+        "path": "docs/design/access/CRED-SECOND-MASTER.md",
+        "sha256": "35dd008ddebc70768744c3bd1ab9d5536659417b50eca2224377d0bf02b38af6"
+      },
+      {
+        "path": "docs/design/access/CRED-SERVICE-API-CONFIG.md",
+        "sha256": "9898e95188e4e9175493e339063da5ab5b2ffc0df9ea76364f9a823564846d38"
+      },
+      {
+        "path": "docs/design/access/CRED-THREAT-MODEL-v2.md",
+        "sha256": "263815230c22d54b127e9005cff4106d64afa7d386c0a331a80c75a6e0588ce3"
+      },
+      {
+        "path": "docs/design/access/INDEX_3.md",
+        "sha256": "d27b75528e6ce18fcb708535e87ed7f1fe0e77c4cfb3f5771c6188d54a0b71f9"
+      },
+      {
+        "path": "docs/design/data/CRED-ACCOUNT-SCHEMA.md",
+        "sha256": "21a6f0e3594c36792956cbd8c81e42c6d1880fb1272209e9eb3035c5c1327d26"
+      },
+      {
+        "path": "docs/design/data/CRED-DATA-MODEL-v3.md",
+        "sha256": "b728f34692fc1d8edeb111667987432ebcedd69b0f3c40859da01636d2ca7854"
+      },
+      {
+        "path": "docs/design/data/CRED-DESIGN-v2.md",
+        "sha256": "8d1c41b79b7d9d3b54936605b8f7f7d7db080cc8445e83e5cc6c92e6d4ba1cef"
+      },
+      {
+        "path": "docs/design/data/CRED-ENTITY-RELATIONS.md",
+        "sha256": "bcfbe8c58c004c85aeb07cf7f3dd8bf2cc722fd4ebea151154c8c098a0d087d5"
+      },
+      {
+        "path": "docs/design/data/CRED-ENTITY-SECRETS.md",
+        "sha256": "4eacd7d5f04ab6368cc99b1ace74bb8335e3acb4e2270e39acfb1404542341c8"
+      },
+      {
+        "path": "docs/design/data/CRED-FIELD-UNIFICATION.md",
+        "sha256": "b772c3e85aeda56e5bf7f11e59f1f61144f22ce862562689cf58dbda2b430dfc"
+      },
+      {
+        "path": "docs/design/data/CRED-FOLDER-MANAGER-v1.md",
+        "sha256": "1071caf315a672da0e943c66bcdbc41e8e94d641fcfc55816e106e7734ff622b"
+      },
+      {
+        "path": "docs/design/data/CRED-GAME-SCHEMA-v1.md",
+        "sha256": "06ac6f6442eff33b45655a8fcb0987376956dd04d779d8eff13ec617f0fe971e"
+      },
+      {
+        "path": "docs/design/data/CRED-NETWORK-MODEL.md",
+        "sha256": "d251eb89f1fa47c4a4c706d139a75caf1472f34d5d54151f7ce26f00d101531a"
+      },
+      {
+        "path": "docs/design/data/CRED-PLACEMENTS-AUDIT.md",
+        "sha256": "4a9230ec459cac91049c0c507651ac71b9183ebf4bdd1a299c6561cf167e4e13"
+      },
+      {
+        "path": "docs/design/data/CRED-SCHEMA-v2.md",
+        "sha256": "5f9e68f94440e44edd14764ea32651ea688501e7aa7725df95ce1c0ea18ba405"
+      },
+      {
+        "path": "docs/design/data/cred-ui-integration-receipt.md",
+        "sha256": "729af2586ef4bef117db42ae4daa203034185618abf521ad12c81bc76e52dfdc"
+      },
+      {
+        "path": "docs/design/data/CRED-VALUE-STORE-v2.md",
+        "sha256": "8f7ab8ae1bc0270fb69e23812290ea8c62917b1a33f3bac4c06bc13597690d23"
+      },
+      {
+        "path": "docs/design/data/INDEX_3.md",
+        "sha256": "dcff70b6966eab83b0fcaf89ab43217e28f1ed83955dc2f5da9ee2f160dbcf80"
+      },
+      {
+        "path": "docs/design/engineering/CRED-AIDM-S1-PROJECTION-PLAN.md",
+        "sha256": "e16d99a2dade1e092e7b672aded7b53ed2ed08d130615d2126d78645a64a2bd1"
+      },
+      {
+        "path": "docs/design/engineering/CRED-ARCH-D1-B1-CONFIGURED-ACCESS-PLAN.md",
+        "sha256": "e8872e5151a03804ec60cbfe20edc01ce3e9f9202e7e8d3f6e9f01f3c64053d6"
+      },
+      {
+        "path": "docs/design/engineering/CRED-ARCH-D1-B2-HTTP-APPLICATION-PLAN.md",
+        "sha256": "5bbc8c6437634423bf7465879b3164d0cfae98cb0c0739da8e8dd66a0f54710b"
+      },
+      {
+        "path": "docs/design/engineering/CRED-ARCH-D1-POLICY-BOUNDARY.md",
+        "sha256": "efb365c0949c369fd61f3c3bf39f9d3eba34ee8902f5c3f07fa3996867432f2a"
+      },
+      {
+        "path": "docs/design/engineering/CRED-ARCH-D2-HTTP-FLOW-MATRIX.md",
+        "sha256": "4a249d712559ebc9edeee873e34b73bf44f834686de3931ce215d6ac7203c2ee"
+      },
+      {
+        "path": "docs/design/engineering/CRED-ARCHITECTURE-OPTIMIZATION-PROPOSAL.md",
+        "sha256": "2fb3f58eb7ebdc7d83ba0a184e0f1d5ea2e1500bc86fe19374c10aa470101601"
+      },
+      {
+        "path": "docs/design/engineering/CRED-DESIGN-GAPS.md",
+        "sha256": "c526164c056e03b25e4de03f33fd4f73cae49b8b2ce0d4a108573eb615b0e0e9"
+      },
+      {
+        "path": "docs/design/engineering/CRED-DESIGN-REFERENCE-CATALOG.md",
+        "sha256": "54bbfb6627fbde1551118bb3065dd31794f79df58ef4e81730a7f5a186345274"
+      },
+      {
+        "path": "docs/design/engineering/CRED-HTTP-F1-STREAM-REDACTION-PLAN.md",
+        "sha256": "56aca513e3f9d06211ccb501bf11cd157f701563ecaddd5978269feec9154aba"
+      },
+      {
+        "path": "docs/design/engineering/CRED-HTTP-F2-MODEL-SCOPE-PLAN.md",
+        "sha256": "0f92212bf7660d4544a5c5528cb4ff572697ff5caee7e6055f6f5ba74ba5d28c"
+      },
+      {
+        "path": "docs/design/engineering/CRED-REPOSITORY-STRUCTURE-PROPOSAL.md",
+        "sha256": "a7574b055df640757c5ebec80ec7749defe6afcf1c21c849118c2d072a66cef3"
+      },
+      {
+        "path": "docs/design/engineering/CRED-STRUCTURE-EXECUTION-PLAN.md",
+        "sha256": "23d5241abe930afb154a198a96f51d72e59248dd840a39859583e9fa2dfcc247"
+      },
+      {
+        "path": "docs/design/engineering/CRED-TARGET-ARCHITECTURE.md",
+        "sha256": "addd417b739b327ce2d39acc11db8ef9413577ffe084268822c0d02aaa881db8"
+      },
+      {
+        "path": "docs/design/engineering/INDEX_3.md",
+        "sha256": "3f82ca2c561e551bf1dc3077d0f36449fe17844a0876331b3caaa232837cdaba"
+      },
+      {
+        "path": "docs/design/INDEX_2.md",
+        "sha256": "dd2d57ffc03eafd9a6d9f7566eb8d70a671984b3150bf14b7c6822b45fded22c"
+      },
+      {
+        "path": "docs/design/ui/CRED-DYNAMIC-DPI-PLAN.md",
+        "sha256": "7b04ef6479e2f08abfb660b77402a0a7df4d9996aeaed72b37dbb3d22f791cb7"
+      },
+      {
+        "path": "docs/design/ui/CRED-GUI-IA-v2.md",
+        "sha256": "1890df372df55d7f15236058d28b550bdfa68eee7e8a5d5ecfe2996827cfa934"
+      },
+      {
+        "path": "docs/design/ui/CRED-HUMAN-AI-ISSUANCE-DESIGN.md",
+        "sha256": "67aec285d914fdd7e7a0275aeddbdc39e8833722f475a8d6740167dfb464e477"
+      },
+      {
+        "path": "docs/design/ui/CRED-UI-BILINGUAL.md",
+        "sha256": "ed67e013995d2b2de63aa06d506261c385060c520afe24d8ddfd2e6ecac1dc45"
+      },
+      {
+        "path": "docs/design/ui/CRED-UI-DESIGN.md",
+        "sha256": "dc57dea80be56ff3bf3aa3df1f19ce1443735a111a1e503d66e1f269f5b7eeb6"
+      },
+      {
+        "path": "docs/design/ui/CRED-UI-NETWORK-BACKLOG.md",
+        "sha256": "2cba4c1bd5e3601eafa5372ffcb0e14260451deefef45520bca7dc1d3e519f19"
+      },
+      {
+        "path": "docs/design/ui/CRED-UX-BACKLOG.md",
+        "sha256": "b57abf0e4385f785cec79eb22b24efe97c45b93cdf9e677b1892e0a3186c0915"
+      },
+      {
+        "path": "docs/design/ui/INDEX_3.md",
+        "sha256": "f01e280e3257e613db3571266b9e41d4283c4b07c15447aa9dd9dc55114785f7"
+      },
+      {
+        "path": "docs/guide/index.html",
+        "sha256": "2b328819f8a4a3b363d185ea47371ca381986dada825e4274fa4f606e45dc2cd"
+      },
+      {
+        "path": "docs/guide/INDEX_2.md",
+        "sha256": "1f2ee3d544f33525434858523460525f23cb76484bf417c30cbc188e9bcf00ed"
+      },
+      {
+        "path": "docs/guide/learning.md",
+        "sha256": "40519b0802ab01c69e7fe70dc7fdab07d26381244f1200ab0c66b37ec0d5dd40"
+      },
+      {
+        "path": "docs/guide/manifest.json",
+        "sha256": "b7df21c29c56d92d022b7f946f0542eea26a311e8fe03a22a75f21d6d9dbb3f9"
+      },
+      {
+        "path": "docs/guide/sources.json",
+        "sha256": "38b5064a7fb3de7a45e4ff4ef19b7d8e4bbb83ea563dc5420c1cf5aa0d511268"
+      },
+      {
+        "path": "docs/images/collection.png",
+        "sha256": "e4e2815894e19f8c23d7e7e11c8383398f190f86e0b14ce732b7632cd0fa661c"
+      },
+      {
+        "path": "docs/images/git-helper.png",
+        "sha256": "0ac0662aab76fcb0aded37831cc980ca6623b24485636f37e950bcc2ccb45493"
+      },
+      {
+        "path": "docs/images/INDEX_2.md",
+        "sha256": "359150da4c96a5953317c13d7a2d379a844eee829ca81866bd1134610df38abc"
+      },
+      {
+        "path": "docs/images/overview.png",
+        "sha256": "83e8bd1193d53e6c90671ef89f0bcdf3e79493a048882cfc47d5700132b168ee"
+      },
+      {
+        "path": "docs/images/README.md",
+        "sha256": "fd787f1670ececebd879a328def68b019ae6ac90c2195b0e48e62081f1db0fe8"
+      },
+      {
+        "path": "docs/images/welcome.png",
+        "sha256": "04bfb57e1df2b2b5f2c420ce9e7a1e67a04698b0df63915e5c1da80dc715e542"
+      },
+      {
+        "path": "docs/INDEX_1.md",
+        "sha256": "7c7271938cb967665a08aa76e80f19a8af32d4c5f1a35c2132aaaacb36ae189a"
+      },
+      {
+        "path": "docs/log/ARCH-D1-B1-EXECUTION-RECEIPT.md",
+        "sha256": "d25bc007206778400bb7fcd5a03bce85c89162aa77ffab4862627d065870c962"
+      },
+      {
+        "path": "docs/log/ARCH-D1-B2-EXECUTION-RECEIPT.md",
+        "sha256": "d11e8612bd2cd164a304f817430d213425ddb7216c572937d942113e5c75399e"
+      },
+      {
+        "path": "docs/log/ARCH-D1-EXECUTION-RECEIPT.md",
+        "sha256": "434b14a947c610a6100b7ee102f82891c298d2745fe31d4c1f643e2984d96ae9"
+      },
+      {
+        "path": "docs/log/HERMES-GITEA-AI-RECEIPT-2026-11-17.md",
+        "sha256": "4ba5c2b5b7f4631194b0f32883a33b304da7943a85a3966af9ab15ab0bdff8dd"
+      },
+      {
+        "path": "docs/log/HERMES-GITEA-AI-RESULT-2026-11-17-CC-REVIEW.md",
+        "sha256": "708943a7deeefa51de14d438b39bbe578bda962bc2cc546b5d31a9c41b2fd640"
+      },
+      {
+        "path": "docs/log/HERMES-GITEA-AI-RESULT-2026-11-17.md",
+        "sha256": "c8d642fb91667063713ba4ada341ccdf1e8bcf19c175f4f94e3efb8d4319ef3e"
+      },
+      {
+        "path": "docs/log/history/CRED-FIELD-REVIEW-2026-11-13.md",
+        "sha256": "48ebc26144c0a8b4502096db090a680134b10fb899e81eaf72d18e00cf3dabbc"
+      },
+      {
+        "path": "docs/log/history/CRED-GPT-RECEIPT-2026-11-13.md",
+        "sha256": "17bb29eb53ffa59de28a424d73a443c214dda602ce2c77d0d36c76a5423fc9c8"
+      },
+      {
+        "path": "docs/log/history/CRED-HANDOFF-2026-11-12.md",
+        "sha256": "deceb2068236cc89c1e6ad4349766dc2d054b1cac58f684014a6e3ac4aaa3089"
+      },
+      {
+        "path": "docs/log/history/CRED-HANDOFF-2026-11-14.md",
+        "sha256": "0832f281c57ba442e0375b72321be5abdaf9a9658078d801ba5372734db12c26"
+      },
+      {
+        "path": "docs/log/history/CRED-HANDOFF-2026-11-16.md",
+        "sha256": "8beeceb2d48f2a4f3df3b37d3d1059744980dfc6b6adf6f04476242851598404"
+      },
+      {
+        "path": "docs/log/history/CRED-HAZEL-INTEGRATION-2026-11-15.md",
+        "sha256": "df1b86322d9047ebe3094b5f8f9ad1c06f33808c80d57c1d15ed6024192109ac"
+      },
+      {
+        "path": "docs/log/history/CRED-HERMES-RECEIPT-2026-11-14.md",
+        "sha256": "4e889737b86a1ddb21780f3f8ee324664de11875e26984efc96cf24ae63074d8"
+      },
+      {
+        "path": "docs/log/history/CRED-PLAYER-ACCEPTANCE-2026-11-16.md",
+        "sha256": "fe8ece7feb124a0dfd39f023c5471a2dc136369de592e5ccd968027b3187a3dc"
+      },
+      {
+        "path": "docs/log/history/CRED-ROADMAP-REMAINING-2026-11-16.md",
+        "sha256": "1ba57b7719fceb758320747a764b1c84ce4ef389f4b9b69484eba917844f4d9f"
+      },
+      {
+        "path": "docs/log/history/CRED-ROUND-13-2026-11-14.md",
+        "sha256": "b79776596c4785489cc9cdcbc137616191dba872fa40ab9d24de0090f7d43120"
+      },
+      {
+        "path": "docs/log/history/CRED-ROUND-14-AI-PILOT-2026-11-14.md",
+        "sha256": "2f3f9146f0e3502e1741185acf46a14dfa22be8eddbdd82d7e7a24e72340a01d"
+      },
+      {
+        "path": "docs/log/history/CRED-ROUND-15-SERVICE-API-2026-11-14.md",
+        "sha256": "b48a75fdee803d1551984940a8403035b531b701de23513440adf39cd0fd2cd5"
+      },
+      {
+        "path": "docs/log/history/CRED-ROUND-22-RECEIPT.md",
+        "sha256": "c6e68062247e337205dcee3ba93c81fe0692c296fd8c378d073ad89c096424e9"
+      },
+      {
+        "path": "docs/log/history/CRED-ROUND-22-UI-PLAN.md",
+        "sha256": "c14997c81a950281dc79d9d114518484880263c9f1f6a0fc6b98b1daa0c7b0a7"
+      },
+      {
+        "path": "docs/log/history/CRED-ROUND-23-RECEIPT.md",
+        "sha256": "9f04cf15e8afaa6d22c05cf6b714e9bca5c9f2dc120b932071ede3e2fd84d1a3"
+      },
+      {
+        "path": "docs/log/history/CRED-ROUND-23-UI-PLAN.md",
+        "sha256": "14ebba886a05fcac3c2394363611919049fa7b41c1032a3489cc8b92f86df67f"
+      },
+      {
+        "path": "docs/log/history/CRED-ROUND-29-CODE-REVIEW-2026-11-15.md",
+        "sha256": "3f713bd7c341777a25c3667a4d6b2c8ec861e8caafb80720f000ba7deb9d3e2f"
+      },
+      {
+        "path": "docs/log/history/CRED-ROUND-29-CONTINUE-RECEIPT.md",
+        "sha256": "2756d1937f8b3d4a10a8767c1568818bfac87616fe9c3f76c19f8d2e32e8c5ec"
+      },
+      {
+        "path": "docs/log/history/CRED-ROUND-29-FOLLOWUP-RECEIPT.md",
+        "sha256": "a5c620608c34cd7897425892f3168fab8eaa05b9b3ecafb5f2f1bd49bc6ad259"
+      },
+      {
+        "path": "docs/log/history/CRED-ROUND-29-GATEWAY-SECURITY-RECEIPT.md",
+        "sha256": "5d9959c0aaeed345f9d06859d02f83f28af9d2801b6ad9250a74f4bdfbe1277a"
+      },
+      {
+        "path": "docs/log/history/CRED-ROUND-29-PLAN.md",
+        "sha256": "41aa5b2b10a522d3443772e76ad71e47cd5f5db8b697595fdbd6677f8fe94b47"
+      },
+      {
+        "path": "docs/log/history/CRED-ROUND-29-RECEIPT.md",
+        "sha256": "a7367e574fa3116d02ddaf9eb59ddcc4ba8ae9023f8f70c1119441a015de1ef0"
+      },
+      {
+        "path": "docs/log/history/CRED-ROUND-29-UX-G-RECEIPT.md",
+        "sha256": "1b6289a42a683477c196965d6946a82cb220dc2070ab8c23fa2e523d6893b296"
+      },
+      {
+        "path": "docs/log/history/CRED-ROUND-30-CODEX-HANDOFF.md",
+        "sha256": "272644a7e690f02b184a634e6cf9a70093b1d5021c8042229eeed7158463a2c3"
+      },
+      {
+        "path": "docs/log/history/CRED-ROUND-30-REMAINING-WORK.md",
+        "sha256": "301032597edde436028bfe85468ce85d5f0ab773679b64bab762fb9d7284b28f"
+      },
+      {
+        "path": "docs/log/history/CRED-ROUND-31-GPT-2H.md",
+        "sha256": "7693e1672a64794f0bdc9e894d92c7c488b2bf03bdd9413f9ffe1962087502b9"
+      },
+      {
+        "path": "docs/log/history/CRED-ROUND-31-GPT-RECEIPT.md",
+        "sha256": "979d6a224112ae90e6769e76ff1d4ae8cba844bb51e064a135f1f2a79879ff95"
+      },
+      {
+        "path": "docs/log/history/CRED-ROUNDS-09-12-STATUS.md",
+        "sha256": "01e9601cb3b103f363631384e8f5831aaae0926e647b1bb29c89edbb343c873b"
+      },
+      {
+        "path": "docs/log/history/CRED-ROUTING-AUDIT-2026-11-13.md",
+        "sha256": "24e7b90fdf9e0d7de00b674e3b7a8ef86e36b8cb8d1f479b27b4c79bc2bb6885"
+      },
+      {
+        "path": "docs/log/history/CRED-STATUS-2026-11-13.md",
+        "sha256": "c92db9b046a7fa3be3662a2fef802a6545bd7e1f4a53895d41db03e322285e82"
+      },
+      {
+        "path": "docs/log/history/CRED-STATUS-BOARD-2026-11-16.md",
+        "sha256": "8f16438288963d616fbba6b53c98735606438a7a2805966e66c94a89e4a13909"
+      },
+      {
+        "path": "docs/log/history/CRED-V3-MIGRATION-2026-11-13.md",
+        "sha256": "c83b0a8c2eebf4f6bb5d29660f4fadf27eb6a4bd867037ce146d12d1fea399ad"
+      },
+      {
+        "path": "docs/log/history/DOCUMENT-NAVIGATION-BEFORE-STRUCTURE.md",
+        "sha256": "1a1a630e75668ad95629d22000f6505327cf0a0ca73755f683a16e4c1c583200"
+      },
+      {
+        "path": "docs/log/history/INDEX_3.md",
+        "sha256": "a37393524bb7c298aadbc02ae46b48d32676aa5ea61da0fa918ddd7320d43328"
+      },
+      {
+        "path": "docs/log/HTTP-F1-EXECUTION-RECEIPT.md",
+        "sha256": "e4d96f92a551622a86c5519b9bf3626ca8e30b8096675db8b4292e5ba4019753"
+      },
+      {
+        "path": "docs/log/HTTP-F2-EXECUTION-RECEIPT.md",
+        "sha256": "0ba24f0506055e359b6b7d90aa457f77e1dbaa5c81814fd4d48075ab0fb54cf2"
+      },
+      {
+        "path": "docs/log/INDEX_2.md",
+        "sha256": "0dd2b93926802d10cd7c1b8da065f5892717004c9d2026cd36d91e552415d6ad"
+      },
+      {
+        "path": "docs/log/STATUS.md",
+        "sha256": "5c2d9d9f3dd7a919050540f750307f8ba0174c1c04fc0e13beba64fccb059b42"
+      },
+      {
+        "path": "docs/log/STRUCTURE-EXECUTION-RECEIPT.md",
+        "sha256": "db7bd28d4bf822d730bf97da4e106c8d6865d861b7579f2a3aee2d4ef142c4b1"
+      },
+      {
+        "path": "docs/manuals/CRED-4B-LITE-USAGE.md",
+        "sha256": "e8432fdfeb33a05eda66d597c541e3b4641c7f9a930e399eaeb78abd0fd9fa54"
+      },
+      {
+        "path": "docs/manuals/CRED-4B-LITE.md",
+        "sha256": "346b2b49ae7009d80218fdf3b2129c89b0b0dab3ef31159024b4e78d6a09ae0b"
+      },
+      {
+        "path": "docs/manuals/CRED-ADMIN-MANUAL.md",
+        "sha256": "bcafb508fb5b5b8abcab25bf9c4d9f4128819e9f11f88676dcdfefac5802dca7"
+      },
+      {
+        "path": "docs/manuals/CRED-DEV-MANUAL.md",
+        "sha256": "b77c5203d9f4c57262d52343ef0e60a981d90374094b13cd6db7b4dce21568f0"
+      },
+      {
+        "path": "docs/manuals/CRED-HERMES-MANUAL.md",
+        "sha256": "806de82ac49edfd1629d4c7b42ecf5b3901d3fab9d0f98e91e99fd4ef2ef1f19"
+      },
+      {
+        "path": "docs/manuals/CRED-PROJECT-OVERVIEW.md",
+        "sha256": "b1e88c0409e54daf0787484f15a0e37928422094e6512094e1db83acd57ff716"
+      },
+      {
+        "path": "docs/manuals/CRED-TASKS-LINUX.md",
+        "sha256": "8a156f2b9ea2b7c234dcdacad0a3d8e2e88198031db75abe6f4e02e51291b531"
+      },
+      {
+        "path": "docs/manuals/CRED-UI-DEMO.md",
+        "sha256": "be569675ed3bd963e882059cae3c1a4c7d484db7d6085700e7daa4e460f63c5e"
+      },
+      {
+        "path": "docs/manuals/CRED-USER-MANUAL.md",
+        "sha256": "b9d1986fd2ce047397f666956ea31b95a29bb8563d7dda0d6b9a46e421a3c4c7"
+      },
+      {
+        "path": "docs/manuals/CRED-USER-QUICKSTART.en.md",
+        "sha256": "db86702fb5c67377a195d77b6dc9f21876af92c44651a4965e2b82b7ad143484"
+      },
+      {
+        "path": "docs/manuals/INDEX_2.md",
+        "sha256": "45ce81392d014a608e92e3254356da3eaf6819fbe0240699e03f73fdb58b9bc1"
+      },
+      {
+        "path": "docs/manuals/STRUCTURE-DEPLOYMENT-MIGRATION.md",
+        "sha256": "0e39c67da14b5d7e085aa052192d9304fe40abcc76e20a71ce68050f370f85a5"
+      },
+      {
+        "path": "docs/README.md",
+        "sha256": "1d5bf32a9b7b9f2093d612d994cfc180804e8dfce1ba82fa4b56bc014c85eade"
+      },
+      {
+        "path": "docs/README.zh-CN.md",
+        "sha256": "bab56e221d15967585322119decb2f2d793631270e61879fbd05b7d9c2aaff0a"
+      },
+      {
+        "path": "docs/templates/acceptance-receipt.md",
+        "sha256": "da499c8df3871293193c1ecb5ef8ad4e69f386cfddf52397a702c684a27e5004"
+      },
+      {
+        "path": "docs/templates/decision.md",
+        "sha256": "6d4ba1813207259cd41b744a428101eff32d76ee344854beb3a3129d938a0170"
+      },
+      {
+        "path": "docs/templates/INDEX_2.md",
+        "sha256": "27cb8902a6cdbdf3eaf048aa35147ac0cb125c9f50061faf48fde8fa0e88aafa"
+      },
+      {
+        "path": "docs/templates/module-contract.md",
+        "sha256": "31c873f7368c66c91f00164c2ac3eaa36a388ec8026a25a3b702c790244a9642"
+      },
+      {
+        "path": "scripts/4b-lite/Configure-AiGitea.ps1",
+        "sha256": "5de4cb2a1e3ce84540155a2410ab7e36ee27079ca89bc4ef4da4168a8b5e8506"
+      },
+      {
+        "path": "scripts/4b-lite/INDEX_2.md",
+        "sha256": "c4be2def53369f5241e1ced6627406164ee13691f30015f2ffecd69b56bb60c8"
+      },
+      {
+        "path": "scripts/4b-lite/Restore-PlayerGiteaCredential.ps1",
+        "sha256": "71a8403bd89e6e43cd8b65f463faa9d53d93d4b2423584d74d6aad5902f2c65c"
+      },
+      {
+        "path": "scripts/build/build.bat",
+        "sha256": "3be1763ad1ca7f1c7784ea71c94c48505cbe83868f3a7b33c445338e64555862"
+      },
+      {
+        "path": "scripts/build/cmake/CredFoundation.cmake",
+        "sha256": "4f68ff6b9b10ae97b09acf99f4c9cbfa5b3a70e856f6ef92b25017b0715a3477"
+      },
+      {
+        "path": "scripts/build/cmake/INDEX_3.md",
+        "sha256": "8b21534505cf5ef399e949c02351a7a324dda8bcb4fb20954a1a6982e6c36258"
+      },
+      {
+        "path": "scripts/build/INDEX_2.md",
+        "sha256": "a6e287f9d6a732c3b1d94dce9072c9aefe32809f74b82babf860b9c6b3d81465"
+      },
+      {
+        "path": "scripts/checks/acceptance.ps1",
+        "sha256": "5fe0209422281690936a2a8585a6385c5d224873cdc078a0659d169032f74f17"
+      },
+      {
+        "path": "scripts/checks/INDEX_2.md",
+        "sha256": "030bcd4704466e7a77d17a787215d4713b23bd0cf3dd329a64341b6c473e7fa3"
+      },
+      {
+        "path": "scripts/checks/player-acceptance.ps1",
+        "sha256": "1bc615836ae6a5e4d001847ca1c85e42831745e8cfa395b508dcde35c379dc3d"
+      },
+      {
+        "path": "scripts/checks/structure-check.mjs",
+        "sha256": "9725cb7ed58442e68407821c26f828de310bb9c5ebe3b862795d9d4b6619064c"
+      },
+      {
+        "path": "scripts/checks/structure-registry.json",
+        "sha256": "79a220c6f8867bc443e929681329b5e89354db7f32e3c479867514f8ede2d616"
+      },
+      {
+        "path": "scripts/checks/verify-fleet-public.ps1",
+        "sha256": "edb76270ca265b5a3f70291a458ac2e150bf6c413920cba3e0e39d32b6334729"
+      },
+      {
+        "path": "scripts/checks/verify-keys-acl.ps1",
+        "sha256": "15a4bbef3b0d68933d2e8cc4a5d3946ddfe21245e56245ab4f5565523b9a14ef"
+      },
+      {
+        "path": "scripts/checks/verify-repo-no-live-creds.ps1",
+        "sha256": "a6a92a2252c5c7507d71a93eb3611695865b7fa3082df9a3438b3148c5924dea"
+      },
+      {
+        "path": "scripts/dev/generate-app-icon.py",
+        "sha256": "7b09f57b89137ea6747a4b85d130fe68a24e532b8231770bbbb805d37309b500"
+      },
+      {
+        "path": "scripts/dev/generate-guide.mjs",
+        "sha256": "619d8d3ea844cef3616ab8bc8be86a29e5215b3160bcf337391ea37ffba588ba"
+      },
+      {
+        "path": "scripts/dev/git-hooks/INDEX_3.md",
+        "sha256": "d458bbda30c0b1ea1d0fd06571997ba89557ead11fee8d351e181d5e446fca8d"
+      },
+      {
+        "path": "scripts/dev/git-hooks/pre-commit",
+        "sha256": "80946e2d18266c4d3e2f4caccdac9647320229161150dbfa521042ab0669d9c4"
+      },
+      {
+        "path": "scripts/dev/guide-template.html",
+        "sha256": "3ff6ab273af46818d8855caba4b247e6485d635d83cd9d28de6e3dccf6c73133"
+      },
+      {
+        "path": "scripts/dev/INDEX_2.md",
+        "sha256": "1518ccfe1fa8066ad99df01b3ae1b7b23a887571fbeaf5db87bb4353b259153f"
+      },
+      {
+        "path": "scripts/dev/install-git-hooks.bat",
+        "sha256": "50050cd5b7f7baf8c13d02d8c4cd7dfec92b47f19c2884a34326a3814a6a60bd"
+      },
+      {
+        "path": "scripts/dev/make-demo-creds.mjs",
+        "sha256": "b876198c41646e4940c776dcf4499e7daae35b9b4b07f7c583d4ec1636e6f5aa"
+      },
+      {
+        "path": "scripts/dev/open-guide.bat",
+        "sha256": "b2d26224dfad3e415014fb069e5a997fa7f726d987a413458b4ef75cc05a5cd4"
+      },
+      {
+        "path": "scripts/git-hooks/INDEX_2.md",
+        "sha256": "d8c9bef0d728ff381ff02eaff4f252b6718870a0192cf2ffab5a3743742fc5d4"
+      },
+      {
+        "path": "scripts/git-hooks/pre-commit",
+        "sha256": "6312bb2e65b05b8207fc5181ccbf6d6d08cfd198cf05b4bc40a0d6b23e8853a2"
+      },
+      {
+        "path": "scripts/INDEX_1.md",
+        "sha256": "8d37592ea01562a5f0983758331b294346ba9c2e867654a0407e3bea055d8fb2"
+      },
+      {
+        "path": "scripts/migrate/complete-account-fields.mjs",
+        "sha256": "cad7faea446607ca928dc19aabb8ab2fe9fd421dcdcf50429aa0be0707d30cfd"
+      },
+      {
+        "path": "scripts/migrate/INDEX_2.md",
+        "sha256": "69fd6a58b104264edcc9d63d13f80aef3127908f5a44e23a4bd833039267ab32"
+      },
+      {
+        "path": "scripts/migrate/init-grants-tab.mjs",
+        "sha256": "7765d5db0f53f57bf849e3aab46875a912cf92874795dde37d761b57225ccfa1"
+      },
+      {
+        "path": "scripts/migrate/migrate-batch-a.ps1",
+        "sha256": "ee94ab7335f1d0064dd9fa07bb11709b3887b503ae76ae5d8cd046d70fe08777"
+      },
+      {
+        "path": "scripts/migrate/migrate-device-ids.mjs",
+        "sha256": "24950247f5e7b20176ce10336b3ca4524afddf6c975378dd8f55442055d47616"
+      },
+      {
+        "path": "scripts/migrate/migrate-services-apps.mjs",
+        "sha256": "47138b80fa1148d2fe4c1de56626d6478d77ef3d5c7bc20293daa822b4619bd2"
+      },
+      {
+        "path": "scripts/migrate/unify-fields.mjs",
+        "sha256": "6187f71a1c575ad10de09b771ed70c468d44ffcade23f25b770bbe50c680443f"
+      },
+      {
+        "path": "scripts/setup/4b-lite/AiSessionSupport.ps1",
+        "sha256": "1a7b5e4bc4da38ceef426265a559b2faa797405ae7888f6d563884b9cd9eace4"
+      },
+      {
+        "path": "scripts/setup/4b-lite/GatewayControl.ps1",
+        "sha256": "c6d9c65f4b13c53812b3ac69bf7acd528c6f409cea8c8c28d36f3485d74e6f6d"
+      },
+      {
+        "path": "scripts/setup/4b-lite/GatewayTaskSupport.ps1",
+        "sha256": "7e7caea2bae98bdf949e1dc6a7ac844812372b9364e9cfd1e27576dd8758ee5d"
+      },
+      {
+        "path": "scripts/setup/4b-lite/INDEX_3.md",
+        "sha256": "8e8db23187ba726e9aced71f11ec1509c818dbd250c1cb88ce1ecfff0f450df2"
+      },
+      {
+        "path": "scripts/setup/4b-lite/Install-AiExtensions.ps1",
+        "sha256": "cb082ae51d105fdd30545d91210404afbdc45402c98210f0aca8d8bd7cc033dd"
+      },
+      {
+        "path": "scripts/setup/4b-lite/Install-AiShortcut.ps1",
+        "sha256": "91cddca4bd85efb22ae745ecad35ebeceb1c1ce19756555c954c2988c7341497"
+      },
+      {
+        "path": "scripts/setup/4b-lite/Install-GatewayTask.ps1",
+        "sha256": "c53cf0d4c21a2fd8c9e2de69e29d4fb7c4534ced5f6cd776b9081abd0e872c80"
+      },
+      {
+        "path": "scripts/setup/4b-lite/launch-vscode-ai.cmd",
+        "sha256": "f1b6ef16e875d54a3957dd85ed71f0b82906688ec7e255169b109af246ddb800"
+      },
+      {
+        "path": "scripts/setup/4b-lite/Preview-CredFolderAcl.ps1",
+        "sha256": "a44b8f75071377e68a8a2d3d1e8af4f51d85c2134d8a70efce8c80273a85783c"
+      },
+      {
+        "path": "scripts/setup/4b-lite/Run-GatewayTask.ps1",
+        "sha256": "16913f06daf66526d43b64f360292fee46baada3f8d18044658e8f2dea4ac069"
+      },
+      {
+        "path": "scripts/setup/4b-lite/Set-AiCodexConfig.ps1",
+        "sha256": "aeda638fc743582f6b4aff464a83e285632d804fa301ec54200e86f082b10dd8"
+      },
+      {
+        "path": "scripts/setup/4b-lite/Start-AiSession.ps1",
+        "sha256": "0e49353c7600032886b7cec48cebab6591050a57b8e524829551809840fb524e"
+      },
+      {
+        "path": "scripts/setup/4b-lite/Sync-AiExtensionsFromPlayer.ps1",
+        "sha256": "edb73449ed67a641dd91bce0e0e70ea3663e7aaac2861753a447a69c1699c894"
+      },
+      {
+        "path": "scripts/setup/4b-lite/Test-AiIsolation.ps1",
+        "sha256": "5426e344f6cda93573113365df49af2122f387884cfec753bc4b33652d18a2b1"
+      },
+      {
+        "path": "scripts/setup/apply-ai-plan.mjs",
+        "sha256": "be4198c2d199d40d3ce772d6069f18d0f44cb086fc5b7b42c791e2df7d944e34"
+      },
+      {
+        "path": "scripts/setup/broker-http.ps1",
+        "sha256": "4b994803b3ae27eddb8bfe2d223a19a54371fea7a081543f881767258adeaaad"
+      },
+      {
+        "path": "scripts/setup/configure-codex.ps1",
+        "sha256": "8c605afe5d3f5f09a837047fbcb9bf388c698ebb74c4d75c4583630b1bd743eb"
+      },
+      {
+        "path": "scripts/setup/configure-opencode.mjs",
+        "sha256": "3937d22c7025c454eacad00cd7e7cd8f224726039fd151b300d68e088bf776aa"
+      },
+      {
+        "path": "scripts/setup/cred-bootstrap.ps1",
+        "sha256": "bdb5ff0ef58d742988daa7c97dda1cef364f57a3cd7399b378eebdce0d4ac631"
+      },
+      {
+        "path": "scripts/setup/cred-bootstrap.sh",
+        "sha256": "6cd8768396d5482fb0966fce39ab3dbb401140c562d42fb511c1b214f3dd382a"
+      },
+      {
+        "path": "scripts/setup/cred-git-helper.cmd",
+        "sha256": "4c0dcf00ea039511ed0aee92082ce5c1c706179c04715140bec9ee3e0d6ea7a6"
+      },
+      {
+        "path": "scripts/setup/INDEX_2.md",
+        "sha256": "a3c69f799ada4a1c673bec78f2c4f61f9013ffe314be22e541d14e655605b49d"
+      },
+      {
+        "path": "scripts/setup/project-fleet-public.ps1",
+        "sha256": "5b0d294a8b7631a1c003cfd31ff20594340cc44a0e24943104a29fed0f7ec441"
+      },
+      {
+        "path": "scripts/setup/run-codex-bridge.ps1",
+        "sha256": "4fdff1d142bf7f4721f1f559f038853db24a53d14f363e20567e4a3d7d816f89"
+      },
+      {
+        "path": "scripts/setup/run-gateway.ps1",
+        "sha256": "c1addc35535b0c2c3fc4c2d112438d303ebc9029008c4bbdfe8700a683d64f6d"
+      },
+      {
+        "path": "scripts/setup/write-opencode-config.ps1",
+        "sha256": "daa5082aee0ce1586913b8e3e34c0b2ecb043c4345ac9dc06afa5f839fc30cc0"
+      },
+      {
+        "path": "tests/core/cred_ai_bindings_tests.cpp",
+        "sha256": "ffb211c5183ce75b8544020bb5959a8026b140d3637609b5c7988414e24a6b03"
+      },
+      {
+        "path": "tests/core/cred_configured_access_tests.cpp",
+        "sha256": "adf35f7bcf03e5834dc8dd5324e8bed9a0ac0e4678837b784487217a857ca674"
+      },
+      {
+        "path": "tests/core/cred_edit_commands_tests.cpp",
+        "sha256": "9d65d3462e50fdd8cd9a98b39597a37a2527b496b22958b14b4e7718b96fba69"
+      },
+      {
+        "path": "tests/core/cred_entity_write_tests.cpp",
+        "sha256": "146ee09e7e0c2417046baf9a639bbdbc760ec1f52604985620359938c31a6623"
+      },
+      {
+        "path": "tests/core/cred_folder_audit_tests.cpp",
+        "sha256": "490705aec83079740940c25495857359c71bcf4d61227fbbb8e247123f69fdeb"
+      },
+      {
+        "path": "tests/core/cred_folder_validation_tests.cpp",
+        "sha256": "466a0fe6306d9355cb2ab774f341be0089f384b2d09e33d87a7ff9dcb90416d2"
+      },
+      {
+        "path": "tests/core/cred_foundation_tests.cpp",
+        "sha256": "cbc597c524952bb4ff4d095c9b5e8b154243c4e929e6f8e532474fad6c383243"
+      },
+      {
+        "path": "tests/core/cred_grants_tests.cpp",
+        "sha256": "5f86e38a9757c8e8d92030f77020adc304a0f1e67d7fc07a6d527dbbafeadd12"
+      },
+      {
+        "path": "tests/core/cred_grant_policy_tests.cpp",
+        "sha256": "d06191038f867ac289bbb5b1ea7a9f087880e27ffc8d5c60e444e83cc7fb3ce6"
+      },
+      {
+        "path": "tests/core/cred_grant_write_tests.cpp",
+        "sha256": "a61cdddaa3be2734ae54ccdd6b60ff124e167b238dfa983ecf8d83beed7c4d90"
+      },
+      {
+        "path": "tests/core/cred_http_access_policy_tests.cpp",
+        "sha256": "e3e86bc1b9e101cfbc8bc15101039d831628a63993bc993bdac247e34852c9b0"
+      },
+      {
+        "path": "tests/core/cred_network_view_tests.cpp",
+        "sha256": "6ad24ff3ffc985c56402b5d3ad684f060e12a0b757bbb6d02e11784c61a0308a"
+      },
+      {
+        "path": "tests/core/cred_placements_tests.cpp",
+        "sha256": "ed2abbf707bb503a7242b333bbfb1a97cd76c6e6f32a7f0dd3e12b76bee0404c"
+      },
+      {
+        "path": "tests/core/cred_placement_write_tests.cpp",
+        "sha256": "f637a8a2262d6a32c0430b14261d73fba7c29329815880adb796bb7ff661bbac"
+      },
+      {
+        "path": "tests/core/cred_stream_redactor_tests.cpp",
+        "sha256": "8620bfb22f081c0d82e271d60df19136fee62c7eee44b80eb285314f5f927fc3"
+      },
+      {
+        "path": "tests/core/cred_v3_migration_tests.cpp",
+        "sha256": "fbe31d2f8e94cc2833fc41c8c9392fecf6b07d86491bef2f949d054d75910297"
+      },
+      {
+        "path": "tests/core/INDEX_2.md",
+        "sha256": "f12b7a8fa4e778333d186ff54a283471e2762e8b5ead03350467459cc0677ee8"
+      },
+      {
+        "path": "tests/fixtures/fake_git.cpp",
+        "sha256": "04cb48d66416aaf08e6e19e6f54208362d02763786b8237fee41e7e00872ec5f"
+      },
+      {
+        "path": "tests/fixtures/gateway_loopback_transport.mjs",
+        "sha256": "a937264ca32177f84ef764efd35cdc6cd89e2f002006d52807252e109a5fcf56"
+      },
+      {
+        "path": "tests/fixtures/gateway_security_cases.mjs",
+        "sha256": "f6e9ab87f568987faf6c298329e45ce3fffedf89c23df9f48c060cb4be235529"
+      },
+      {
+        "path": "tests/fixtures/gateway_synthetic_ledger.mjs",
+        "sha256": "aec29898e5757f3f891a780125f574f33d45c8d70da81d0df3189ffdca0ce8ad"
+      },
+      {
+        "path": "tests/fixtures/INDEX_2.md",
+        "sha256": "d79321bfb726961baeab55c31acff51a3868c1f7ebb588ab9d4a1db6414830e8"
+      },
+      {
+        "path": "tests/INDEX_1.md",
+        "sha256": "3f655bf462146fa11a4b1a0df4fe76ad3160b01275fcbace0ea426278405f74a"
+      },
+      {
+        "path": "tests/integration/ai_session_tests.ps1",
+        "sha256": "763cffbb3a7d3bdc2e930049106590b57bae10c11d2e50742ccd3ad25243c4db"
+      },
+      {
+        "path": "tests/integration/cred_auth_cli_tests.cpp",
+        "sha256": "28d4c695ab1c4bda0230bf861dd3bd9c09a83839eaca54f58471c35602ae4538"
+      },
+      {
+        "path": "tests/integration/cred_broker_auth_tests.cpp",
+        "sha256": "2ffda9dae92b6848fc3152e0f416f63a8c68850e91f96a1bf66a75067af82521"
+      },
+      {
+        "path": "tests/integration/cred_broker_http_tests.cpp",
+        "sha256": "7ff8c0eec4727b13dd01fcb0755d211cc46e799b356806f45f9f520ddee28038"
+      },
+      {
+        "path": "tests/integration/cred_broker_tests.cpp",
+        "sha256": "f734af193a9cd6b5b13b839972ecccc41ea02f84307b9b85172b3e386a8c94ec"
+      },
+      {
+        "path": "tests/integration/cred_configured_http_tests.cpp",
+        "sha256": "c0eeb87ff5b507ccc7a5c3be68ad5d3a051d5e80b4017d973a655eaab7408491"
+      },
+      {
+        "path": "tests/integration/cred_git_tests.cpp",
+        "sha256": "c41c2d558bf7af4d1e8604c8aad881b30274abf75b19778094c56a57db969d76"
+      },
+      {
+        "path": "tests/integration/cred_grant_cli_contract_tests.mjs",
+        "sha256": "1784d783af7f35015b28714412da81aa0a3273194aa7c7d06a4e11ef06aa49de"
+      },
+      {
+        "path": "tests/integration/cred_ssh_tests.cpp",
+        "sha256": "310a7270529525d48a7d81abcd42c064fca18423b47505e8971d6ce8f5e7cb70"
+      },
+      {
+        "path": "tests/integration/fleet_projection_tests.ps1",
+        "sha256": "0a92f6ad6b4f99dfe145fcdd0084045dac177bc5e91db5860372df90dfad32aa"
+      },
+      {
+        "path": "tests/integration/gateway_control_tests.ps1",
+        "sha256": "eff05a9773e165b2ec4c0a68ed8146225a2333ae6ec1972b3438977eb9082df5"
+      },
+      {
+        "path": "tests/integration/INDEX_2.md",
+        "sha256": "56ab1f480ade3a0a711d3f900160dec7508b87bc1c4fc564bbf7f4bcf7d14ee6"
+      },
+      {
+        "path": "tests/integration/opencode_adapter_tests.mjs",
+        "sha256": "fd53fc2294201080f86e9b8abf1e57308b6f0d82460cbe1db1c65de6737974a8"
+      },
+      {
+        "path": "tests/integration/opencode_gateway_tests.mjs",
+        "sha256": "6ec0ced70e00821b0707ce722690e2f4faf8f8375f62b04b448e73ed8fdfc6a4"
+      },
+      {
+        "path": "tests/integration/structure_checks_tests.mjs",
+        "sha256": "8b940330c1464463cd473766385b629747c12dab17b171c3c0dd3a8525864188"
+      },
+      {
+        "path": "tests/legacy/cred_py_tests.py",
+        "sha256": "96155ee0ba649d81408dabd49736eb9dae897b4b2e85352fb18bb1304611ca46"
+      },
+      {
+        "path": "tests/legacy/cred_tests.cpp",
+        "sha256": "44b7a72f6e53bd362a2f228c0ae1cfa77cf53c5d42079bfe9251ceea6612d931"
+      },
+      {
+        "path": "tests/legacy/INDEX_2.md",
+        "sha256": "6d6b2e22a4e93b08208bf1bfeb661fdb90e7b3e6056b5cb8fbf157dc409fd40a"
+      },
+      {
+        "path": "tests/ui/cred_ui_tests.cpp",
+        "sha256": "5c73d148359a4adb1829bc1c7ba0b9c34bf700e3379b85e2d108c3dc81094ea7"
+      },
+      {
+        "path": "tests/ui/INDEX_2.md",
+        "sha256": "31e90bd72cb430df041008da484cc58e803f6a5ca3e9e9b95c887495e8b201e8"
+      },
+      {
+        "path": "tests/ui/p2_ui_tests.cpp",
+        "sha256": "2e5ae66038881bfbbec54de5a9729b218325ae5869486d6c185445378fa4375e"
+      },
+      {
+        "path": "tests/ui/round23_tests.cpp",
+        "sha256": "4397ddfc76325be089c3e5cd1b0166a25c22e414a94851ce7c8f287b9352700e"
+      },
+      {
+        "path": "tests/ui/round29_tests.cpp",
+        "sha256": "888a1a500b4691514af44322191b844e914d9b4b88e9de934694ec3b617a64a0"
+      },
+      {
+        "path": "tests/ui/round31_ui_tests.cpp",
+        "sha256": "96171e9b56c7c29596e8e6035deaf1c732b3c0c5d5fa133a9bb51eed6a738e03"
+      },
+      {
+        "path": "tests/ui/UiTestWait.h",
+        "sha256": "93db6160af82fea7844e03503809789f3feba82e1e19fb60eacce3f402d4ce68"
+      },
+      {
+        "path": "tests/ui/ui_dpi_tests.cpp",
+        "sha256": "aeec46725c6ac465ded7bf68d8f6692f3995966f8ddc0541e9a89add47d68f36"
+      },
+      {
+        "path": "tests/ui/ui_dpi_tests.h",
+        "sha256": "dc431e1b506f5f5093688a7044bb4a2a5bb91b13bc5d8de1224b277609a117fb"
+      },
+      {
+        "path": "tests/ui/ui_support_tests.cpp",
+        "sha256": "ae4e93bce62e74fdfca4c78901e793410138a514c72ae3ec55dec14bd84e0d54"
+      },
+      {
+        "path": "examples/creds-demo/ai-bindings.jsonl",
+        "sha256": "aabf69eecf2386cb108fdfa4cf080fb1447d376a90fa2eeaaf3445a9a8f0a95b"
+      },
+      {
+        "path": "examples/creds-demo/ai-identities.jsonl",
+        "sha256": "8e7af767dbef60301e8e7a4e033bf9bd9b6bc2e443fbdd54f2f2aba986e713a1"
+      },
+      {
+        "path": "examples/creds-demo/apps.jsonl",
+        "sha256": "515b3e9f9997bf6073c380e8ca42f8021d8b59faa12cd9c91c0fbf7f258a62b9"
+      },
+      {
+        "path": "examples/creds-demo/credentials.jsonl",
+        "sha256": "a9ac54b78a706640a9a0ef4b8f69d9acd9c313a1b4b1fb352bb4d559e73e0b16"
+      },
+      {
+        "path": "examples/creds-demo/devices.jsonl",
+        "sha256": "ca6dd3266ef79bed79ede15bf3ce379cd4e426c20521b266643f5b40b50f1b25"
+      },
+      {
+        "path": "examples/creds-demo/Game.jsonl",
+        "sha256": "267b01ad6b70bcf6ef662923f70298720513a487c6ba828e75566e0ced099066"
+      },
+      {
+        "path": "examples/creds-demo/grants.jsonl",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "examples/creds-demo/identities.jsonl",
+        "sha256": "f05bdb93ffd37557fedefb495b90da8d42347580171b714163a93a637093d3e4"
+      },
+      {
+        "path": "examples/creds-demo/keys/demo_id",
+        "sha256": "d6430b9d74a31ee643f670fde0ecfa7f5665440767d92f2224595774278d82fb"
+      },
+      {
+        "path": "examples/creds-demo/placements.jsonl",
+        "sha256": "e7c5d953ffbf81ca24239c71ffd66de538c0d76891158184e5fdd3b9e34ffbca"
+      },
+      {
+        "path": "examples/creds-demo/README.md",
+        "sha256": "31916951b0ce08bf05f5370649a6352d3d0b055950ce83e6781ed0939c7da68d"
+      },
+      {
+        "path": "examples/creds-demo/services.jsonl",
+        "sha256": "48dd995aa6129d5a5eb27c5d631d3ec1821b6b6edb86e864b2a2a44417a242f9"
+      },
+      {
+        "path": "examples/creds-demo/ui-contract.jsonl",
+        "sha256": "f8311abe7cdb2bfa5e43def8c80b9ddc0954a3a7909f02d4b40729b97ab50fdf"
+      },
+      {
+        "path": "examples/INDEX_1.md",
+        "sha256": "53c13a009714d46ec52dbfb4839dfaf68fba8c82cbd8261cc46dfab9427aed1b"
+      },
+      {
+        "path": "examples/opencode-draft.json",
+        "sha256": "66f655437c3785b5d099830bd0e9492c87a34ebc34f8b2556eb3166242bd8541"
+      },
+      {
+        "path": ".vscode/c_cpp_properties.json",
+        "sha256": "cea50ee19aed53459dea5a18e7576677e0bd23c777cbf991662aa066ca9f384f"
+      },
+      {
+        "path": ".vscode/extensions.json",
+        "sha256": "0f38355639f867df7a74600dbbdad266475394ac69392fc929ca37205b5e73c3"
+      },
+      {
+        "path": ".vscode/launch.json",
+        "sha256": "c881df9e7d56f5eeea809c9d1d57091679e42b9c337c6e201bcf296a50e86e5a"
+      },
+      {
+        "path": ".vscode/settings.json",
+        "sha256": "8753e4c9a54478f55aa7f650360b7aed854bce5f9e02ddfa343e8a78397bfd38"
+      },
+      {
+        "path": ".vscode/tasks.json",
+        "sha256": "4f51d22bcf2d3743b87746bbc4418ec5b22ab0bdb3506cbb4b7775f4c55e5d63"
+      },
+      {
+        "path": ".gitattributes",
+        "sha256": "8f307ef5a92f135939d09d0cacdb81ebfa4613aa28288463137faca9d5334e67"
+      },
+      {
+        "path": ".gitignore",
+        "sha256": "0cded60e492ea6767c14a0123f2cfef19e54443f763a0167390149a12f36677e"
+      },
+      {
+        "path": "AGENTS.md",
+        "sha256": "cb65ef60469c329e9cda76ecbc50ed1d91c032d28296d150b44ebe49b7003cf3"
+      },
+      {
+        "path": "CMakeLists.txt",
+        "sha256": "b7f1335951366abbedd8ec6bd1a8eb538c63a128c004f51cdeaeb019140fcf55"
+      },
+      {
+        "path": "CMakePresets.json",
+        "sha256": "be28614d2454c24a264c00814070ef0e3b35ceee73a604652eab245df52e72f0"
+      },
+      {
+        "path": "README.md",
+        "sha256": "9ed64bd875354f390ca3c0d62776649383ec1f30171663227966d6d5da578580"
+      }
+    ],
+    "uncommitted_status": " M CMakeLists.txt\n M docs/design/engineering/CRED-ARCH-D1-B2-HTTP-APPLICATION-PLAN.md\n M docs/design/engineering/CRED-STRUCTURE-EXECUTION-PLAN.md\n M docs/design/engineering/INDEX_3.md\n M docs/guide/index.html\n M docs/guide/manifest.json\n M docs/log/INDEX_2.md\n M docs/log/STATUS.md\n M docs/log/STRUCTURE-EXECUTION-RECEIPT.md\n M src/INDEX_1.md\n M src/adapters/CredHttpTransport.h\n M src/adapters/CredNativeRequest.cpp\n M src/adapters/INDEX_2.md\n M src/core/INDEX_2.md\n M tests/integration/INDEX_2.md\n M tests/integration/cred_broker_http_tests.cpp\n?? .gitconfig\n?? docs/design/engineering/CRED-AIDM-S1-PROJECTION-PLAN.md\n?? docs/log/ARCH-D1-B2-EXECUTION-RECEIPT.md\n?? src/core/CredConfiguredHttp.cpp\n?? src/core/CredConfiguredHttp.h\n?? src/core/CredHttpTransport.h\n?? tests/integration/cred_configured_http_tests.cpp\n"
+  },
+  "delivery": {
+    "identity": "baseline commit plus uncommitted file hashes; no delivery commit",
+    "remote": "http://192.0.2.14:3000/player/cred-ledger.git",
+    "published": false,
+    "remote_reachability": "not_checked",
+    "fixture_version": "credledger-aidm-s1-candidate/v1",
+    "fixture_sha256": "7dc6c7c370f60b5dcfd0ff95a5de3e824f869e38f8cf9f01016d99defd29e9fa",
+    "fixture_bytes": 2134,
+    "files": [
+      {
+        "path": "CMakeLists.txt",
+        "sha256": "5c837bc4a0054962e51c912dfa61faf72dd9a88cbc9d4455ecddf836bb241714"
+      },
+      {
+        "path": "scripts/setup/project-fleet-public.ps1",
+        "sha256": "f48e8d23fa7348df7da4d64d654690c47df8adf6eef2eb28b38efe821008272a"
+      },
+      {
+        "path": "scripts/checks/verify-fleet-public.ps1",
+        "sha256": "ae9975edbe52eb0dea7f51a5f6cf37d5e936d4c579013a2a4fbccb6549d9b09c"
+      },
+      {
+        "path": "scripts/checks/fleet-public-contract.mjs",
+        "sha256": "acd4ba49b245ddd76453bc4ab93dd9317cb51f88b658151b013d51ccb550f214"
+      },
+      {
+        "path": "tests/integration/fleet_projection_tests.ps1",
+        "sha256": "14c026427ae3f53532dbb2fef11ba41757685a2cc4db11f8190de623bf6ee5ea"
+      },
+      {
+        "path": "tests/integration/fleet_public_contract_tests.mjs",
+        "sha256": "faa1020364cc599de4808546e500b74902cbd5f1c566329b7cb4c9396de064b5"
+      },
+      {
+        "path": "docs/design/access/CRED-EXFIL-WHITELIST.md",
+        "sha256": "0ec20229c3f4eba785fce81df4619e583aac8c788b90d613c8a314e193a97938"
+      },
+      {
+        "path": "docs/design/access/CRED-FLEET-PUBLIC-CONTRACT.md",
+        "sha256": "2f7340575809a7ac6d51959e11536133f6c753fb1754a617b86b8db2579c46cb"
+      },
+      {
+        "path": "docs/design/engineering/CRED-AIDM-S1-PROJECTION-PLAN.md",
+        "sha256": "30b5f514cd38451bbb7980ca17a9cd02c951e69c7874e3babf0c4f8ba7373574"
+      },
+      {
+        "path": "docs/log/STATUS.md",
+        "sha256": "1c41e14b1bded14396e4f371179ab4283328a4189d58f436457bf5563032d15b"
+      },
+      {
+        "path": "docs/log/AIDM-S1-EXECUTION-RECEIPT.md",
+        "sha256": "b62d97fcb6f1426717dafcbfb87f769b43d1a000f8852aa2a3190865d97df51b"
+      },
+      {
+        "path": "tests/fixtures/fleet-public/manifest.json",
+        "sha256": "a1129ad7a6193a5cc67e296984dce4c7ea49d7d25dd3b19059777ffe899148f1"
+      },
+      {
+        "path": "tests/fixtures/fleet-public/devices.jsonl",
+        "sha256": "6ff40d6f50cf39ee0e7f2b180f5f47c47646c14f80a290fa3cacbd6a1f6482d8"
+      },
+      {
+        "path": "tests/fixtures/fleet-public/ai-identities.jsonl",
+        "sha256": "1505e2483d6ba679f9b681d983fe80663491d5ca6f0e031b0b1a19662241bac2"
+      },
+      {
+        "path": "tests/fixtures/fleet-public/services.jsonl",
+        "sha256": "003aae4ff1a58704a409080d6899ac19a62c119d6525a77e1745e4385ed2ef3c"
+      },
+      {
+        "path": "tests/fixtures/fleet-public/ui-contract.jsonl",
+        "sha256": "5313ab2793de9c8eca59b7fb6d3dfc5b1c784318ade717ef7fba1962bce696bd"
+      },
+      {
+        "path": "tests/fixtures/fleet-public/fleet.synthetic.json",
+        "sha256": "7dc6c7c370f60b5dcfd0ff95a5de3e824f869e38f8cf9f01016d99defd29e9fa"
+      },
+      {
+        "path": "tests/fixtures/fleet-public/fleet-public-v0.schema.json",
+        "sha256": "d510a1305a204faa662273c566646e75389e41bbed3c626fdbd5ba99fbfcd4ce"
+      },
+      {
+        "path": "tests/fixtures/fleet-public/policy.synthetic.json",
+        "sha256": "8fbc4398402dff61eff7956ffff81b48d5fb84c1578db843f681ff902fbf8796"
+      },
+      {
+        "path": "tests/fixtures/fleet-public/naming.synthetic.json",
+        "sha256": "852ce590a0e0eb70ede0890cbc446b9fff22f256526bc9cf63379b5e984dcc00"
+      },
+      {
+        "path": "docs/design/access/INDEX_3.md",
+        "sha256": "188752a9912285361fece8eb891b9302015fac1e436359c2c842dbbef35d4f9f"
+      },
+      {
+        "path": "docs/design/engineering/INDEX_3.md",
+        "sha256": "6ac694bbaee2d188be1289582ed6434d164a813320e1e5151eb0a3772166f296"
+      },
+      {
+        "path": "docs/guide/index.html",
+        "sha256": "0ab7cdfb457052abf972675b5cdab4e8e1d2d870af9c8c2d988606b497c87ccc"
+      },
+      {
+        "path": "docs/guide/manifest.json",
+        "sha256": "ce70a9db2708df27f77a5f52cd25f57e156dbc456e065d854e3106fc740a4412"
+      },
+      {
+        "path": "docs/log/INDEX_2.md",
+        "sha256": "202bf3be46197c3eb9395966ec7d3f2dff19c48b733fc03ecfffd12ee893e057"
+      },
+      {
+        "path": "scripts/checks/INDEX_2.md",
+        "sha256": "04a554bb11c4b7af00d7655663dae6221fe84c20bf7f9675b3813da33d7843e6"
+      },
+      {
+        "path": "scripts/checks/structure-registry.json",
+        "sha256": "dc5a3f64493a94d39250111c0edb6602c8d4c6a1c60e8a5125a515f4f7da68c9"
+      },
+      {
+        "path": "tests/fixtures/INDEX_2.md",
+        "sha256": "807972ac3f02700013ff0771ed37a3c73e030824f28dca2763021de6c8060804"
+      },
+      {
+        "path": "tests/integration/INDEX_2.md",
+        "sha256": "ee3691cc18aa8eed6c6362a09ac86bc7d6d678a02265519f28533c5c2c07c109"
+      },
+      {
+        "path": "tests/fixtures/fleet-public/INDEX_3.md",
+        "sha256": "a1c04d10ba64956e3bc435637d691418873017da56fcf3fd47f14e91ad396bb0"
+      },
+      {
+        "path": "tests/fixtures/fleet-public/README.md",
+        "sha256": "6e67cf2bd776c212bc8dc6ad0f40c24047fae20d73a76393f01c0a33f0102b13"
+      }
+    ],
+    "uncommitted_status": " M CMakeLists.txt\n M docs/design/access/CRED-EXFIL-WHITELIST.md\n M docs/design/access/INDEX_3.md\n M docs/design/engineering/CRED-ARCH-D1-B2-HTTP-APPLICATION-PLAN.md\n M docs/design/engineering/CRED-STRUCTURE-EXECUTION-PLAN.md\n M docs/design/engineering/INDEX_3.md\n M docs/guide/index.html\n M docs/guide/manifest.json\n M docs/log/INDEX_2.md\n M docs/log/STATUS.md\n M docs/log/STRUCTURE-EXECUTION-RECEIPT.md\n M scripts/checks/INDEX_2.md\n M scripts/checks/structure-registry.json\n M scripts/checks/verify-fleet-public.ps1\n M scripts/setup/project-fleet-public.ps1\n M src/INDEX_1.md\n M src/adapters/CredHttpTransport.h\n M src/adapters/CredNativeRequest.cpp\n M src/adapters/INDEX_2.md\n M src/core/INDEX_2.md\n M tests/fixtures/INDEX_2.md\n M tests/integration/INDEX_2.md\n M tests/integration/cred_broker_http_tests.cpp\n M tests/integration/fleet_projection_tests.ps1\n?? .gitconfig\n?? docs/design/access/CRED-FLEET-PUBLIC-CONTRACT.md\n?? docs/design/engineering/CRED-AIDM-S1-PROJECTION-PLAN.md\n?? docs/log/AIDM-S1-EXECUTION-RECEIPT.md\n?? docs/log/AIDM-S1-VERIFICATION.json\n?? docs/log/ARCH-D1-B2-EXECUTION-RECEIPT.md\n?? scripts/checks/fleet-public-contract.mjs\n?? src/core/CredConfiguredHttp.cpp\n?? src/core/CredConfiguredHttp.h\n?? src/core/CredHttpTransport.h\n?? tests/fixtures/fleet-public/INDEX_3.md\n?? tests/fixtures/fleet-public/README.md\n?? tests/fixtures/fleet-public/ai-identities.jsonl\n?? tests/fixtures/fleet-public/devices.jsonl\n?? tests/fixtures/fleet-public/fleet-public-v0.schema.json\n?? tests/fixtures/fleet-public/fleet.synthetic.json\n?? tests/fixtures/fleet-public/manifest.json\n?? tests/fixtures/fleet-public/naming.synthetic.json\n?? tests/fixtures/fleet-public/policy.synthetic.json\n?? tests/fixtures/fleet-public/services.jsonl\n?? tests/fixtures/fleet-public/ui-contract.jsonl\n?? tests/integration/cred_configured_http_tests.cpp\n?? tests/integration/fleet_public_contract_tests.mjs\n"
+  },
+  "external_evidence": {
+    "repos": {
+      "local": {
+        "head": {
+          "exit": 0,
+          "text": "18bbcb8b9ebb05b778080d8f0e93830aba52fbbc"
+        },
+        "branch": {
+          "exit": 0,
+          "text": "fix/round29-gateway-security-20261115"
+        },
+        "remote": "http://192.0.2.14:3000/player/cred-ledger.git"
+      },
+      "observed": {
+        "head": {
+          "exit": 0,
+          "text": "37b06f375f1713899c61723b73a761945160e270"
+        },
+        "branch": {
+          "exit": 0,
+          "text": "main"
+        },
+        "remote": "http://192.0.2.14:3000/player/cred-ledger.git"
+      },
+      "cloud": {
+        "head": {
+          "exit": 0,
+          "text": "eac6461d7ff2475d980f53642d40133dbe1e6613"
+        },
+        "branch": {
+          "exit": 0,
+          "text": "main"
+        },
+        "remote": "http://192.0.2.14:3000/player/CloudConnectivity.git"
+      },
+      "aidm": {
+        "head": {
+          "exit": 0,
+          "text": "fc39cc1cef69725bcd418acd3d3b7fdefd798b41"
+        },
+        "branch": {
+          "exit": 0,
+          "text": "aidm-track2-w1-d2"
+        },
+        "remote": "unavailable"
+      }
+    },
+    "compare": [
+      {
+        "file": "scripts/setup/project-fleet-public.ps1",
+        "local": "5b0d294a8b7631a1c003cfd31ff20594340cc44a0e24943104a29fed0f7ec441",
+        "observedPath": "scripts/project-fleet-public.ps1",
+        "observed": "a66943de7430136a504b0149310d08514e1efc9fe7a5c487c5ec85717a14ee50"
+      },
+      {
+        "file": "scripts/checks/verify-fleet-public.ps1",
+        "local": "edb76270ca265b5a3f70291a458ac2e150bf6c413920cba3e0e39d32b6334729",
+        "observedPath": "scripts/verify-fleet-public.ps1",
+        "observed": "5898e6c1aed8e871140659194586f48e04fcc9c0192d99fb13caf3e4c316d0a2"
+      },
+      {
+        "file": "tests/integration/fleet_projection_tests.ps1",
+        "local": "0a92f6ad6b4f99dfe145fcdd0084045dac177bc5e91db5860372df90dfad32aa",
+        "observedPath": "tests/fleet_projection_tests.ps1",
+        "observed": "d2f720d6523cd97f030e8ce396b21b81c38f03bc985e1436f33dda8fd4c96a5f"
+      },
+      {
+        "file": "docs/design/access/CRED-EXFIL-WHITELIST.md",
+        "local": "df45b1d3d922735c5a417060f546cb7904e821b31a808e95081a3806355ac6a8",
+        "observedPath": "docs/CRED-EXFIL-WHITELIST.md",
+        "observed": "adec37af4c4e55b976cb4a463fab6a5ad6a361630ef93d70d37bc428901f34da"
+      }
+    ],
+    "ancestry": {
+      "local_contains_observed": 0,
+      "observed_contains_local": 1
+    },
+    "sources": [
+      {
+        "file": "../AIDM/design/collaboration/receipt-to-credledger-s1-2026-11-17.md",
+        "sha256": "55e0258a46a9845166bce7d489d53a2bfe58c44a2837967ee6c962bb8996d81a"
+      },
+      {
+        "file": "../AIDM/design/collaboration/receipt-02-project-goals-mvp-and-principles-2026-11-17.md",
+        "sha256": "9fb79d6188efbb5668aee93a4d1fa8d8c5884f0ba5984e300402fc1f9e7ca083"
+      },
+      {
+        "file": "../AIDM/design/imported-workspace/00-汇总白名单与接口契约.md",
+        "sha256": "ba7ac6112c02df5752e89a6f14b88d86387579fdfbb001e11bdeeb40d52b9f49"
+      },
+      {
+        "file": "../AIDM/design/collaboration/s1-evidence-2026-11-17.md",
+        "sha256": "4df5617e1972aabd4c538f4dad26a3cfba46ae044d519ab882bce53900a5ac3d"
+      },
+      {
+        "file": "../AIDM/projects/CloudConnectivity/docs/collaboration/s1-receipt-2026-11-17.md",
+        "sha256": "1f0a0c06b1e49ca48409cb6bc515b3f339c8fef6e1d9aa8537ce38d7ac40e845"
+      },
+      {
+        "file": "../AIDM/projects/CloudConnectivity/tools/connectivity/projection.py",
+        "sha256": "c1a2bc4bac08f0c1f95026cbf39e0da1fdc448f9a0a9b8e708aa7d6d2a6025c7"
+      },
+      {
+        "file": "../AIDM/projects/CloudConnectivity/tools/p2-fleet-consume.py",
+        "sha256": "8280bd45b86def17fe5af365cf51e8782b93bc11940d443b1a900a14e3b5fa13"
+      },
+      {
+        "file": "../AIDM/projects/CloudConnectivity/tools/connectivity/tests/fixtures/fleet.synthetic.json",
+        "sha256": "496f71c6298aab75f007c344b78c0b296a85066c68570e509ee8e3c20b9108d1"
+      },
+      {
+        "file": "../AIDM/projects/CloudConnectivity/tools/connectivity/tests/fixtures/policy.synthetic.json",
+        "sha256": "e947be17ddfc67ce88000b929784ee2a1fa3c8e6f3fbca6e40646d35e2d47afe"
+      },
+      {
+        "file": "../AIDM/projects/CloudConnectivity/tools/connectivity/tests/fixtures/manifest.json",
+        "sha256": "322ffdf24ce04c657d9dad3b6ccb48ef645b84ce5d61932455d4118ff39be670"
+      },
+      {
+        "file": "../AIDM/projects/aidm/modules/AIDM_Core/aidm_core/contract/__init__.py",
+        "sha256": "a4fa6b5a40b624fa2aa534d37066a0850cd3661c40b92978a62c3a9a8f95cfb6"
+      },
+      {
+        "file": "../AIDM/projects/aidm/modules/AIDM_Core/aidm_core/contract/naming.py",
+        "sha256": "e5e102d911991a3c6dddbf2c2da83203fcc81c84dd9309cd890d92c7eef1593d"
+      },
+      {
+        "file": "../AIDM/projects/aidm/modules/AIDM_Core/aidm_core/contract/queue_record.py",
+        "sha256": "5747bd4cf416078969b9f2b15c4e6c9333f01b3eae86965073bc200cc1dd0514"
+      }
+    ],
+    "environment": {
+      "node": "v24.16.0",
+      "powershell": "5.1.19041.6456\r\nEXAMPLE-PC\\CredLedgerAI\r\nFalse"
+    },
+    "scoped_git_status": {
+      "observed": {
+        "paths": [
+          "scripts/project-fleet-public.ps1",
+          "scripts/verify-fleet-public.ps1",
+          "tests/fleet_projection_tests.ps1",
+          "docs/CRED-EXFIL-WHITELIST.md"
+        ],
+        "exit": 0,
+        "status": ""
+      },
+      "cloud": {
+        "paths": [
+          "tools/connectivity/projection.py",
+          "tools/p2-fleet-consume.py",
+          "tools/connectivity/tests/fixtures"
+        ],
+        "exit": 0,
+        "status": ""
+      },
+      "aidm": {
+        "paths": [
+          "modules/AIDM_Core/aidm_core/contract"
+        ],
+        "exit": 0,
+        "status": ""
+      }
+    },
+    "search_evidence": {
+      "command": "rg -n -i 'fleet.public|ai_identities|consume_file|projection' ../AIDM/projects/aidm/modules/AIDM_Core --glob '*.py'",
+      "result": "Only queue_record target referential check and error code references; no v0 loader found in inspected scope"
+    }
+  },
+  "reconciliation": [
+    {
+      "file": "scripts/setup/project-fleet-public.ps1",
+      "observedPath": "scripts/project-fleet-public.ps1",
+      "baselineEqualAfterEncodingNormalization": false
+    },
+    {
+      "file": "scripts/checks/verify-fleet-public.ps1",
+      "observedPath": "scripts/verify-fleet-public.ps1",
+      "baselineEqualAfterEncodingNormalization": false
+    },
+    {
+      "file": "tests/integration/fleet_projection_tests.ps1",
+      "observedPath": "tests/fleet_projection_tests.ps1",
+      "baselineEqualAfterEncodingNormalization": false
+    },
+    {
+      "file": "docs/design/access/CRED-EXFIL-WHITELIST.md",
+      "observedPath": "docs/CRED-EXFIL-WHITELIST.md",
+      "baselineEqualAfterEncodingNormalization": false
+    }
+  ],
+  "old_probes": [
+    {
+      "case": "malformed-ip-generation",
+      "exit": 0,
+      "value": "192.0.2.19"
+    },
+    {
+      "case": "directory-basename-source",
+      "value": "old-synthetic-BASENAME-SENTINEL"
+    },
+    {
+      "case": "unknown-schema",
+      "exit": 0
+    },
+    {
+      "case": "missing-name",
+      "exit": 0
+    },
+    {
+      "case": "numeric-name",
+      "exit": 0
+    },
+    {
+      "case": "invalid-ip",
+      "exit": 0
+    },
+    {
+      "case": "invalid-source-silently-skipped",
+      "exit": 0,
+      "devices": 0
+    }
+  ],
+  "compatibility": {
+    "cloudFixtureToCredLedger": {
+      "exit": 0,
+      "sha256": "496f71c6298aab75f007c344b78c0b296a85066c68570e509ee8e3c20b9108d1",
+      "schema": "credledger/fleet-public/v0"
+    },
+    "cloudSourceToCredLedger": {
+      "exit": 0,
+      "collectionsEqual": true
+    },
+    "credLedgerFixtureToCloud": {
+      "python": "Python 3.12.12",
+      "cases": [
+        {
+          "id": "known-worker",
+          "command": [
+            "D:/Develop/AI/AI_Bot/AstrBot/backend/python/python.exe",
+            "-B",
+            "D:\\Projects\\AIDM\\projects\\CloudConnectivity\\tools\\p2-fleet-consume.py",
+            "--projection",
+            "<repo>\\tests\\fixtures\\fleet-public\\fleet.synthetic.json",
+            "--policy",
+            "<repo>\\tests\\fixtures\\fleet-public\\policy.synthetic.json",
+            "--sha256",
+            "7dc6c7c370f60b5dcfd0ff95a5de3e824f869e38f8cf9f01016d99defd29e9fa",
+            "--device-id",
+            "device-fixture-worker",
+            "--now",
+            "2026-11-17T00:30:00Z"
+          ],
+          "exit": 0,
+          "output": {
+            "device_id": "device-fixture-worker",
+            "tailnet_ip": "192.0.2.18",
+            "schema": "credledger/fleet-public/v0",
+            "generated_at": "2026-11-17T00:00:00Z",
+            "projection_sha256": "7dc6c7c370f60b5dcfd0ff95a5de3e824f869e38f8cf9f01016d99defd29e9fa"
+          }
+        },
+        {
+          "id": "no-address",
+          "command": [
+            "D:/Develop/AI/AI_Bot/AstrBot/backend/python/python.exe",
+            "-B",
+            "D:\\Projects\\AIDM\\projects\\CloudConnectivity\\tools\\p2-fleet-consume.py",
+            "--projection",
+            "<repo>\\tests\\fixtures\\fleet-public\\fleet.synthetic.json",
+            "--policy",
+            "<repo>\\tests\\fixtures\\fleet-public\\policy.synthetic.json",
+            "--sha256",
+            "7dc6c7c370f60b5dcfd0ff95a5de3e824f869e38f8cf9f01016d99defd29e9fa",
+            "--device-id",
+            "device-fixture-offline",
+            "--now",
+            "2026-11-17T00:30:00Z"
+          ],
+          "exit": 1,
+          "output": {
+            "error": "address_unavailable"
+          }
+        },
+        {
+          "id": "display-name",
+          "command": [
+            "D:/Develop/AI/AI_Bot/AstrBot/backend/python/python.exe",
+            "-B",
+            "D:\\Projects\\AIDM\\projects\\CloudConnectivity\\tools\\p2-fleet-consume.py",
+            "--projection",
+            "<repo>\\tests\\fixtures\\fleet-public\\fleet.synthetic.json",
+            "--policy",
+            "<repo>\\tests\\fixtures\\fleet-public\\policy.synthetic.json",
+            "--sha256",
+            "7dc6c7c370f60b5dcfd0ff95a5de3e824f869e38f8cf9f01016d99defd29e9fa",
+            "--device-id",
+            "Synthetic worker display name",
+            "--now",
+            "2026-11-17T00:30:00Z"
+          ],
+          "exit": 1,
+          "output": {
+            "error": "unknown_device"
+          }
+        }
+      ]
+    },
+    "observedDifferences": [
+      {
+        "id": "fractional-timestamp",
+        "credLedger": "invalid_timestamp",
+        "cloudExit": 0,
+        "recommendation": "Retain documented narrower producer/validator contract; consumer-owner agreement remains open"
+      },
+      {
+        "id": "source-with-space",
+        "credLedger": "invalid_source",
+        "cloudExit": 0,
+        "recommendation": "Retain documented narrower producer/validator contract; consumer-owner agreement remains open"
+      },
+      {
+        "id": "policy-extra-scheme",
+        "credLedger": "invalid_policy",
+        "cloudExit": 0,
+        "recommendation": "Retain documented narrower producer/validator contract; consumer-owner agreement remains open"
+      }
+    ],
+    "aidm": {
+      "status": "not_run_no_projection_loader",
+      "scope": "modules/AIDM_Core Python sources; only queue target set validation, no v0 envelope/digest loader"
+    },
+    "signing": "applicable_unfinished",
+    "consumerAcceptance": "unfinished"
+  },
+  "tests": {
+    "contract": {
+      "test": "fleet_public_contract_tests",
+      "checks": 310,
+      "failures": 0,
+      "negativeExits": 212,
+      "skips": [],
+      "cases": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C006",
+        "C007",
+        "C008",
+        "C009",
+        "C010",
+        "C011",
+        "C012",
+        "C013",
+        "C014",
+        "C015",
+        "C016",
+        "C017",
+        "C018",
+        "C019",
+        "C020",
+        "C021",
+        "C022",
+        "C023",
+        "C024",
+        "C025",
+        "C026",
+        "C027",
+        "C028",
+        "C029",
+        "C030",
+        "C031",
+        "C032",
+        "C033",
+        "C034",
+        "C035",
+        "C036",
+        "C037",
+        "C038",
+        "C039",
+        "C040",
+        "C041",
+        "C042",
+        "C043",
+        "C044",
+        "C045",
+        "C046",
+        "C047",
+        "C048",
+        "C049",
+        "C050",
+        "C051",
+        "C052",
+        "C053",
+        "C054",
+        "C055",
+        "C056",
+        "C057",
+        "C058",
+        "C059",
+        "C060",
+        "C061",
+        "C062",
+        "C063",
+        "C064",
+        "C065",
+        "C066",
+        "C067",
+        "C068",
+        "C069",
+        "C070",
+        "C071",
+        "C072",
+        "C073",
+        "C074",
+        "C075",
+        "C076",
+        "C077",
+        "C078",
+        "C079",
+        "C080",
+        "C081",
+        "C082",
+        "C083",
+        "C084",
+        "C085",
+        "C086",
+        "C087",
+        "C088",
+        "C089",
+        "C090",
+        "C091",
+        "C092",
+        "C093",
+        "C094",
+        "C095",
+        "C096",
+        "C097",
+        "C098",
+        "C099",
+        "C100",
+        "C101",
+        "C102",
+        "C103",
+        "C104",
+        "C105",
+        "C106",
+        "C107",
+        "C108",
+        "C109",
+        "C110",
+        "C111",
+        "C112",
+        "C113",
+        "C114",
+        "C115",
+        "C116",
+        "C117",
+        "C118",
+        "C119",
+        "C120",
+        "C121",
+        "C122",
+        "C123",
+        "C124",
+        "C125",
+        "C126",
+        "C127",
+        "C128",
+        "C129",
+        "C130",
+        "C131",
+        "C132",
+        "C133",
+        "C134",
+        "C135",
+        "C136",
+        "C137",
+        "C138",
+        "C139",
+        "C140",
+        "C141",
+        "C142",
+        "C143",
+        "C144",
+        "C145",
+        "C146",
+        "C147",
+        "C148",
+        "C149",
+        "C150",
+        "C151",
+        "C152",
+        "C153",
+        "C154",
+        "C155",
+        "C156",
+        "C157",
+        "C158",
+        "C159",
+        "C160",
+        "C161",
+        "C162",
+        "C163",
+        "C164",
+        "C165",
+        "C166",
+        "C167",
+        "C168",
+        "C169",
+        "C170",
+        "C171",
+        "C172",
+        "C173",
+        "C174",
+        "C175",
+        "C176",
+        "C177",
+        "C178",
+        "C179",
+        "C180",
+        "C181",
+        "C182",
+        "C183",
+        "C184",
+        "C185",
+        "C186",
+        "C187",
+        "C188",
+        "C189",
+        "C190",
+        "C191",
+        "C192",
+        "C193",
+        "C194",
+        "C195",
+        "C196",
+        "C197",
+        "C198",
+        "C199",
+        "C200",
+        "C201",
+        "C202",
+        "C203",
+        "C204",
+        "C205",
+        "C206",
+        "C207",
+        "C208",
+        "C209",
+        "C210",
+        "C211",
+        "C212",
+        "C213",
+        "C214",
+        "C215",
+        "C216",
+        "C217",
+        "C218",
+        "C219",
+        "C220",
+        "C221",
+        "C222",
+        "C223",
+        "C224",
+        "C225",
+        "C226",
+        "C227",
+        "C228",
+        "C229",
+        "C230",
+        "C231",
+        "C232",
+        "C233",
+        "C234",
+        "C235",
+        "C236",
+        "C237",
+        "C238",
+        "C239",
+        "C240",
+        "C241",
+        "C242",
+        "C243",
+        "C244",
+        "C245",
+        "C246",
+        "C247",
+        "C248",
+        "C249",
+        "C250",
+        "C251",
+        "C252",
+        "C253",
+        "C254",
+        "C255",
+        "C256",
+        "C257",
+        "C258",
+        "C259",
+        "C260",
+        "C261",
+        "C262",
+        "C263",
+        "C264",
+        "C265",
+        "C266",
+        "C267",
+        "C268",
+        "C269",
+        "C270",
+        "C271",
+        "C272",
+        "C273",
+        "C274",
+        "C275",
+        "C276",
+        "C277",
+        "C278",
+        "C279",
+        "C280",
+        "C281",
+        "C282",
+        "C283",
+        "C284",
+        "C285",
+        "C286",
+        "C287",
+        "C288",
+        "C289",
+        "C290",
+        "C291",
+        "C292",
+        "C293",
+        "C294",
+        "C295",
+        "C296",
+        "C297",
+        "C298",
+        "C299",
+        "C300",
+        "C301",
+        "C302",
+        "C303",
+        "C304",
+        "C305",
+        "C306",
+        "C307",
+        "C308",
+        "C309",
+        "C310"
+      ]
+    },
+    "debug": {
+      "summary": [
+        "100% tests passed, 0 tests failed out of 33",
+        "Total Test time (real) =  38.62 sec"
+      ]
+    },
+    "release": {
+      "summary": [
+        "100% tests passed, 0 tests failed out of 33",
+        "Total Test time (real) =  35.61 sec"
+      ]
+    },
+    "acceptance": {
+      "pass": 14,
+      "skip": 2
+    }
+  },
+  "commands": [
+    {
+      "name": "old-projection-tests",
+      "exe": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "tests/integration/fleet_projection_tests.ps1"
+      ],
+      "exit": 0,
+      "seconds": 1.172
+    },
+    {
+      "name": "old-probes",
+      "exe": "node",
+      "args": [
+        "build/aidm-s1-work/old-probes.cjs"
+      ],
+      "exit": 0,
+      "seconds": 1.282
+    },
+    {
+      "name": "baseline-debug-registration",
+      "exe": "ctest",
+      "args": [
+        "--preset",
+        "debug",
+        "--show-only=json-v1"
+      ],
+      "exit": 0,
+      "seconds": 0.031
+    },
+    {
+      "name": "baseline-release-registration",
+      "exe": "ctest",
+      "args": [
+        "--preset",
+        "release",
+        "--show-only=json-v1"
+      ],
+      "exit": 0,
+      "seconds": 0.029
+    },
+    {
+      "name": "initial-ps-existing",
+      "exe": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "tests/integration/fleet_projection_tests.ps1"
+      ],
+      "exit": 0,
+      "seconds": 0.922
+    },
+    {
+      "name": "fixture-generate",
+      "exe": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "scripts/setup/project-fleet-public.ps1",
+        "-Folder",
+        "tests/fixtures/fleet-public",
+        "-Out",
+        "tests/fixtures/fleet-public/fleet.synthetic.json",
+        "-SourceId",
+        "credledger-synthetic-v1",
+        "-GeneratedAtUtc",
+        "2026-11-17T00:00:00Z"
+      ],
+      "exit": 0,
+      "seconds": 0.164
+    },
+    {
+      "name": "contract-initial",
+      "exe": "node",
+      "args": [
+        "tests/integration/fleet_public_contract_tests.mjs"
+      ],
+      "exit": 1,
+      "seconds": 0.079
+    },
+    {
+      "name": "contract-second",
+      "exe": "node",
+      "args": [
+        "tests/integration/fleet_public_contract_tests.mjs"
+      ],
+      "exit": 0,
+      "seconds": 0.383
+    },
+    {
+      "name": "projection-ps-focused",
+      "exe": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "tests/integration/fleet_projection_tests.ps1"
+      ],
+      "exit": 0,
+      "seconds": 2.862
+    },
+    {
+      "name": "contract-expanded",
+      "exe": "node",
+      "args": [
+        "tests/integration/fleet_public_contract_tests.mjs"
+      ],
+      "exit": 0,
+      "seconds": 6.974
+    },
+    {
+      "name": "scoped-consumer",
+      "exe": "node",
+      "args": [
+        "build/aidm-s1-work/compatibility.mjs"
+      ],
+      "exit": 0,
+      "seconds": 0.282
+    },
+    {
+      "name": "configure",
+      "exe": "cmake",
+      "args": [
+        "--preset",
+        "vs2022-x64"
+      ],
+      "exit": 0,
+      "seconds": 0.55
+    },
+    {
+      "name": "focused-projection",
+      "exe": "ctest",
+      "args": [
+        "--preset",
+        "debug",
+        "-R",
+        "^fleet_(projection|public_contract)_tests$",
+        "--output-on-failure"
+      ],
+      "exit": 0,
+      "seconds": 9.682
+    },
+    {
+      "name": "reproduce-1",
+      "exe": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "scripts/setup/project-fleet-public.ps1",
+        "-Folder",
+        "tests/fixtures/fleet-public",
+        "-Out",
+        "build/aidm-s1-work/reproduce-1.json",
+        "-SourceId",
+        "credledger-synthetic-v1",
+        "-GeneratedAtUtc",
+        "2026-11-17T00:00:00Z"
+      ],
+      "exit": 0,
+      "seconds": 0.174
+    },
+    {
+      "name": "reproduce-2",
+      "exe": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "scripts/setup/project-fleet-public.ps1",
+        "-Folder",
+        "tests/fixtures/fleet-public",
+        "-Out",
+        "build/aidm-s1-work/reproduce-2.json",
+        "-SourceId",
+        "credledger-synthetic-v1",
+        "-GeneratedAtUtc",
+        "2026-11-17T00:00:00Z"
+      ],
+      "exit": 0,
+      "seconds": 0.173
+    },
+    {
+      "name": "package",
+      "exe": "node",
+      "args": [
+        "build/aidm-s1-work/package.cjs"
+      ],
+      "exit": 0,
+      "seconds": 0.043
+    },
+    {
+      "name": "artifact-ps",
+      "exe": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "scripts/checks/verify-fleet-public.ps1",
+        "-Folder",
+        "tests/fixtures/fleet-public",
+        "-PublicFile",
+        "tests/fixtures/fleet-public/fleet.synthetic.json",
+        "-ArtifactCheck",
+        "-ExpectedSha256",
+        "7dc6c7c370f60b5dcfd0ff95a5de3e824f869e38f8cf9f01016d99defd29e9fa",
+        "-PolicyFile",
+        "tests/fixtures/fleet-public/policy.synthetic.json",
+        "-NowUtc",
+        "2026-11-17T00:30:00Z"
+      ],
+      "exit": 0,
+      "seconds": 0.17
+    },
+    {
+      "name": "projection-ps-final",
+      "exe": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "tests/integration/fleet_projection_tests.ps1"
+      ],
+      "exit": 0,
+      "seconds": 2.868
+    },
+    {
+      "name": "contract-final",
+      "exe": "node",
+      "args": [
+        "tests/integration/fleet_public_contract_tests.mjs"
+      ],
+      "exit": 0,
+      "seconds": 7.234
+    },
+    {
+      "name": "package-final",
+      "exe": "node",
+      "args": [
+        "build/aidm-s1-work/package.cjs"
+      ],
+      "exit": 0,
+      "seconds": 0.044
+    },
+    {
+      "name": "scoped-consumer-final",
+      "exe": "node",
+      "args": [
+        "build/aidm-s1-work/compatibility.mjs"
+      ],
+      "exit": 0,
+      "seconds": 0.466
+    },
+    {
+      "name": "preliminary-preservation",
+      "exe": "node",
+      "args": [
+        "build/aidm-s1-work/audit.cjs"
+      ],
+      "exit": 0,
+      "seconds": 0.142
+    },
+    {
+      "name": "machine-preliminary",
+      "exe": "node",
+      "args": [
+        "build/aidm-s1-work/verification.cjs"
+      ],
+      "exit": 0,
+      "seconds": 0.07
+    },
+    {
+      "name": "pre-full-guide",
+      "exe": "node",
+      "args": [
+        "scripts/dev/generate-guide.mjs"
+      ],
+      "exit": 0,
+      "seconds": 0.07
+    },
+    {
+      "name": "pre-full-structure",
+      "exe": "node",
+      "args": [
+        "scripts/checks/structure-check.mjs"
+      ],
+      "exit": 0,
+      "seconds": 0.13
+    },
+    {
+      "name": "full-debug-build",
+      "exe": "cmake",
+      "args": [
+        "--build",
+        "--preset",
+        "debug",
+        "--parallel"
+      ],
+      "exit": 0,
+      "seconds": 1.576
+    },
+    {
+      "name": "full-debug-tests",
+      "exe": "ctest",
+      "args": [
+        "--preset",
+        "debug",
+        "--output-on-failure"
+      ],
+      "exit": 0,
+      "seconds": 39.375
+    },
+    {
+      "name": "final-debug-registration",
+      "exe": "ctest",
+      "args": [
+        "--preset",
+        "debug",
+        "--show-only=json-v1"
+      ],
+      "exit": 0,
+      "seconds": 0.029
+    },
+    {
+      "name": "full-release-build",
+      "exe": "cmake",
+      "args": [
+        "--build",
+        "--preset",
+        "release",
+        "--parallel"
+      ],
+      "exit": 0,
+      "seconds": 0.775
+    },
+    {
+      "name": "full-release-tests",
+      "exe": "ctest",
+      "args": [
+        "--preset",
+        "release",
+        "--output-on-failure"
+      ],
+      "exit": 0,
+      "seconds": 34.578
+    },
+    {
+      "name": "final-release-registration",
+      "exe": "ctest",
+      "args": [
+        "--preset",
+        "release",
+        "--show-only=json-v1"
+      ],
+      "exit": 0,
+      "seconds": 0.03
+    },
+    {
+      "name": "acceptance",
+      "exe": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "scripts/checks/acceptance.ps1",
+        "-BuildDir",
+        "build/vs",
+        "-SkipLive"
+      ],
+      "exit": 0,
+      "seconds": 42.421
+    },
+    {
+      "name": "hygiene",
+      "exe": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "scripts/checks/verify-repo-no-live-creds.ps1"
+      ],
+      "exit": 0,
+      "seconds": 0.278
+    },
+    {
+      "name": "review-contract-final",
+      "exe": "node",
+      "args": [
+        "tests/integration/fleet_public_contract_tests.mjs"
+      ],
+      "exit": 0,
+      "seconds": 7.616
+    },
+    {
+      "name": "review-package-final",
+      "exe": "node",
+      "args": [
+        "build/aidm-s1-work/package.cjs"
+      ],
+      "exit": 0,
+      "seconds": 0.044
+    },
+    {
+      "name": "review-contract-final",
+      "exe": "node",
+      "args": [
+        "tests/integration/fleet_public_contract_tests.mjs"
+      ],
+      "exit": 0,
+      "seconds": 8.098
+    },
+    {
+      "name": "review-package-final",
+      "exe": "node",
+      "args": [
+        "build/aidm-s1-work/package.cjs"
+      ],
+      "exit": 0,
+      "seconds": 0.043
+    },
+    {
+      "name": "pre-final-guide",
+      "exe": "node",
+      "args": [
+        "scripts/dev/generate-guide.mjs"
+      ],
+      "exit": 0,
+      "seconds": 0.073
+    },
+    {
+      "name": "pre-final-structure",
+      "exe": "node",
+      "args": [
+        "scripts/checks/structure-check.mjs"
+      ],
+      "exit": 0,
+      "seconds": 0.132
+    },
+    {
+      "name": "full-debug-build",
+      "exe": "cmake",
+      "args": [
+        "--build",
+        "--preset",
+        "debug",
+        "--parallel"
+      ],
+      "exit": 0,
+      "seconds": 0.636
+    },
+    {
+      "name": "full-debug-tests",
+      "exe": "ctest",
+      "args": [
+        "--preset",
+        "debug",
+        "--output-on-failure"
+      ],
+      "exit": 0,
+      "seconds": 38.645
+    },
+    {
+      "name": "final-debug-registration",
+      "exe": "ctest",
+      "args": [
+        "--preset",
+        "debug",
+        "--show-only=json-v1"
+      ],
+      "exit": 0,
+      "seconds": 0.03
+    },
+    {
+      "name": "full-release-build",
+      "exe": "cmake",
+      "args": [
+        "--build",
+        "--preset",
+        "release",
+        "--parallel"
+      ],
+      "exit": 0,
+      "seconds": 0.64
+    },
+    {
+      "name": "interim-scope",
+      "exe": "node",
+      "args": [
+        "build/aidm-s1-work/audit.cjs"
+      ],
+      "exit": 0,
+      "seconds": 0.14
+    },
+    {
+      "name": "full-release-tests",
+      "exe": "ctest",
+      "args": [
+        "--preset",
+        "release",
+        "--output-on-failure"
+      ],
+      "exit": 0,
+      "seconds": 35.634
+    },
+    {
+      "name": "final-release-registration",
+      "exe": "ctest",
+      "args": [
+        "--preset",
+        "release",
+        "--show-only=json-v1"
+      ],
+      "exit": 0,
+      "seconds": 0.031
+    },
+    {
+      "name": "acceptance",
+      "exe": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "scripts/checks/acceptance.ps1",
+        "-BuildDir",
+        "build/vs",
+        "-SkipLive"
+      ],
+      "exit": 0,
+      "seconds": 43.422
+    },
+    {
+      "name": "hygiene",
+      "exe": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "scripts/checks/verify-repo-no-live-creds.ps1"
+      ],
+      "exit": 0,
+      "seconds": 0.253
+    },
+    {
+      "name": "final-evidence",
+      "exe": "node",
+      "args": [
+        "build/aidm-s1-work/final-evidence.cjs"
+      ],
+      "exit": 0,
+      "seconds": 0.092
+    },
+    {
+      "name": "final-guide",
+      "exe": "node",
+      "args": [
+        "scripts/dev/generate-guide.mjs"
+      ],
+      "exit": 0,
+      "seconds": 0.072
+    },
+    {
+      "name": "final-structure",
+      "exe": "node",
+      "args": [
+        "scripts/checks/structure-check.mjs"
+      ],
+      "exit": 0,
+      "seconds": 0.133
+    },
+    {
+      "name": "final-structure-negative",
+      "exe": "node",
+      "args": [
+        "tests/integration/structure_checks_tests.mjs"
+      ],
+      "exit": 0,
+      "seconds": 0.791
+    },
+    {
+      "name": "final-guide-drift",
+      "exe": "node",
+      "args": [
+        "scripts/dev/generate-guide.mjs",
+        "--check"
+      ],
+      "exit": 0,
+      "seconds": 0.069
+    },
+    {
+      "name": "final-whitespace",
+      "exe": "git",
+      "args": [
+        "-c",
+        "safe.directory=<repo>",
+        "diff",
+        "--check"
+      ],
+      "exit": 0,
+      "seconds": 0.057
+    },
+    {
+      "name": "final-preservation",
+      "exe": "node",
+      "args": [
+        "build/aidm-s1-work/audit.cjs"
+      ],
+      "exit": 0,
+      "seconds": 0.13
+    },
+    {
+      "name": "final-source-evidence",
+      "exe": "node",
+      "args": [
+        "build/aidm-s1-work/final-evidence.cjs"
+      ],
+      "exit": 0,
+      "seconds": 0.091
+    },
+    {
+      "name": "machine-final",
+      "exe": "node",
+      "args": [
+        "build/aidm-s1-work/verification.cjs",
+        "--complete"
+      ],
+      "exit": 0,
+      "seconds": 0.084
+    },
+    {
+      "name": "final-record-structure",
+      "exe": "node",
+      "args": [
+        "scripts/checks/structure-check.mjs"
+      ],
+      "exit": 0,
+      "seconds": 0.128
+    },
+    {
+      "name": "final-record-drift",
+      "exe": "node",
+      "args": [
+        "scripts/dev/generate-guide.mjs",
+        "--check"
+      ],
+      "exit": 0,
+      "seconds": 0.069
+    },
+    {
+      "name": "final-record-preservation",
+      "exe": "node",
+      "args": [
+        "build/aidm-s1-work/audit.cjs"
+      ],
+      "exit": 0,
+      "seconds": 0.129
+    }
+  ],
+  "logs": [
+    {
+      "path": "build/aidm-s1-work/acceptance-before-anchor-review.log",
+      "sha256": "af75d022e33bde9b0195e5ba549d6469b52dece7d8c00f3a56ae04f648bb293a"
+    },
+    {
+      "path": "build/aidm-s1-work/acceptance-last-test.log",
+      "sha256": "1df21d60972baeb87aaf9518c576fc8236f0192f54eb474016ffc8694c6e391a"
+    },
+    {
+      "path": "build/aidm-s1-work/acceptance.log",
+      "sha256": "1c616eff5a2d82fa7a2f359fd841765d883ed7a3d7c841a564129c929534e651"
+    },
+    {
+      "path": "build/aidm-s1-work/artifact-ps.log",
+      "sha256": "971340e04f9b81e291d7a47ab165ea4fdd7d689d6b505f27b319578e8a1fdc14"
+    },
+    {
+      "path": "build/aidm-s1-work/baseline-debug-registration.log",
+      "sha256": "37c07bb39178ac09c4713a78db15965a1d92918e9bfb404a307f322e45f204e8"
+    },
+    {
+      "path": "build/aidm-s1-work/baseline-release-registration.log",
+      "sha256": "402c206d86b27821ae46df11ec57c2267771de7a4d8a203e5dbd47038eedc319"
+    },
+    {
+      "path": "build/aidm-s1-work/cloud-display-name.log",
+      "sha256": "3522184f84fb5a8d67ce3cfbd8115a5524578cc60bff210925718ebf1a16e6a7"
+    },
+    {
+      "path": "build/aidm-s1-work/cloud-known-worker.log",
+      "sha256": "26251d8cdd08e6f21391108f48a4532d1c84f5c3c2226d85ea269752ce7a7473"
+    },
+    {
+      "path": "build/aidm-s1-work/cloud-no-address.log",
+      "sha256": "5472342500cf695a75891114b3e6697297ca3de81542396583ecf0dfdb7c003f"
+    },
+    {
+      "path": "build/aidm-s1-work/configure.log",
+      "sha256": "f8aebfb99141f188dfb87ee49a012f34fbb0c5d5fbf01b495124c1eff0518e5f"
+    },
+    {
+      "path": "build/aidm-s1-work/contract-expanded.log",
+      "sha256": "ddb62731e7ccfea28f0845b129185137364a5c04e2e11972d286275e302e4fb2"
+    },
+    {
+      "path": "build/aidm-s1-work/contract-final.log",
+      "sha256": "bd7193fa623dcd3daf7ee72e40c981ff9218156eee85420e99894773da72993b"
+    },
+    {
+      "path": "build/aidm-s1-work/contract-initial.log",
+      "sha256": "dc93efc4a919c5622587b77de71cc4c76cb4a46b29b529859569fe052a11751e"
+    },
+    {
+      "path": "build/aidm-s1-work/contract-second.log",
+      "sha256": "224911e66e99e790e950c6b40290fb4b353c098c755c3389219a3324150dca43"
+    },
+    {
+      "path": "build/aidm-s1-work/difference-fractional-timestamp.log",
+      "sha256": "03c1367bc208516a9ee77d2ba71d18473ebda81d9ff1a969866976992c96d02d"
+    },
+    {
+      "path": "build/aidm-s1-work/difference-policy-extra-scheme.log",
+      "sha256": "26251d8cdd08e6f21391108f48a4532d1c84f5c3c2226d85ea269752ce7a7473"
+    },
+    {
+      "path": "build/aidm-s1-work/difference-source-with-space.log",
+      "sha256": "3199a764cb4d9f50ea37d77abf145eb883acae60b4e8f3cd3d1fd1df731bf6af"
+    },
+    {
+      "path": "build/aidm-s1-work/final-debug-registration.log",
+      "sha256": "93a18db77fbddbb148f5a647835051a9423aa59753044cbfc2cd1aed4ba82713"
+    },
+    {
+      "path": "build/aidm-s1-work/final-evidence.log",
+      "sha256": "6e0cc23709ea97545a6c96fe31680b22fab2364b69a0aa8ce6c9824c3af00642"
+    },
+    {
+      "path": "build/aidm-s1-work/final-guide-drift.log",
+      "sha256": "53ab84279c5ed001cfa8f857c5c095936b345b5a0408584c7a7693eb391c96ff"
+    },
+    {
+      "path": "build/aidm-s1-work/final-guide.log",
+      "sha256": "c8e68de3781fa7b33e7afc6232201aa6d98ef83c8c937e9b7c166b5bc4d40e85"
+    },
+    {
+      "path": "build/aidm-s1-work/final-preservation.log",
+      "sha256": "161b7349efe1165d7a79b6658ea6f5fead2cc6f32451c5e5a95bbc7174d71ca6"
+    },
+    {
+      "path": "build/aidm-s1-work/final-record-drift.log",
+      "sha256": "53ab84279c5ed001cfa8f857c5c095936b345b5a0408584c7a7693eb391c96ff"
+    },
+    {
+      "path": "build/aidm-s1-work/final-record-preservation.log",
+      "sha256": "161b7349efe1165d7a79b6658ea6f5fead2cc6f32451c5e5a95bbc7174d71ca6"
+    },
+    {
+      "path": "build/aidm-s1-work/final-record-structure.log",
+      "sha256": "618f25c0c0a02fc482b34f314895fdbb81b88c429e003fb68e030b3beb396fa1"
+    },
+    {
+      "path": "build/aidm-s1-work/final-release-registration.log",
+      "sha256": "a03f50edb2792eddd4f0dabc315cf777590fe283e9db715284cc967ce3df2a5b"
+    },
+    {
+      "path": "build/aidm-s1-work/final-source-evidence.log",
+      "sha256": "6e0cc23709ea97545a6c96fe31680b22fab2364b69a0aa8ce6c9824c3af00642"
+    },
+    {
+      "path": "build/aidm-s1-work/final-structure-negative.log",
+      "sha256": "b0fd32796d49c035fa16c3fde253692b76982989b97a9a9b7849329aeae04c5e"
+    },
+    {
+      "path": "build/aidm-s1-work/final-structure.log",
+      "sha256": "618f25c0c0a02fc482b34f314895fdbb81b88c429e003fb68e030b3beb396fa1"
+    },
+    {
+      "path": "build/aidm-s1-work/final-whitespace.log",
+      "sha256": "e990c24f973033313155bc8d5edccbe57c49c72c0e21605f1cad8cd851ff4abc"
+    },
+    {
+      "path": "build/aidm-s1-work/fixture-generate.log",
+      "sha256": "e0c7034460cdde269a41d38ee360046cf797f611d4c3c329659fa3cf04d593a0"
+    },
+    {
+      "path": "build/aidm-s1-work/focused-projection.log",
+      "sha256": "b161ff383619257d23dace9f6e16e196ee838e43fb8416020025f4a76dd47e53"
+    },
+    {
+      "path": "build/aidm-s1-work/full-debug-build-before-anchor-review.log",
+      "sha256": "91c51db7fa15d1a689bd5f60da7015f21f1e57ca940cc2add05417b7c61d7f19"
+    },
+    {
+      "path": "build/aidm-s1-work/full-debug-build.log",
+      "sha256": "a79326a6c0f166e6592c71ffb58c478d5168eabc9722be42213ee3c809f2c669"
+    },
+    {
+      "path": "build/aidm-s1-work/full-debug-tests-before-anchor-review.log",
+      "sha256": "ba51827b7ec93227806c2a0cccac605933f87d9a7d94a444bf7070ade1581d8f"
+    },
+    {
+      "path": "build/aidm-s1-work/full-debug-tests.log",
+      "sha256": "d77cb9ff18e36d2a4b78ea7c2383d045719acf63308743ec2c58278218298bb8"
+    },
+    {
+      "path": "build/aidm-s1-work/full-release-build-before-anchor-review.log",
+      "sha256": "f04655a944996c3ccf62cf196eaee090de3fc263f55cd49dfc7257f53325f1a1"
+    },
+    {
+      "path": "build/aidm-s1-work/full-release-build.log",
+      "sha256": "b6485352a04f72b9c3ed7ec1c67507ac901b8d44bc792ef3f5028c0a38a9022b"
+    },
+    {
+      "path": "build/aidm-s1-work/full-release-tests-before-anchor-review.log",
+      "sha256": "ef31baad6a3f884282ebeefd826fb15d34b3c03cdc17085068f3fe137d704c79"
+    },
+    {
+      "path": "build/aidm-s1-work/full-release-tests.log",
+      "sha256": "7ef84c68a0773c0b9bd87464af9beb236f305817842546c72812d6e87827c771"
+    },
+    {
+      "path": "build/aidm-s1-work/hygiene.log",
+      "sha256": "ed5b68f57ada5c5bb19507dd7a53393e4c93e8baf67967d2485342cac491e427"
+    },
+    {
+      "path": "build/aidm-s1-work/initial-ps-existing.log",
+      "sha256": "384548e7b22aa18aff298d380d875f783d5ce541eff7a50acc1248352ac30095"
+    },
+    {
+      "path": "build/aidm-s1-work/interim-scope.log",
+      "sha256": "161b7349efe1165d7a79b6658ea6f5fead2cc6f32451c5e5a95bbc7174d71ca6"
+    },
+    {
+      "path": "build/aidm-s1-work/machine-final.log",
+      "sha256": "510fa5a1b642d163effd59689e0588da01080520f67d49c3406ccfac5f10cf6e"
+    },
+    {
+      "path": "build/aidm-s1-work/machine-preliminary.log",
+      "sha256": "7ac8165d605489d5ce344fc6ca235f464f05dc3e88d4153807905d83b1221417"
+    },
+    {
+      "path": "build/aidm-s1-work/old-probes.log",
+      "sha256": "122e0ca049bfc12550e95eadcf4d55941cd5af49f552c5d5ca9613a655bd02fd"
+    },
+    {
+      "path": "build/aidm-s1-work/old-projection-tests.log",
+      "sha256": "384548e7b22aa18aff298d380d875f783d5ce541eff7a50acc1248352ac30095"
+    },
+    {
+      "path": "build/aidm-s1-work/package-final.log",
+      "sha256": "5c4441798799e8bb044e684a76be5039c14fa9a65032572f6bc271cacdd36150"
+    },
+    {
+      "path": "build/aidm-s1-work/package.log",
+      "sha256": "5c4441798799e8bb044e684a76be5039c14fa9a65032572f6bc271cacdd36150"
+    },
+    {
+      "path": "build/aidm-s1-work/pre-final-guide.log",
+      "sha256": "c8e68de3781fa7b33e7afc6232201aa6d98ef83c8c937e9b7c166b5bc4d40e85"
+    },
+    {
+      "path": "build/aidm-s1-work/pre-final-structure.log",
+      "sha256": "618f25c0c0a02fc482b34f314895fdbb81b88c429e003fb68e030b3beb396fa1"
+    },
+    {
+      "path": "build/aidm-s1-work/pre-full-guide.log",
+      "sha256": "c8e68de3781fa7b33e7afc6232201aa6d98ef83c8c937e9b7c166b5bc4d40e85"
+    },
+    {
+      "path": "build/aidm-s1-work/pre-full-structure.log",
+      "sha256": "618f25c0c0a02fc482b34f314895fdbb81b88c429e003fb68e030b3beb396fa1"
+    },
+    {
+      "path": "build/aidm-s1-work/preliminary-preservation.log",
+      "sha256": "f88860aa153f8f4342a0ee3fbffedb3877ec8bc788ff40d41b5b8db2da0b0ea3"
+    },
+    {
+      "path": "build/aidm-s1-work/projection-ps-final.log",
+      "sha256": "4054eecf55db4f161ff81f7f4dfc36b9628563624e7409cf5cc2ad8685dfddca"
+    },
+    {
+      "path": "build/aidm-s1-work/projection-ps-focused.log",
+      "sha256": "4054eecf55db4f161ff81f7f4dfc36b9628563624e7409cf5cc2ad8685dfddca"
+    },
+    {
+      "path": "build/aidm-s1-work/reproduce-1.log",
+      "sha256": "e0c7034460cdde269a41d38ee360046cf797f611d4c3c329659fa3cf04d593a0"
+    },
+    {
+      "path": "build/aidm-s1-work/reproduce-2.log",
+      "sha256": "e0c7034460cdde269a41d38ee360046cf797f611d4c3c329659fa3cf04d593a0"
+    },
+    {
+      "path": "build/aidm-s1-work/review-contract-final.log",
+      "sha256": "226ac949016db8d8ef83492cfa05bcd8c742aa014d1f663391d2cab95da567d7"
+    },
+    {
+      "path": "build/aidm-s1-work/review-package-final.log",
+      "sha256": "5c4441798799e8bb044e684a76be5039c14fa9a65032572f6bc271cacdd36150"
+    },
+    {
+      "path": "build/aidm-s1-work/scoped-consumer-final.log",
+      "sha256": "ef682fbe2cba17f907aa1b3e5a1147ea5aa7ce7ffc13be16f810a648d14832ff"
+    },
+    {
+      "path": "build/aidm-s1-work/scoped-consumer.log",
+      "sha256": "d7201cf9e46b1ec72fb85168c5e459d9129ebfd9e53b1f97f11b99d20de1ea4c"
+    }
+  ],
+  "preservation": {
+    "baselineCommit": "18bbcb8b9ebb05b778080d8f0e93830aba52fbbc",
+    "baselineFiles": 449,
+    "unchanged": 433,
+    "changed": [
+      "docs/design/access/CRED-EXFIL-WHITELIST.md",
+      "docs/design/access/INDEX_3.md",
+      "docs/design/engineering/CRED-AIDM-S1-PROJECTION-PLAN.md",
+      "docs/design/engineering/INDEX_3.md",
+      "docs/guide/index.html",
+      "docs/guide/manifest.json",
+      "docs/log/INDEX_2.md",
+      "docs/log/STATUS.md",
+      "scripts/checks/INDEX_2.md",
+      "scripts/checks/structure-registry.json",
+      "scripts/checks/verify-fleet-public.ps1",
+      "scripts/setup/project-fleet-public.ps1",
+      "tests/fixtures/INDEX_2.md",
+      "tests/integration/fleet_projection_tests.ps1",
+      "tests/integration/INDEX_2.md",
+      "CMakeLists.txt"
+    ],
+    "added": [
+      "tests/fixtures/fleet-public/ai-identities.jsonl",
+      "tests/fixtures/fleet-public/devices.jsonl",
+      "tests/fixtures/fleet-public/fleet-public-v0.schema.json",
+      "tests/fixtures/fleet-public/fleet.synthetic.json",
+      "tests/fixtures/fleet-public/INDEX_3.md",
+      "tests/fixtures/fleet-public/manifest.json",
+      "tests/fixtures/fleet-public/naming.synthetic.json",
+      "tests/fixtures/fleet-public/policy.synthetic.json",
+      "tests/fixtures/fleet-public/README.md",
+      "tests/fixtures/fleet-public/services.jsonl",
+      "tests/fixtures/fleet-public/ui-contract.jsonl",
+      "tests/integration/fleet_public_contract_tests.mjs",
+      "docs/design/access/CRED-FLEET-PUBLIC-CONTRACT.md",
+      "docs/log/AIDM-S1-EXECUTION-RECEIPT.md",
+      "docs/log/AIDM-S1-VERIFICATION.json",
+      "scripts/checks/fleet-public-contract.mjs"
+    ],
+    "root": 15,
+    "indexUnchanged": true,
+    "productSrcByteIdentical": true,
+    "structureAndB2InputsByteIdentical": true,
+    "manifestVerified": true
+  },
+  "unfinished": [
+    "signature/trust roots/independent trusted digest distribution",
+    "key rotation/revocation/rollback protection",
+    "AIDM v0 projection loader",
+    "consumer owner acceptance and cross-project S1 exit",
+    "production integration/deployment/install receipt",
+    "live services/credentials/ACL/tasks/client homes unmodified and unverified"
+  ],
+  "evidence_classes": {
+    "static": "source/version inspection only",
+    "synthetic": "this record actual commands",
+    "live": "not_run",
+    "authenticity": "not_established"
+  },
+  "final_evidence": {
+    "registration": {
+      "debug": {
+        "baseline": 31,
+        "current": 33,
+        "added": [
+          "fleet_projection_tests",
+          "fleet_public_contract_tests"
+        ]
+      },
+      "release": {
+        "baseline": 31,
+        "current": 33,
+        "added": [
+          "fleet_projection_tests",
+          "fleet_public_contract_tests"
+        ]
+      }
+    },
+    "acceptance": {
+      "pass": 14,
+      "skip": 2,
+      "fixture": "build\\acceptance-20261117-215549",
+      "symlink": "SKIP Windows symlink privilege unavailable"
+    },
+    "sources": [
+      {
+        "path": "../AIDM/design/collaboration/receipt-to-credledger-s1-2026-11-17.md",
+        "captured": "55e0258a46a9845166bce7d489d53a2bfe58c44a2837967ee6c962bb8996d81a",
+        "current": "55e0258a46a9845166bce7d489d53a2bfe58c44a2837967ee6c962bb8996d81a",
+        "unchanged": true
+      },
+      {
+        "path": "../AIDM/design/collaboration/receipt-02-project-goals-mvp-and-principles-2026-11-17.md",
+        "captured": "9fb79d6188efbb5668aee93a4d1fa8d8c5884f0ba5984e300402fc1f9e7ca083",
+        "current": "9fb79d6188efbb5668aee93a4d1fa8d8c5884f0ba5984e300402fc1f9e7ca083",
+        "unchanged": true
+      },
+      {
+        "path": "../AIDM/design/imported-workspace/00-汇总白名单与接口契约.md",
+        "captured": "ba7ac6112c02df5752e89a6f14b88d86387579fdfbb001e11bdeeb40d52b9f49",
+        "current": "ba7ac6112c02df5752e89a6f14b88d86387579fdfbb001e11bdeeb40d52b9f49",
+        "unchanged": true
+      },
+      {
+        "path": "../AIDM/design/collaboration/s1-evidence-2026-11-17.md",
+        "captured": "4df5617e1972aabd4c538f4dad26a3cfba46ae044d519ab882bce53900a5ac3d",
+        "current": "4df5617e1972aabd4c538f4dad26a3cfba46ae044d519ab882bce53900a5ac3d",
+        "unchanged": true
+      },
+      {
+        "path": "../AIDM/projects/CloudConnectivity/docs/collaboration/s1-receipt-2026-11-17.md",
+        "captured": "1f0a0c06b1e49ca48409cb6bc515b3f339c8fef6e1d9aa8537ce38d7ac40e845",
+        "current": "1f0a0c06b1e49ca48409cb6bc515b3f339c8fef6e1d9aa8537ce38d7ac40e845",
+        "unchanged": true
+      },
+      {
+        "path": "../AIDM/projects/CloudConnectivity/tools/connectivity/projection.py",
+        "captured": "c1a2bc4bac08f0c1f95026cbf39e0da1fdc448f9a0a9b8e708aa7d6d2a6025c7",
+        "current": "c1a2bc4bac08f0c1f95026cbf39e0da1fdc448f9a0a9b8e708aa7d6d2a6025c7",
+        "unchanged": true
+      },
+      {
+        "path": "../AIDM/projects/CloudConnectivity/tools/p2-fleet-consume.py",
+        "captured": "8280bd45b86def17fe5af365cf51e8782b93bc11940d443b1a900a14e3b5fa13",
+        "current": "8280bd45b86def17fe5af365cf51e8782b93bc11940d443b1a900a14e3b5fa13",
+        "unchanged": true
+      },
+      {
+        "path": "../AIDM/projects/CloudConnectivity/tools/connectivity/tests/fixtures/fleet.synthetic.json",
+        "captured": "496f71c6298aab75f007c344b78c0b296a85066c68570e509ee8e3c20b9108d1",
+        "current": "496f71c6298aab75f007c344b78c0b296a85066c68570e509ee8e3c20b9108d1",
+        "unchanged": true
+      },
+      {
+        "path": "../AIDM/projects/CloudConnectivity/tools/connectivity/tests/fixtures/policy.synthetic.json",
+        "captured": "e947be17ddfc67ce88000b929784ee2a1fa3c8e6f3fbca6e40646d35e2d47afe",
+        "current": "e947be17ddfc67ce88000b929784ee2a1fa3c8e6f3fbca6e40646d35e2d47afe",
+        "unchanged": true
+      },
+      {
+        "path": "../AIDM/projects/CloudConnectivity/tools/connectivity/tests/fixtures/manifest.json",
+        "captured": "322ffdf24ce04c657d9dad3b6ccb48ef645b84ce5d61932455d4118ff39be670",
+        "current": "322ffdf24ce04c657d9dad3b6ccb48ef645b84ce5d61932455d4118ff39be670",
+        "unchanged": true
+      },
+      {
+        "path": "../AIDM/projects/aidm/modules/AIDM_Core/aidm_core/contract/__init__.py",
+        "captured": "a4fa6b5a40b624fa2aa534d37066a0850cd3661c40b92978a62c3a9a8f95cfb6",
+        "current": "a4fa6b5a40b624fa2aa534d37066a0850cd3661c40b92978a62c3a9a8f95cfb6",
+        "unchanged": true
+      },
+      {
+        "path": "../AIDM/projects/aidm/modules/AIDM_Core/aidm_core/contract/naming.py",
+        "captured": "e5e102d911991a3c6dddbf2c2da83203fcc81c84dd9309cd890d92c7eef1593d",
+        "current": "e5e102d911991a3c6dddbf2c2da83203fcc81c84dd9309cd890d92c7eef1593d",
+        "unchanged": true
+      },
+      {
+        "path": "../AIDM/projects/aidm/modules/AIDM_Core/aidm_core/contract/queue_record.py",
+        "captured": "5747bd4cf416078969b9f2b15c4e6c9333f01b3eae86965073bc200cc1dd0514",
+        "current": "5747bd4cf416078969b9f2b15c4e6c9333f01b3eae86965073bc200cc1dd0514",
+        "unchanged": true
+      }
+    ],
+    "externalHeads": {
+      "observed": {
+        "captured": "37b06f375f1713899c61723b73a761945160e270",
+        "current": "37b06f375f1713899c61723b73a761945160e270",
+        "exit": 0
+      },
+      "cloud": {
+        "captured": "eac6461d7ff2475d980f53642d40133dbe1e6613",
+        "current": "eac6461d7ff2475d980f53642d40133dbe1e6613",
+        "exit": 0
+      },
+      "aidm": {
+        "captured": "fc39cc1cef69725bcd418acd3d3b7fdefd798b41",
+        "current": "fc39cc1cef69725bcd418acd3d3b7fdefd798b41",
+        "exit": 0
+      }
+    }
+  },
+  "post_implementation_push_preparation": {
+    "authorization": "user requested push gitea after implementation handoff",
+    "change": "construct synthetic URL userinfo via URL API; keep negative assertions and commit hook enabled",
+    "test": {
+      "command": "node tests/integration/fleet_public_contract_tests.mjs",
+      "exit": 0,
+      "checks": 310,
+      "negativeExits": 212,
+      "failures": 0
+    },
+    "log": {
+      "path": "build/aidm-s1-work/push-contract-check.log",
+      "sha256": "226ac949016db8d8ef83492cfa05bcd8c742aa014d1f663391d2cab95da567d7"
+    },
+    "publication": "pending at record time"
+  },
+  "public_export": {
+    "redacted": true,
+    "original_sha256": "237ea0ed3904b94080219d40ce195fbef5fb55763618970adef7c70e3bbebb12",
+    "note": "Personal endpoints, machine paths and identities replaced with examples. Historical results were not rerun in the example environment; the original record is archived outside the public candidate."
+  }
+}

@@ -1,0 +1,330 @@
+{
+  "groups": [
+    {
+      "id": "A",
+      "decision": "采用有界原始字节小原语＋领域错误适配，不建立万能存储/解析框架。先实现核心和偏好消费者；读取失败、读中增长和旧scanner完整性分别标为correction，不以等价重构掩盖行为收紧。资料格式、锁/CAS和授权事件链不进入公共reader。",
+      "interfaces": [
+        {
+          "name": "ByteReadStatus / ByteReadPhase / ByteReadResult",
+          "signature": "enum class ByteReadStatus { ok, missing, stat_failed, not_regular, open_failed, too_large, read_failed }; enum class ByteReadPhase { existence, size, open, read, complete }; struct ByteReadResult { ByteReadStatus status; ByteReadPhase phase; std::string bytes; };",
+          "owner": "src/pipeline/L2-Common/L2_1-FolderSupport.h",
+          "contract": "成功status=ok、phase=complete且bytes为完整原字节；所有非ok结果bytes必须为空。phase只用于保留现有领域错误映射，不能推断权限。missing只表示存在性查询明确不存在；任何查询错误为stat_failed。结果不含输入原文、secret或路径诊断。默认初始化为read_failed/read，不默认成功。"
+        },
+        {
+          "name": "read_file_bytes",
+          "signature": "ByteReadResult read_file_bytes(const std::filesystem::path& path, std::size_t max_bytes);",
+          "owner": "src/pipeline/L2-Common/L2_1-FolderSupport.cpp",
+          "contract": "显式max_bytes，无默认上限。先无异常存在性/文件类别/大小检查；已超限不打开不分配整文件。使用固定大小缓冲逐块读取，只追加最多剩余额度，达到限额后额外读取至多1字节用于判超限，不计算max_bytes+1。内存不按file_size直接预分配；增长和短读按实际读结果处理。正常EOF且无bad为成功；bad或非EOF fail为read_failed，销毁局部部分bytes后返回空。保留BOM、CRLF、空白及NUL，不负责secret清零、schema、修订或CAS。std::bad_alloc作为资源异常传播，不写成missing/业务拒绝。非原子快照，调用者仍按原锁和比较策略处理并发。 phase映射固定：exists查询失败为existence；regular-file/file_size失败及not_regular为size；打开失败为open；读中增长超限或读取失败为read；正常完整EOF为complete。"
+        },
+        {
+          "name": "mapped_user_config_read",
+          "signature": "bool Read(const std::filesystem::path& path, std::string& bytes, bool& exists, std::string& error);",
+          "owner": "src/pipeline/L3_5-Preferences/L4_5_1-UserConfig.cpp（保留私有适配签名）",
+          "contract": "先保留empty/nonabsolute=>user_config_path_unavailable。missing=>true、exists=false、bytes空；存在性阶段stat_failed=>user_config_stat_failed；size阶段stat_failed/not_regular/too_large=>user_config_size；open/read阶段失败或读中too_large=>user_config_read_failed。成功exists=true且移动完整bytes。Load/Save仍使用原默认回退、repair与两次快照比较；任何失败不向caller提供部分byte内容。"
+        },
+        {
+          "name": "JsonlReader completeness contract",
+          "signature": "bool JsonlReader::Next(JsonlRow& row); // existing; caller checks stream.bad() after iteration",
+          "owner": "src/pipeline/L2-Common/L2_1-JsonlReader.cpp 与 L2_1-FolderModel.cpp（本阶段不新增泛型迭代器）",
+          "contract": "现有Next只表示得到一行，不代表schema合法或完整EOF。load_contracts/max_rev_for_key循环结束后检查in.bad；失败禁止把已读前缀或部分max_rev当作完整事实。该修正单列，不新增授权文件容量限制。"
+        }
+      ],
+      "migrations": [
+        {
+          "file": "src/pipeline/L3_5-Preferences/L4_5_1-UserConfig.cpp",
+          "functions": [
+            "Read",
+            "LoadUserConfig",
+            "SaveUserConfig"
+          ],
+          "replacement": "Read私有适配委托read_file_bytes(path,kWorkspaceMaxBytes)并按phase映射现有固定错误；移除istreambuf_iterator整文件分配。LoadUserConfig/SaveUserConfig调用结构与默认/repair/CAS流程不变。",
+          "behavior": "equivalent",
+          "dependsOn": [
+            "A/read_file_bytes",
+            "A/原UserConfig错误映射及并发读增长反例"
+          ]
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceContract.cpp",
+          "functions": [
+            "WorkspaceResource"
+          ],
+          "replacement": "仅permissions_management文件资源分支委托read_file_bytes(file,kWorkspaceMaxBytes)；missing/stat/not_regular/open维持workspace_definition_missing，too_large维持workspace_resource_too_large；新read_failed映射workspace_resource_unreadable。其他RCDATA分支原样保留。",
+          "behavior": "correction",
+          "dependsOn": [
+            "A/read_file_bytes",
+            "A/独立读取失败结果测试"
+          ]
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_1-GatewayConfig.cpp",
+          "functions": [
+            "Read",
+            "load_gateway_config",
+            "save_gateway_config"
+          ],
+          "replacement": "Read委托read_file_bytes(path,1024*1024)；任何非ok返回false。加载仍code=config_unreadable，保存原字节比较仍code=config_conflict。新增读中增长超过1MiB即拒绝，明确标为行为收紧，不能与纯等价提交混合。",
+          "behavior": "correction",
+          "dependsOn": [
+            "A/read_file_bytes",
+            "A/Gateway读中增长与原字节CAS反例"
+          ]
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderModel.cpp",
+          "functions": [
+            "load_contracts",
+            "max_rev_for_key"
+          ],
+          "replacement": "各自JsonlReader循环后检查in.bad。load_contracts失败清除候选contracts，返回false、code=contract_invalid、固定无secret诊断“读取 folder-contract.jsonl 失败”；max_rev_for_key失败重置max_rev=0/found=false并返回false、固定“读取文件失败: <contract.file>”，原writer停止追加。缺失可创建策略不变，不新增大小上限。",
+          "behavior": "correction",
+          "dependsOn": [
+            "A/可故障注入istream的读取完整性测试",
+            "A/确认循环终止为正常EOF与bad的区分"
+          ]
+        }
+      ],
+      "vectors": [
+        {
+          "input": "不存在路径 / 存在性查询permission denied",
+          "expected": "missing/existence/空bytes 与 stat_failed/existence/空bytes必须区分；偏好分别视为未创建和user_config_stat_failed。"
+        },
+        {
+          "input": "普通0字节文件，max_bytes=0",
+          "expected": "ok/complete，bytes为空；该结果与missing不同。"
+        },
+        {
+          "input": "1字节文件，max_bytes=0；恰好N字节文件，max_bytes=N",
+          "expected": "前者too_large，后者ok；不得因0容量或边界+1溢出产生误判。"
+        },
+        {
+          "input": "file_size>N，max_bytes=N",
+          "expected": "too_large/size，未整文件分配；偏好=>user_config_size，代理=>false。"
+        },
+        {
+          "input": "读前size<=N，读取途中变为N+1或Read故障",
+          "expected": "too_large/read或read_failed/read，bytes为空；偏好=>user_config_read_failed，代理按既有load/save分支分别映射。"
+        },
+        {
+          "input": "带BOM、CRLF和NUL的N以内原始文件",
+          "expected": "reader原样返回；解析/secret预处理由原调用者完成。"
+        },
+        {
+          "input": "SIZE_MAX上限与小文件",
+          "expected": "小文件正常读完，不计算max_bytes+1、不按SIZE_MAX分配；allocation故障不伪装missing。"
+        },
+        {
+          "input": "授权/CLI当前无限制文件消费者",
+          "expected": "本阶段不迁移、不附加1MiB或其它默认限制。"
+        },
+        {
+          "input": "load_contracts/max_rev在合法前缀后发生badbit",
+          "expected": "失败，不返回可用部分契约/部分max_rev；追加writer不执行；正常EOF保持原行为。"
+        },
+        {
+          "input": "偏好保存比较间隙被外部修改",
+          "expected": "原有冲突检查与时间窗口不被reader声称原子化；不改变repair/备份/替换顺序。"
+        }
+      ],
+      "deferred": [
+        {
+          "item": "L0-Cli::read_secret_source",
+          "reason": "当前上限检查在BOM及全部尾CR/LF去除后执行；直接按64KiB原字节限额会拒绝旧输入。文件与stdin还涉及secret生命周期。待先规定原始容量政策，不混入此次reader迁移。"
+        },
+        {
+          "item": "CliSupport::read_json_object_file、GrantWrite::ReadRaw",
+          "reason": "两者当前没有文件上限；禁止为了共用有界reader擅自加上限。可另行设计无上限流式读取/显式容量策略后迁移。"
+        },
+        {
+          "item": "共享所有JSONL schema与CAS",
+          "reason": "JsonlReader只共享词法/行号，普通rev、目标授权事件尾和多文件目录不是同一事务。继续保留领域校验。"
+        },
+        {
+          "item": "WindowsHandle完全统一读取器",
+          "reason": "本阶段沿用std::ifstream和filesystem错误语义；若需要原子身份/禁止reparse打开，需单独设计，不承诺reader消除TOCTOU。"
+        }
+      ],
+      "risks": [
+        "新状态phase是为保持现有错误映射，不得使UI显示原始文件内容或secret。",
+        "标为equivalent的偏好迁移仅指外部成功/失败与错误码语义；失败bytes清空是更强内部不变量，需确认所有caller在false时都不继续使用。",
+        "权限UI资源读取和Gateway读中增长、scanner badbit是独立correction，必须用单独回归记录。"
+      ]
+    },
+    {
+      "id": "C",
+      "decision": "采用严格类型与明确过程结果，选定stream:null为非法输入bad_input；选择grant结果必须进程成功且业务显式允许才允许。两个行为修正独立于复用提交。C++与Node模型实现暂不强合并，先维护共同向量与差异表。",
+      "interfaces": [
+        {
+          "name": "read_service_stream_flag",
+          "signature": "bool read_service_stream_flag(const nlohmann::json& input, bool& stream);",
+          "owner": "src/pipeline/L3_3-Proxy/L4_3_1-ServiceApi.cpp（私有helper，若仅一个调用点可直接内联同逻辑，不新增公共API）",
+          "contract": "先stream=false。stream缺失=>true；字段存在且为boolean=>赋值并true；包括null在内的其它类型=>false。无字符串/整数转换，不抛json类型异常。调用者沿用code=bad_input与message=stream 必须是布尔值，失败不注入认证或发送请求。"
+        },
+        {
+          "name": "decodeGrantProcessResult",
+          "signature": "function decodeGrantProcessResult(result) -> { ok, code, grant_id, event_id, fields };",
+          "owner": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayAuthorization.mjs（纯私有decoder；为测试可具名export，不接受执行命令/目录参数）",
+          "contract": "result.error优先=>{ok:false,code:grant_spawn}；stdout按原trim解析失败=>grant_output。parsed必须非null非array object，allow必须boolean；code/grant_id/event_id/message若出现必须string，否则grant_output。result.status不是整数或不为0时一律ok=false；若parsed.allow===true返回新增固定grant_process_failed，若parsed.allow===false保留其非空code或grant_denied。仅status===0且parsed.allow===true可ok=true；成功code沿用非空parsed.code或allow。输出grant_id/event_id仍使用允许字段、缺失空串；fields只从固定7项名单匹配parsed.message产生，不转发原stdout/stderr或任意对象。"
+        },
+        {
+          "name": "GrantProcessResult shape",
+          "signature": "{ error?: Error, status: number | null, stdout: string | Buffer | null, signal?: string | null }",
+          "owner": "Node child_process.spawnSync既有返回值；不用自建统一进程类型",
+          "contract": "decoder只读，不启动进程；当前grantCheck继续构造原args、执行原spawnSync、传入完整原始结果。placementAllows输出使用allowed/enforce，不套allow decoder，仅保留已有status===0条件。"
+        },
+        {
+          "name": "Model evidence vectors",
+          "signature": "No new shared runtime API in this batch; retain inspect_http_model(input) and parseModel(body)",
+          "owner": "tests/core/cred_http_access_policy_tests.cpp、tests/integration/gateway_pipeline_tests.mjs及跨语言差异表",
+          "contract": "当前C++区分Opaque/Missing/Known并拒绝重复键；Node坏JSON返回空串、重复键后值。先以同一fixture描述当前输出和目标严格输出，严禁直接把Node空串解释为C++Missing。等各路由类型映射确定后再单独实施Node严格解析，不引入RPC或两个返回形态的隐式兼容。"
+        }
+      ],
+      "migrations": [
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_1-ServiceApi.cpp",
+          "functions": [
+            "build_service_http_request"
+          ],
+          "replacement": "现有stream前检改为字段存在必须boolean；null明确返回bad_input/stream 必须是布尔值。之后只取已验证bool或缺省false，消除value<bool>对null抛错路径。保持其它字段校验顺序、body原字节、认证注入与wire gate不变。",
+          "behavior": "correction",
+          "dependsOn": [
+            "C/stream-null约定",
+            "C/ServiceApi正反例"
+          ]
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayAuthorization.mjs",
+          "functions": [
+            "createAuthorizationStages",
+            "grantCheck"
+          ],
+          "replacement": "提取decodeGrantProcessResult后由grantCheck委托；先保留当前正常allow与deny返回字段，独立加入exit status/对象/字段类型校验。允许只在status=0且boolean allow=true时成立。合法deny的现有constraint_model/default_deny/usage等code继续保留，不以新增code覆盖正常拒绝诊断。",
+          "behavior": "correction",
+          "dependsOn": [
+            "C/decodeGrantProcessResult纯向量",
+            "C/实际grant-check CLI退出码契约"
+          ]
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayAuthorization.mjs",
+          "functions": [
+            "placementAllows",
+            "authorizeRoute"
+          ],
+          "replacement": "不迁移placement至grant decoder；允许字段allowed与enforce含义不同。authorizeRoute现有identity→binding/placement→grant→发送顺序和403输出继续保留；不缓存allow、不放宽enforce_auth=false/true分支范围。",
+          "behavior": "equivalent",
+          "dependsOn": [
+            "C/grant decoder接口边界"
+          ]
+        },
+        {
+          "file": "tests/integration/gateway_pipeline_tests.mjs",
+          "functions": [
+            "parseModel contract vectors",
+            "authorization stage vectors"
+          ],
+          "replacement": "扩充纯decoder测试，并为Node模型解析列当前/目标差异；测试缺失、坏JSON、重复键、非对象、model null/number/空串；本阶段不改变parseModel产品返回形态。",
+          "behavior": "equivalent",
+          "dependsOn": [
+            "C/跨语言模型差异表"
+          ]
+        }
+      ],
+      "vectors": [
+        {
+          "input": "ServiceApi input缺失stream、stream=false、stream=true",
+          "expected": "分别成功false、成功false、成功true，保持原行为。"
+        },
+        {
+          "input": "ServiceApi stream=null/0/1/\"true\"/[]/{}",
+          "expected": "统一正常失败结果code=bad_input、message=stream 必须是布尔值，无异常逃逸、无认证注入、无传输。null从异常变正常拒绝为correction。"
+        },
+        {
+          "input": "grant spawn error，stdout含allow=true",
+          "expected": "grant_spawn优先，ok=false，不解析stdout作为许可。"
+        },
+        {
+          "input": "status=0，stdout={allow:true,code:\"allow\",grant_id:\"g\",event_id:\"e\"}",
+          "expected": "ok=true；字段与原成功投影一致。"
+        },
+        {
+          "input": "status=13/11/2，stdout为合法allow=false与constraint_model/default_deny/usage",
+          "expected": "ok=false；保留现有code、合法ID及固定fields提示，不当作进程成功但也不丢失原拒绝理由。"
+        },
+        {
+          "input": "status=13或null，stdout={allow:true,code:\"allow\"}",
+          "expected": "ok=false、code=grant_process_failed；不接受进程失败后的成功样式JSON。"
+        },
+        {
+          "input": "status=0，stdout坏JSON/null/[]/数字，或allow=\"true\"/1/缺失",
+          "expected": "grant_output且ok=false；不把truthy当true，不抛异常。"
+        },
+        {
+          "input": "status=0/13且allow=false，code或ID或message为对象/数组/数字",
+          "expected": "grant_output；不向HTTP响应或审计转发任意非字符串对象。"
+        },
+        {
+          "input": "Node bad JSON / 重复model键 / 无model对象，与C++同一输入",
+          "expected": "差异表明确当前Node空串/后值和C++invalid/missing；暂不声称行为已统一。"
+        },
+        {
+          "input": "有效业务deny code=constraint_model message含model且含其它任意字串",
+          "expected": "fields只输出固定allowlist中的model；stderr及完整message不转发。"
+        },
+        {
+          "input": "grant subprocess valid status=0但allow=false",
+          "expected": "仍拒绝，不因进程成功而允许；实际许可需两个条件同时成立。"
+        }
+      ],
+      "deferred": [
+        {
+          "item": "Node模型解析立即换成C++语义",
+          "reason": "坏JSON、重复键、非JSON请求与Opaque的区别会影响proxy/direct和引用路由；本阶段先共同向量，不通过简单JSON.parse包装伪装统一。"
+        },
+        {
+          "item": "通用placement/grant同一decoder",
+          "reason": "placement的allowed/enforce和grant的allow/追踪ID不是同一schema；共享spawn事实不应共享最终业务判断。"
+        },
+        {
+          "item": "自动新增grant spawn timeout/maxBuffer/进程终止",
+          "reason": "属于进程生命周期政策变化，交给D组；C只修成功判据，不顺便改变超时、终止或重试策略。"
+        },
+        {
+          "item": "自动修改enforce_auth=false配置或补齐配置字段",
+          "reason": "这是既有显式配置分支，不属于成功判定复用；不能默默扩大授权启用范围。"
+        }
+      ],
+      "risks": [
+        "新增grant_process_failed需同步用户错误映射/测试，但不能回退到allow样式以兼容；新增条件只收紧失败路径。",
+        "decoder类型校验会使异常畸形输出变成正常拒绝，必须以独立correction记录。",
+        "模型共同向量区分current与target，避免只改测试期望宣称产品已统一。",
+        "没有构建、调用provider或真实CLI；本文件是可执行设计范围，不是运行验收结果。"
+      ]
+    }
+  ],
+  "sources": {
+    "src/pipeline/L2-Common/L2_1-FolderSupport.h": "ded8cf176840780e8c6ec73dfcc5a178c675232c21a7d8837fc6abaa471ed3ca",
+    "src/pipeline/L2-Common/L2_1-FolderModel.cpp": "72d5077b28f3793d5c08d792c45c21dcfa67921b27f3a3ef1876e167fcda48fc",
+    "src/pipeline/L2-Common/L2_1-FolderModel.h": "6fc64b6d67b822a6018ed0e79486ff1d0f0f233201e3bd43cbaadca7178cadc5",
+    "src/pipeline/L2-Common/L2_1-JsonlReader.cpp": "74289c057ba44470811df4e886c9df3dd9c4a5ad9eec24fefde2b77397af20ad",
+    "src/pipeline/L2-Common/L2_2-CliSupport.cpp": "bd3a7e88ac7c7c98a0df65672a3f5817c81f2f4a47169c6c5bbe15184f11997a",
+    "src/pipeline/L2-Common/L2_3-WorkspaceContract.cpp": "3e8f34eac9ebb50dfe3253265072e1d41214fbb299171c5a7b87de1499f134a4",
+    "src/pipeline/L3_5-Preferences/L4_5_1-UserConfig.cpp": "3f1b4ba148c9dd686476d41a11562ab4e63a0f9ff8bcc9415fd8ea9185d37064",
+    "src/pipeline/L3_3-Proxy/L4_3_1-GatewayConfig.cpp": "cd56550a2d9d882444876228cb9f3fb7d3aefbfec8c942dc8d1298332746e8dd",
+    "src/pipeline/L3_2-Permissions/L4_2_2-GrantWrite.cpp": "ed86cccd423e65d8b8372b94d08d990a3bad1b582a042aa7f0705bfbdcf05887",
+    "src/pipeline/L0-Pre/L0-Cli.cpp": "01479736fb42dca9499662abaec9df4d5e3001fa352cf7fc892e4f2442af686d",
+    "src/pipeline/L3_3-Proxy/L4_3_1-ServiceApi.cpp": "88cad8115ae47eff2bee2e252cc6796619dcfaa19414dec26e7e95f0e3078431",
+    "src/pipeline/L3_3-Proxy/L4_3_1-ServiceApi.h": "81e4acb458bedd582ace8201ff29e0321f79550abbf0e796a54cc35af2c48828",
+    "src/pipeline/L3_3-Proxy/L4_3_1-HttpAccessPolicy.cpp": "b7bba65d4b82a52407a04444045f6e045d05e871dc57401c2f5a9c955243446e",
+    "src/pipeline/L3_3-Proxy/L4_3_2-GatewayAuthorization.mjs": "3215d4947118ccf7ae4eded06eb809a25cf549c89472f7ab4c4eca442ca8e448",
+    "src/pipeline/L3_3-Proxy/L4_3_2-GatewayRequest.mjs": "854a70380c93bcf4b734f3eec30481a38378db9ac07ca7905afa5aa261e6abb2",
+    "tests/integration/cred_grant_cli_contract_tests.mjs": "e27977bc82fa446db0a4c0075b7eeddbacb2c3243dadb42b9f81bb5df30a0728",
+    "tests/integration/gateway_pipeline_tests.mjs": "650f8b22cc2a4d660be13de2aa6ebe515ea05cf4c6bd8afb44671c2aa4c932d8"
+  },
+  "referenceSnapshot": {
+    "AGENTS.md": "45a003d5fa8e7e1b65d92d0d5a7564eae8cd4d37c75691444dcd8357d84a98f4",
+    "docs/manuals/CRED-JSONL-CONTRACT-REFERENCE.md": "0d17fb408b4d481eaec7520d2939e2833c97a1a80de98932626cb90c665223d4",
+    "docs/design/engineering/CRED-REUSE-UNIFIED-DESIGN.md": "0f33b7be51966d87fcb9a22f7675f77f94efe64bf094ef29a5e95dda04d7e8c0",
+    "docs/design/engineering/CRED-REUSE-DEEP-DATA.json": "0e32e4008bdb8f6be5975928784326b7041a2ae73748f2c7ccc6f475a99cd8b0"
+  }
+}

@@ -1,0 +1,6 @@
+{"id":"credential_management","page":1,"command":10,"core":true,"home":true,"collections":["*"]}
+{"id":"permissions_management","page":4,"command":13,"core":true,"home":true,"collections":["*"]}
+{"id":"git_assistant","page":2,"command":12,"core":true,"home":true,"collections":["*"]}
+{"id":"credential_proxy","page":3,"command":14,"core":true,"home":true,"collections":["*"]}
+{"id":"user_settings","page":5,"command":15805,"core":false,"home":false,"collections":[]}
+{"id":"ai_workspace","page":6,"command":15815,"core":false,"home":false,"collections":[]}

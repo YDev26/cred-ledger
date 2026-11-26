@@ -1,0 +1,6 @@
+#!/bin/sh
+# 旧入口保留为无业务逻辑转发：从当前Git仓根定位唯一实现，exec保留退出码和原参数。
+# 不在本文件复制扫描规则，以免新旧hooksPath行为分叉。
+# 已安装的旧 hooksPath 兼容入口；实现只维护新位置。
+repo=$(git rev-parse --show-toplevel) || exit 1
+exec sh "$repo/scripts/dev/git-hooks/pre-commit" "$@"

@@ -1,0 +1,1408 @@
+{
+  "scope": {
+    "reviewer": "reuse_foundation",
+    "kind": "source-and-caller-review-with-proposed-designs",
+    "sourceInventorySha256": "dc79a9cdf95e641bf048ed8bb137cbd49589053579e3dab660bf4d97db1a5be2",
+    "groups": "S01-S25",
+    "boundary": "基础、存储和安全原语；阅读证据对应函数体及具体调用点，非全部成员逐行批准。"
+  },
+  "reviewedGroups": [
+    {
+      "id": "S01",
+      "verdict": "partial",
+      "reason": "State可直接调用现有json_string；Grants与Broker的ReadString缺失输出、必填及空串行为不同；审计Text还会脱敏，禁止全替换。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderModel.cpp",
+          "line": 31,
+          "detail": "非对象、缺失、非字符串均返回空串"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.cpp",
+          "line": 22,
+          "detail": "与json_string(value,\"state\")同义"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_1-Grants.cpp",
+          "line": 55,
+          "detail": "缺失时先清空out，并有独立allow_empty"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-Broker.cpp",
+          "line": 353,
+          "detail": "可选缺失保持out，必填空串才拒绝"
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "verdict": "partial",
+      "reason": "Flag与B可共用严格JSON布尔getter；CanStart/CanClose/SuccessfulScript必须保留状态与exit_code附加条件。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.cpp",
+          "line": 19,
+          "detail": "严格检查对象和bool true"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp",
+          "line": 43,
+          "detail": "find+is_boolean+get<bool>，无字符串数值真值转换"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp",
+          "line": 44,
+          "detail": "额外要求code匹配，存在exit_code时要求整数0"
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "verdict": "retain",
+      "reason": "不同输入来源、缺省和错误输出不能合并为一份数值校验。CLI整型已经共享；JSON port允许字符串，ReadInt只允许整型。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_2-CliSupport.cpp",
+          "line": 12,
+          "detail": "空值保留原输出，范围/parse错误打印调用者给定诊断"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-NetworkView.cpp",
+          "line": 45,
+          "detail": "端口允许整数或完整数字字符串，范围1..65535"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_1-Grants.cpp",
+          "line": 77,
+          "detail": "只允许JSON整数，独立可选/必填和int范围诊断"
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "verdict": "retain",
+      "reason": "field_strings丢弃无效项，Grants数组拒绝空数组/重复/通配符，Broker允许空数组/重复，不能合并外层validator。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+          "line": 569,
+          "detail": "只收非空字符串，其余元素跳过"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_1-Grants.cpp",
+          "line": 104,
+          "detail": "非空、唯一、无通配符并带诊断"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-Broker.cpp",
+          "line": 387,
+          "detail": "可选空数组，逐项要求非空字符串，未禁止重复"
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "verdict": "retain",
+      "reason": "lower_ascii使用locale相关tolower，to_lower_ascii只转ASCII；宽字符路径及主机规范化另有规则。替换前须单列行为变化，不能按名称认定等价。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L1-Core/L1-Text.h",
+          "line": 9,
+          "detail": "std::tolower(unsigned char)，可能受C locale影响"
+        },
+        {
+          "file": "src/pipeline/L1-Core/L1-Text.h",
+          "line": 21,
+          "detail": "显式A..Z算术转换"
+        },
+        {
+          "file": "src/pipeline/L3_4-Git/L4_4_1-HostPolicy.cpp",
+          "line": 20,
+          "detail": "先字符白名单，再小写，再裁默认端口"
+        }
+      ]
+    },
+    {
+      "id": "S06",
+      "verdict": "retain",
+      "reason": "Split名称相同但一个拆分多选标签、一个拆标题/副标题；trim_copy受isspace影响，trim_text使用明确字符集。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L0-Pre/L0-Cli.cpp",
+          "line": 237,
+          "detail": "只以逗号分隔，裁空格/tab，跳空项"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderModel.cpp",
+          "line": 38,
+          "detail": "使用isspace含垂直空白与locale"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-GrantScopeDialog.cpp",
+          "line": 36,
+          "detail": "逗号或分号并使用UTF8转换"
+        },
+        {
+          "file": "src/pipeline/L5-Workspace/L5-WelcomeUi.cpp",
+          "line": 44,
+          "detail": "只找首个换行或斜杠分隔标题"
+        }
+      ]
+    },
+    {
+      "id": "S07",
+      "verdict": "retain",
+      "reason": "稳定ID、placement、模型、SSH文件名和JSONL模式是不同语言。可复用单字符集合测试，但收益不足以引入通用策略框架。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_2-EntityWrite.cpp",
+          "line": 87,
+          "detail": "128字节，isalnum与-_.，无@"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_2-EntityWrite.cpp",
+          "line": 134,
+          "detail": "192字节，额外允许@"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_1-RouteReadiness.cpp",
+          "line": 8,
+          "detail": "160字节，明确ASCII且允许冒号"
+        },
+        {
+          "file": "src/pipeline/L3_4-Git/L4_4_2-SshKey.cpp",
+          "line": 141,
+          "detail": "keys/前缀与单文件规则，另有DOS保留名检查"
+        }
+      ]
+    },
+    {
+      "id": "S08",
+      "verdict": "retain",
+      "reason": "GUI W包装已共用Platform。独立宿主Wide会拒绝非法UTF8而GUI转换允许替换，且宿主链接边界不同。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-UiDialogSupport.h",
+          "line": 18,
+          "detail": "单行委托utf8_to_wide，已经复用"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceHost.cpp",
+          "line": 42,
+          "detail": "MB_ERR_INVALID_CHARS失败抛invalid_utf8"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_2-Platform.cpp",
+          "line": 50,
+          "detail": "以NUL结尾输入和flags0转换，失败回空串"
+        }
+      ]
+    },
+    {
+      "id": "S09",
+      "verdict": "retain",
+      "reason": "两控制器argv已合并；Git Quote仍是窄字符串shell命令，宿主是独立二进制。此次没有新增需立刻合并的同义项。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_2-Platform.cpp",
+          "line": 25,
+          "detail": "公共Windows argv引用"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_3-GatewayController.cpp",
+          "line": 50,
+          "detail": "调用公共引用函数；进程策略不在引用函数内"
+        },
+        {
+          "file": "src/pipeline/L3_4-Git/L4_4_2-GitConfig.cpp",
+          "line": 101,
+          "detail": "属于cmd命令字串组装，不是Windows argv签名"
+        }
+      ]
+    },
+    {
+      "id": "S10",
+      "verdict": "partial",
+      "reason": "新增发现权限两窗Time完全同义，可在现有权限期限辅助头复用。严格授权秒解析、宽松本地显示、审计毫秒时区均保留。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp",
+          "line": 124,
+          "detail": "int64转time_t，gmtime_s，32字节strftime UTC秒"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionForms.cpp",
+          "line": 114,
+          "detail": "同样的UTC秒格式及忽略gmtime_s返回值"
+        },
+        {
+          "file": "src/pipeline/L1-Core/L1-Utc.cpp",
+          "line": 21,
+          "detail": "固定20字符、大写Z、真实月天数与1970下界"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderSupport.cpp",
+          "line": 115,
+          "detail": "使用本地日期，不是UTC"
+        }
+      ]
+    },
+    {
+      "id": "S11",
+      "verdict": "partial",
+      "reason": "可设计共同有界字节读取；Gateway仅读前file_size限额，UserConfig还查读后大小，GrantWrite无上限并区分不存在。直接替换会改变上限或错误语义。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_1-GatewayConfig.cpp",
+          "line": 52,
+          "detail": "读前1MiB检查，读后只查bad"
+        },
+        {
+          "file": "src/pipeline/L3_5-Preferences/L4_5_1-UserConfig.cpp",
+          "line": 10,
+          "detail": "绝对路径、可缺失，读前/读后都有kWorkspaceMaxBytes检查"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_2-GrantWrite.cpp",
+          "line": 117,
+          "detail": "不存在成功并清空raw，要求普通文件，无大小上限"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_2-CliSupport.cpp",
+          "line": 30,
+          "detail": "去BOM、普通JSON对象解析，无读取上限"
+        }
+      ]
+    },
+    {
+      "id": "S12",
+      "verdict": "retain",
+      "reason": "JSONL词法已经共享，但Workspace严格重复键、授权事件schema与普通行投影有不同契约；不能用宽松JsonlReader替代验证。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-JsonlReader.cpp",
+          "line": 8,
+          "detail": "按行读取、首行BOM，返回true仍可能discarded"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceContract.cpp",
+          "line": 15,
+          "detail": "对象键栈拒绝重复成员"
+        },
+        {
+          "file": "src/pipeline/L3_5-Preferences/L4_5_1-UserConfig.cpp",
+          "line": 17,
+          "detail": "限制bytes/line/count并拒绝未知偏好"
+        }
+      ]
+    },
+    {
+      "id": "S13",
+      "verdict": "partial",
+      "reason": "可让find_current_row委托已存在find_unique_row扫描，必须保留空ID匹配行为、先判重复后过滤墓碑。不能直接改成find_unique_id，因为后者拒绝空ID。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+          "line": 587,
+          "detail": "允许传入空id并仍按field_raw匹配，重复拒绝、末尾墓碑拒绝"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-SnapshotQuery.cpp",
+          "line": 18,
+          "detail": "空id提前拒绝，扫描后排除墓碑"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-SnapshotQuery.h",
+          "line": 26,
+          "detail": "只做唯一扫描并显式ambiguous，不替调用者筛选"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_2-EntityWrite.cpp",
+          "line": 35,
+          "detail": "使用共享扫描，匹配row.key或id，保留删除行用于变更"
+        }
+      ]
+    },
+    {
+      "id": "S14",
+      "verdict": "retain",
+      "reason": "基础遍历可复用但各领域筛选不同。gateway_config_files列物理来源不是授权；PlacedCredentials要求精确device且present；列表显示不等于允许请求。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-SnapshotQuery.cpp",
+          "line": 6,
+          "detail": "非墓碑且空/active/present，属于初始化模板"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_1-AiBindings.cpp",
+          "line": 65,
+          "detail": "仅设备相等且present"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-AiHttpDialog.cpp",
+          "line": 50,
+          "detail": "凭证活跃且service为AI，另查API配置"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_1-GatewayConfig.cpp",
+          "line": 119,
+          "detail": "只按非墓碑行归集去重路径"
+        }
+      ]
+    },
+    {
+      "id": "S15",
+      "verdict": "retain",
+      "reason": "Platform已有共同路径接口；Node有独立语言和bundled/adjacent执行程序缺省。config_path与expand_home不是互换函数。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_2-Platform.cpp",
+          "line": 93,
+          "detail": "仅展开开头~/或~反斜杠"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_2-Platform.cpp",
+          "line": 104,
+          "detail": "相对配置文件父目录，拒绝半根路径"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayConfig.mjs",
+          "line": 11,
+          "detail": "除相对路径还选择Node旁/打包cred程序"
+        }
+      ]
+    },
+    {
+      "id": "S16",
+      "verdict": "partial",
+      "reason": "PlainPath与Plain可直接共用“存在且非重解析点”；SshKey is_reparse_point在查询失败时返回false，不能取反代替。目录归属/普通文件判断继续留领域。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-IsolationSetup.cpp",
+          "line": 70,
+          "detail": "INVALID_FILE_ATTRIBUTES明确返回false"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp",
+          "line": 48,
+          "detail": "与PlainPath完全相同的GetFileAttributesW谓词"
+        },
+        {
+          "file": "src/pipeline/L3_4-Git/L4_4_2-SshKey.cpp",
+          "line": 99,
+          "detail": "查询失败返回false，与Plain互补不成立"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderModel.cpp",
+          "line": 441,
+          "detail": "额外需要普通文件与canonical父目录相等"
+        }
+      ]
+    },
+    {
+      "id": "S17",
+      "verdict": "retain",
+      "reason": "Windows锁操作形式相同但GrantFileLock区分busy/write_failed及退出码，FolderWriteSession重复Acquire直接true；可另抽句柄，当前不合并锁契约。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderModel.cpp",
+          "line": 876,
+          "detail": "已有handle_直接返回true，所有失败以领域error输出"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_2-GrantWrite.cpp",
+          "line": 42,
+          "detail": "ERROR_SHARING/LOCK映射17，其余18；error/code不同"
+        }
+      ]
+    },
+    {
+      "id": "S18",
+      "verdict": "retain",
+      "reason": "整份UI快照、单字段presence、授权尾事件以及Git审阅配置不等价，不设计统一Equal或CAS。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-EditCommands.cpp",
+          "line": 20,
+          "detail": "区分缺字段与显式null"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+          "line": 19,
+          "detail": "比较契约/历史/顺序/告警等完整可视快照"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_2-GrantWrite.cpp",
+          "line": 148,
+          "detail": "expect_empty与expected_event_id的事件链语义"
+        },
+        {
+          "file": "src/pipeline/L3_4-Git/L4_4_3-GitHelperUi.cpp",
+          "line": 24,
+          "detail": "重读目标配置并比较JSON"
+        }
+      ]
+    },
+    {
+      "id": "S19",
+      "verdict": "retain",
+      "reason": "保存底层已经共享。Gateway含整字节CAS和备份，UserConfig持有另一套临时文件/重读替换，不能为了统一删掉检查或附带启动。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderModel.cpp",
+          "line": 938,
+          "detail": "锁后重载并用append_create/update"
+        },
+        {
+          "file": "src/pipeline/L3_4-Git/L4_4_2-GitConfig.cpp",
+          "line": 61,
+          "detail": "领域校验后委托save_config_record"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_1-GatewayConfig.cpp",
+          "line": 203,
+          "detail": "exists/原字节CAS+独立备份+修订追加"
+        },
+        {
+          "file": "src/pipeline/L3_5-Preferences/L4_5_1-UserConfig.cpp",
+          "line": 36,
+          "detail": "临时写入flush后再次原字节检查，再替换"
+        }
+      ]
+    },
+    {
+      "id": "S20",
+      "verdict": "retain",
+      "reason": "初始化writer已共用，权限按事件分区、Git按设备/credential、Proxy按binding/placement生成的领域逻辑不可混为统一映射。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderModel.cpp",
+          "line": 24,
+          "detail": "锁内只写缺失文件，逐行补v3追加"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_1-Grants.cpp",
+          "line": 24,
+          "detail": "按execution_node_id分区保留事件行"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_1-GatewayConfig.cpp",
+          "line": 19,
+          "detail": "端口递增、绑定及placement过滤、随机placeholder"
+        },
+        {
+          "file": "src/pipeline/L3_4-Git/L4_4_2-GitConfig.cpp",
+          "line": 28,
+          "detail": "配置模板和code-host凭证派生"
+        }
+      ]
+    },
+    {
+      "id": "S21",
+      "verdict": "retain",
+      "reason": "认证随机数必须保持BCrypt。RandomId已委托；NewId含前缀/时钟/random_device属于非秘密记录命名，不强制统一输出格式。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerAuth.cpp",
+          "line": 375,
+          "detail": "BCryptGenRandom，限制长度，固定hex编码"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerAuth.cpp",
+          "line": 405,
+          "detail": "16字节委托"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp",
+          "line": 352,
+          "detail": "16字节委托且隐藏错误文本"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp",
+          "line": 49,
+          "detail": "前缀+tick+random_device，改变会影响可见ID风格"
+        }
+      ]
+    },
+    {
+      "id": "S22",
+      "verdict": "partial",
+      "reason": "4处借用std::string的清零析构可设计共同scope guard，必须不复制秘密、析构时不clear长度、不声称清除其它副本。Git ClearSecret另有clear行为，暂不替换。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L0-Pre/L0-Cli.cpp",
+          "line": 711,
+          "detail": "Windows SecureZeroMemory；upsert.secret是另一份单独清理"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerAuth.cpp",
+          "line": 508,
+          "detail": "Win安全清零，非Win std::fill"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerHttpUseCase.cpp",
+          "line": 403,
+          "detail": "同样借用credential.secret并清零"
+        },
+        {
+          "file": "src/pipeline/L3_4-Git/L4_4_2-GitConfig.cpp",
+          "line": 187,
+          "detail": "清零后还clear，且返回bool"
+        }
+      ]
+    },
+    {
+      "id": "S23",
+      "verdict": "retain",
+      "reason": "GUI已经委托公共复制/审计，剩余包装保留读取/授权和墓碑策略；只删薄包装收益小且可能影响调用者清晰度。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp",
+          "line": 300,
+          "detail": "已有AuditFileReveal委托"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp",
+          "line": 352,
+          "detail": "普通字段与秘密来源分开，秘密ReadDetailValue后独立清零"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp",
+          "line": 230,
+          "detail": "先派生显示，再原值，最后引用ID备选"
+        }
+      ]
+    },
+    {
+      "id": "S24",
+      "verdict": "partial",
+      "reason": "单备份轮转原语可共用；不同日志格式、锁与流控制不合并。Clean和SanitizeText阈值及危险字符策略不等价。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderAudit.cpp",
+          "line": 27,
+          "detail": "超过1MiB移为.1，错误不传播"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_2-Log.cpp",
+          "line": 104,
+          "detail": "同样移为.1，但额外检查exists的ec"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_2-Log.cpp",
+          "line": 131,
+          "detail": "调用前关闭流，之后重开；需要保留进程mutex"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-AuditView.cpp",
+          "line": 15,
+          "detail": "超160或危险字符整体redacted"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_2-Log.cpp",
+          "line": 54,
+          "detail": "替换控制字符、UTF8边界截断512"
+        }
+      ]
+    },
+    {
+      "id": "S25",
+      "verdict": "retain",
+      "reason": "Node和C++跨语言流式脱敏保留；可共用测试向量，不能互换具体输出。C++合并重叠覆盖区间，Node最长模式逐段替换，掩码也不同。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L1-Core/L1-StreamRedactor.cpp",
+          "line": 39,
+          "detail": "KMP累计命中区间，跨块保留，sink失败Abort"
+        },
+        {
+          "file": "src/pipeline/L1-Core/L1-StreamRedactor.cpp",
+          "line": 31,
+          "detail": "相邻覆盖合并为***"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-GatewayResponseRedactor.mjs",
+          "line": 6,
+          "detail": "按最长模式排序，Buffer，掩码[redacted]"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-Broker.cpp",
+          "line": 210,
+          "detail": "普通完整字符串替换，无流状态"
+        }
+      ]
+    }
+  ],
+  "reviewedPairs": [
+    {
+      "id": "P-071aef574bd2fe4a",
+      "verdict": "partial",
+      "reason": "同一LoadImageW资源加载操作，资源ID不同且LR_SHARED生命周期相同；可用模块内LoadIconResource(id,size)消除两行重复，但保留AppIcon/ProxyIcon命名入口，不优先新增公共层接口。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-AppIcon.cpp",
+          "line": 9,
+          "detail": "cred::ui::ProxyIcon：已读取函数体及所属调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-AppIcon.cpp",
+          "line": 13,
+          "detail": "cred::ui::AppIcon：已读取函数体及所属调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-55f63dd0599da539",
+      "verdict": "partial",
+      "reason": "两处均比较entry.key和before_revision，一处find历史快照、一处count检查唯一性；可复用同一局部predicate，不能删count或只find一次就宣称唯一。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-EditCommands.cpp",
+          "line": 68,
+          "detail": "cred::<lambda>：已读取函数体及所属调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-EditCommands.cpp",
+          "line": 70,
+          "detail": "cred::<lambda>：已读取函数体及所属调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-d052d70a59cbc85b",
+      "verdict": "retain",
+      "reason": "同一iscntrl谓词用于type_view selector及required_fields校验，两个外层错误与允许字符不同；保留局部一行谓词，不能合并整个validator。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderModel.cpp",
+          "line": 180,
+          "detail": "cred::<anonymous-namespace>::<lambda>：已读取函数体及所属调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderModel.cpp",
+          "line": 296,
+          "detail": "cred::<anonymous-namespace>::<lambda>：已读取函数体及所属调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-d84b59787146490b",
+      "verdict": "retain",
+      "reason": "两处均对HTTP方法toupper，一处载入白名单、一处构建请求；单行转换可复用但收益小，白名单校验与请求错误路径必须保留。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_1-ServiceApi.cpp",
+          "line": 476,
+          "detail": "cred::<lambda>：已读取函数体及所属调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_1-ServiceApi.cpp",
+          "line": 615,
+          "detail": "cred::<lambda>：已读取函数体及所属调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-204a1e038d729343",
+      "verdict": "retain",
+      "reason": "误报：iscntrl拒绝控制字符，isspace识别空白；例如空格是空白但非控制，NUL是控制但非空白，不能替换。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderModel.cpp",
+          "line": 296,
+          "detail": "cred::<anonymous-namespace>::<lambda>：已读取函数体及所属调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-JsonlReader.cpp",
+          "line": 19,
+          "detail": "cred::pipeline::<lambda>：已读取函数体及所属调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-240c60be54a3af8f",
+      "verdict": "retain",
+      "reason": "误报：tolower与toupper方向相反；HTTP方法大写不能替代主机/媒体类型小写。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L1-Core/L1-Text.h",
+          "line": 11,
+          "detail": "cred::<lambda>：已读取函数体及所属调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_1-ServiceApi.cpp",
+          "line": 615,
+          "detail": "cred::<lambda>：已读取函数体及所属调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-28d8d53989ef7b1f",
+      "verdict": "retain",
+      "reason": "同一isspace谓词处于裁边与整行空白跳过两个不同操作；基础一行保留，不能统一外层while删除与all_of跳行流程。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderModel.cpp",
+          "line": 39,
+          "detail": "cred::<anonymous-namespace>::<lambda>：已读取函数体及所属调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-JsonlReader.cpp",
+          "line": 19,
+          "detail": "cred::pipeline::<lambda>：已读取函数体及所属调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-31d3bba1f96feb32",
+      "verdict": "retain",
+      "reason": "误报：isspace与iscntrl字符分类不同，不能以结构相同合并。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderModel.cpp",
+          "line": 39,
+          "detail": "cred::<anonymous-namespace>::<lambda>：已读取函数体及所属调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderModel.cpp",
+          "line": 296,
+          "detail": "cred::<anonymous-namespace>::<lambda>：已读取函数体及所属调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-365aadfa3eeb25c9",
+      "verdict": "retain",
+      "reason": "误报：tolower与toupper方向相反。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L1-Core/L1-Text.h",
+          "line": 11,
+          "detail": "cred::<lambda>：已读取函数体及所属调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_1-ServiceApi.cpp",
+          "line": 476,
+          "detail": "cred::<lambda>：已读取函数体及所属调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-5129f5be07506869",
+      "verdict": "retain",
+      "reason": "误报：a.file排序维护文件稳定顺序，a.order排序维护契约动作/字段顺序；成员类型与排序语义不同。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderModel.cpp",
+          "line": 763,
+          "detail": "cred::<lambda>：已读取函数体及所属调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceContract.cpp",
+          "line": 63,
+          "detail": "cred::ui::<lambda>：已读取函数体及所属调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-68642d0b973bcba0",
+      "verdict": "retain",
+      "reason": "误报：iscntrl与isspace字符分类不同；JSONL空行判断不是字段名安全判断。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderModel.cpp",
+          "line": 180,
+          "detail": "cred::<anonymous-namespace>::<lambda>：已读取函数体及所属调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-JsonlReader.cpp",
+          "line": 19,
+          "detail": "cred::pipeline::<lambda>：已读取函数体及所属调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-dda6c0da8d28a240",
+      "verdict": "retain",
+      "reason": "误报：isspace与iscntrl字符分类不同。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderModel.cpp",
+          "line": 39,
+          "detail": "cred::<anonymous-namespace>::<lambda>：已读取函数体及所属调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderModel.cpp",
+          "line": 180,
+          "detail": "cred::<anonymous-namespace>::<lambda>：已读取函数体及所属调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-dff5429ce3e2a2c6",
+      "verdict": "retain",
+      "reason": "Result的右值operator*与value是刻意提供的两种API；均move出T，删除其中之一破坏调用接口，额外模板委托没有实质架构收益。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L1-Core/L1-Result.h",
+          "line": 43,
+          "detail": "cred::Result::operator*：已读取函数体及所属调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L1-Core/L1-Result.h",
+          "line": 61,
+          "detail": "cred::Result::value：已读取函数体及所属调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-c2ec6e47d8591735",
+      "verdict": "retain",
+      "reason": "WorkspaceFieldFor按字段key返回ContractField，WorkspaceActionFor按command返回ContractAction，错误码不同；可泛化find但仅一行并会模糊领域异常，保留两个具名入口。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceContract.cpp",
+          "line": 95,
+          "detail": "cred::ui::WorkspaceFieldFor：已读取函数体及所属调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-WorkspaceContract.cpp",
+          "line": 116,
+          "detail": "cred::ui::WorkspaceActionFor：已读取函数体及所属调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-fd11019ef6998013",
+      "verdict": "retain",
+      "reason": "Result const左值访问器同样保留API和值类别；不为一行取值新增共享模板。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L1-Core/L1-Result.h",
+          "line": 39,
+          "detail": "cred::Result::operator*：已读取函数体及所属调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L1-Core/L1-Result.h",
+          "line": 57,
+          "detail": "cred::Result::value：已读取函数体及所属调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-7f97509f7f6c9164",
+      "verdict": "retain",
+      "reason": "误报：返回类型HttpModelEvidence/HttpBindingDecision和固定安全错误文案不同，分别对应模型解析与授权上限，不应统一为无类型错误。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_1-HttpAccessPolicy.cpp",
+          "line": 22,
+          "detail": "cred::<anonymous-namespace>::Invalid：已读取函数体及所属调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_1-HttpAccessPolicy.cpp",
+          "line": 67,
+          "detail": "cred::<anonymous-namespace>::Denied：已读取函数体及所属调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-65facddd16cc4ec2",
+      "verdict": "retain",
+      "reason": "const与非const operator->分别返回const T*/T*，是必要重载而非待删复制。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L1-Core/L1-Result.h",
+          "line": 48,
+          "detail": "cred::Result::operator->：已读取函数体及所属调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L1-Core/L1-Result.h",
+          "line": 52,
+          "detail": "cred::Result::operator->：已读取函数体及所属调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-f4f8cf41103ff733",
+      "verdict": "retain",
+      "reason": "误报：audit_dir返回目录，log_path在该目录追加日志文件名；后一函数已复用前者，不是重复实现。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_2-AppContext.cpp",
+          "line": 17,
+          "detail": "cred::AppContext::audit_dir：已读取函数体及所属调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_2-AppContext.cpp",
+          "line": 22,
+          "detail": "cred::AppContext::log_path：已读取函数体及所属调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-9d9b22c4551f56b8",
+      "verdict": "retain",
+      "reason": "const&与可变& operator*保留const安全性；属于必要访问器重载。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L1-Core/L1-Result.h",
+          "line": 35,
+          "detail": "cred::Result::operator*：已读取函数体及所属调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L1-Core/L1-Result.h",
+          "line": 39,
+          "detail": "cred::Result::operator*：已读取函数体及所属调用上下文。"
+        }
+      ]
+    },
+    {
+      "id": "P-4e442c1dc517a6d7",
+      "verdict": "retain",
+      "reason": "x/y投影分别用横向/纵向原点与40/50设计尺度，虽然形状相同却不能代换；同一绘图局部两个lambda可读性更好。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L2-Common/L2_3-AppIcon.cpp",
+          "line": 26,
+          "detail": "cred::ui::<lambda>：已读取函数体及所属调用上下文。"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_3-AppIcon.cpp",
+          "line": 27,
+          "detail": "cred::ui::<lambda>：已读取函数体及所属调用上下文。"
+        }
+      ]
+    }
+  ],
+  "proposals": [
+    {
+      "id": "FR01",
+      "title": "严格JSON布尔值读取",
+      "verdict": "direct",
+      "status": "proposed-not-implemented",
+      "members": [
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.cpp",
+          "name": "cred::ui::<anonymous-namespace>::Flag",
+          "line": 19,
+          "symbolId": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.cpp:19:definition:975"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp",
+          "name": "cred::ui::<anonymous-namespace>::B",
+          "line": 43,
+          "symbolId": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp:43:definition:1777"
+        }
+      ],
+      "interface": "bool json_true(const nlohmann::json& object, const std::string& key); 非对象、缺字段、null及非bool返回false，仅bool true返回true。",
+      "owner": "src/pipeline/L2-Common/L2_1-FolderModel.h/.cpp，与现有json_string并列，不创建JSON工具框架。",
+      "migration": [
+        "先在L2实现并核对全部JSON类型。",
+        "将WorkspaceController的Flag调用及WorkspaceModule的B调用迁移，删除两份私有实现。",
+        "CanStart/CanClose/SuccessfulScript保留原状态与exit_code判据，逐个检查原调用点。"
+      ],
+      "preserve": [
+        "不把字符串true、整数1当作true。",
+        "保持只读，不抛类型转换异常。",
+        "不把状态机判定搬到JSON getter。"
+      ],
+      "tests": [
+        "合成对象true/false、缺失、null、数字、字符串、数组及非对象。",
+        "现有workspace_contract_tests --ai-workspace-module：未知/失败/账号和窗口双状态。"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "FR02",
+      "title": "删除state字符串读取重复实现",
+      "verdict": "direct",
+      "status": "proposed-not-implemented",
+      "members": [
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.cpp",
+          "name": "cred::ui::<anonymous-namespace>::State",
+          "line": 22,
+          "symbolId": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.cpp:22:definition:1137"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.cpp",
+          "name": "cred::ui::WorkspaceCanStart",
+          "line": 28,
+          "symbolId": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.cpp:28:definition:1372"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.cpp",
+          "name": "cred::ui::WorkspaceCanClose",
+          "line": 32,
+          "symbolId": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.cpp:32:definition:1577"
+        }
+      ],
+      "interface": "直接使用现有std::string json_string(const nlohmann::json&, const std::string&)，固定键\"state\"；无需新接口。",
+      "owner": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.cpp迁移至现有L2 getter。",
+      "migration": [
+        "将State(value)逐处改成cred::json_string(value,\"state\")。",
+        "删除私有State定义；核对Poll、CanStart、CanClose语义不变。"
+      ],
+      "preserve": [
+        "缺失/非对象/非字符串仍返回空串。",
+        "不使用field_raw进行数值字符串化。",
+        "状态白名单保持原样。"
+      ],
+      "tests": [
+        "现有json_string类型反例。",
+        "CanStart/CanClose在未知state、null和数字state时禁止动作。"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "FR03",
+      "title": "权限两窗UTC秒格式化",
+      "verdict": "direct",
+      "status": "proposed-not-implemented",
+      "members": [
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp",
+          "name": "cred::ui::<anonymous-namespace>::Time",
+          "line": 124,
+          "symbolId": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp:124:definition:6586"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionForms.cpp",
+          "name": "cred::ui::<anonymous-namespace>::Time",
+          "line": 114,
+          "symbolId": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionForms.cpp:114:definition:7255"
+        }
+      ],
+      "interface": "inline std::string permission_duration::FormatUtc(int64_t epoch); 先按原实现time_t转换、零初始化tm、gmtime_s和32字节strftime返回。",
+      "owner": "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDuration.h（已有共同依赖）；此阶段不扩展L1-Utc公共契约。",
+      "migration": [
+        "把两窗完全相同的格式化放入现有权限期限辅助头。",
+        "迁移两处issued_at/not_before/expires_at生成，删除Time。",
+        "后续若扩展FolderSupport::now_iso8601_utc，另核对平台分支、失败和缓冲语义，不纳入本次直接替换。"
+      ],
+      "preserve": [
+        "不把本地today_iso合并成UTC。",
+        "保留现有对gmtime_s失败的处理方式，不能借重构悄悄把失败改成异常或不同哨兵。",
+        "长期期限和绑定cap裁剪仍由Expiry处理。"
+      ],
+      "tests": [
+        "0、典型当前时间、闰日、跨年、2038之后、现有3000上限与原Time逐字对照。",
+        "现有权限UI/签发测试核对事件时间不变。"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "FR04",
+      "title": "存在且非重解析点平台查询",
+      "verdict": "direct",
+      "status": "proposed-not-implemented",
+      "members": [
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-IsolationSetup.cpp",
+          "name": "cred::ui::<anonymous-namespace>::PlainPath",
+          "line": 70,
+          "symbolId": "src/pipeline/L3_6-Isolation/L4_6_1-IsolationSetup.cpp:70:definition:4680"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp",
+          "name": "cred::ui::<anonymous-namespace>::Plain",
+          "line": 48,
+          "symbolId": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp:48:definition:2117"
+        }
+      ],
+      "interface": "bool path_exists_without_reparse(const std::filesystem::path& path); GetFileAttributesW失败false，存在且不含FILE_ATTRIBUTE_REPARSE_POINT为true。",
+      "owner": "src/pipeline/L2-Common/L2_2-Platform.h/.cpp。",
+      "migration": [
+        "新增单一平台查询，保持两个原函数的精确布尔规则。",
+        "迁移IsolationSetup文件/父目录/launcher检查及WorkspaceModule::ManifestValid调用。",
+        "删除两个私有实现；SshKey::is_reparse_point保留，不用取反替代。"
+      ],
+      "preserve": [
+        "检查失败按false，而is_reparse_point检查失败为false的既有语义不能混用。",
+        "不声明保证安全路径；不替代绝对路径、普通文件、父路径、等价目录、账号匹配校验。",
+        "不改变真实ACL。"
+      ],
+      "tests": [
+        "临时普通文件/目录true，缺失false。",
+        "用可注入属性查询测试INVALID_FILE_ATTRIBUTES和REPARSE位，不要求真实junction权限。",
+        "现有开发空间manifest及隔离预览反例。"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "FR05",
+      "title": "配置有界字节读取原语",
+      "verdict": "partial",
+      "status": "proposed-not-implemented",
+      "members": [
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_1-GatewayConfig.cpp",
+          "name": "cred::<anonymous-namespace>::Read",
+          "line": 52,
+          "symbolId": "src/pipeline/L3_3-Proxy/L4_3_1-GatewayConfig.cpp:52:definition:3279"
+        },
+        {
+          "file": "src/pipeline/L3_5-Preferences/L4_5_1-UserConfig.cpp",
+          "name": "cred::ui::<anonymous-namespace>::Read",
+          "line": 10,
+          "symbolId": "src/pipeline/L3_5-Preferences/L4_5_1-UserConfig.cpp:10:definition:437"
+        },
+        {
+          "file": "src/pipeline/L3_2-Permissions/L4_2_2-GrantWrite.cpp",
+          "name": "cred::<anonymous-namespace>::ReadRaw",
+          "line": 117,
+          "symbolId": "src/pipeline/L3_2-Permissions/L4_2_2-GrantWrite.cpp:117:definition:3946"
+        }
+      ],
+      "interface": "enum class FileReadStatus { ok, missing, stat_failed, not_regular, open_failed, too_large, read_failed }; struct FileBytes { FileReadStatus status; std::string bytes; }; FileBytes read_bounded_file(const std::filesystem::path&, size_t max_bytes); 循环每块限制剩余额度，最多读max_bytes+1以判超限。",
+      "owner": "src/pipeline/L2-Common/L2_1-FolderSupport.h/.cpp；上层分别映射领域错误。",
+      "migration": [
+        "先锁定旧reader的missing/空文件/权限/超限错误矩阵，确保新原语不吞read失败。",
+        "UserConfig保留绝对路径检查、缺失合法、kWorkspaceMaxBytes和错误代码映射，可先迁移。",
+        "Gateway读取增长超1MiB的处理是单独语义收紧：先记录反例并在独立变更中决定，不能声称无行为变化。",
+        "GrantWrite与CLI当前无上限；在契约未批准统一上限前仅保留为后续候选，不强制迁移。"
+      ],
+      "preserve": [
+        "原字节不去BOM不改换行；JSON/BOM由上层解析。",
+        "不存在与空文件必须区分。",
+        "原字节CAS仍由调用者在原锁内执行。",
+        "read失败不得变成成功的部分数据。"
+      ],
+      "tests": [
+        "0字节、恰好上限、上限+1、missing、目录、open失败、分块读取中增长/失败。",
+        "现有偏好CAS与Proxy配置快照冲突测试。"
+      ],
+      "dependencies": [
+        "先明确Gateway读中增长的契约变化；GrantWrite/CLI无上限不能直接替换。"
+      ]
+    },
+    {
+      "id": "FR06",
+      "title": "唯一行扫描复用已有模板",
+      "verdict": "partial",
+      "status": "proposed-not-implemented",
+      "members": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp",
+          "name": "cred::find_current_row",
+          "line": 587,
+          "symbolId": "src/pipeline/L2-Common/L2_1-FolderProjection.cpp:587:definition:31253"
+        },
+        {
+          "file": "src/pipeline/L3_1-Credentials/L4_1_2-EntityWrite.cpp",
+          "name": "cred::<anonymous-namespace>::FindUniqueCurrent",
+          "line": 35,
+          "symbolId": "src/pipeline/L3_1-Credentials/L4_1_2-EntityWrite.cpp:35:definition:1119"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_1-SnapshotQuery.cpp",
+          "name": "cred::find_unique_id",
+          "line": 18,
+          "symbolId": "src/pipeline/L2-Common/L2_1-SnapshotQuery.cpp:18:definition:924"
+        }
+      ],
+      "interface": "复用现有template<class Matches> const FolderRow* find_unique_row(const FolderFile*, bool& ambiguous, Matches)；外层公开签名保持不变。",
+      "owner": "src/pipeline/L2-Common/L2_1-SnapshotQuery.h为扫描原语；L2_1-FolderProjection.cpp显式包含该头。",
+      "migration": [
+        "find_current_row用field_raw(id)谓词调用find_unique_row，随后仍排除deleted。",
+        "保留find_current_row空id可匹配原行为；不能直接委托拒绝空id的find_unique_id。",
+        "FindUniqueCurrent已经复用，不再为已有复用重复计算节省；检查其它手写scan时按谓词与墓碑差异逐一替换。"
+      ],
+      "preserve": [
+        "重复扫描包括墓碑，不能先滤墓碑再判唯一。",
+        "row.key或id匹配仍只在EntityWrite。",
+        "返回指针借用原快照，不返回临时collect副本中的地址。",
+        "保留空id行为。"
+      ],
+      "tests": [
+        "现有cred_foundation_tests：null、missing、重复、墓碑。",
+        "补空id与deleted/live同id两行，核对ambiguous及返回指针原容器身份。"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "FR07",
+      "title": "单备份日志轮转原语",
+      "verdict": "partial",
+      "status": "proposed-not-implemented",
+      "members": [
+        {
+          "file": "src/pipeline/L2-Common/L2_1-FolderAudit.cpp",
+          "name": "cred::<anonymous-namespace>::RotateIfNeeded",
+          "line": 27,
+          "symbolId": "src/pipeline/L2-Common/L2_1-FolderAudit.cpp:27:definition:840"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_2-Log.cpp",
+          "name": "cred::<anonymous-namespace>::RotatePath",
+          "line": 104,
+          "symbolId": "src/pipeline/L2-Common/L2_2-Log.cpp:104:definition:3418"
+        },
+        {
+          "file": "src/pipeline/L2-Common/L2_2-Log.cpp",
+          "name": "cred::<anonymous-namespace>::MaybeRotateLocked",
+          "line": 131,
+          "symbolId": "src/pipeline/L2-Common/L2_2-Log.cpp:131:definition:4235"
+        }
+      ],
+      "interface": "void rotate_file_single_backup(const std::filesystem::path& path, std::uintmax_t max_bytes); 仅大小>max_bytes时尽力删除path+.1再rename，无流句柄或全局锁状态。",
+      "owner": "src/pipeline/L2-Common/L2_1-FolderSupport.h/.cpp；FolderAudit与Log均已依赖此模块。",
+      "migration": [
+        "将两处file_size/remove/rename共有步骤提到FolderSupport，仍使用error_code而非异常。",
+        "FolderAudit调用保持先轮转后append；Log::OpenLocked和MaybeRotateLocked保留关闭流/重开与g_mutex。",
+        "删除RotateIfNeeded/RotatePath重复体。"
+      ],
+      "preserve": [
+        "阈值等于1MiB不轮转，只在超过时。",
+        "只保留.1，不引入多代历史。",
+        "既有轮转错误仍不升级为业务失败。",
+        "不声明跨进程原子性，保持两处锁范围不同。"
+      ],
+      "tests": [
+        "临时文件小于/等于/大于阈值、已有.1覆盖、missing及无法rename的合成失败。",
+        "现有审计追加和诊断日志测试核对字段、通知及流继续可写。"
+      ],
+      "dependencies": []
+    },
+    {
+      "id": "FR08",
+      "title": "借用字符串的清零作用域",
+      "verdict": "partial",
+      "status": "proposed-not-implemented",
+      "members": [
+        {
+          "file": "src/pipeline/L0-Pre/L0-Cli.cpp",
+          "name": "<anonymous-namespace>::SecretZero::~SecretZero",
+          "line": 711,
+          "symbolId": "src/pipeline/L0-Pre/L0-Cli.cpp:711:definition:32999"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerCli.cpp",
+          "name": "cred::KeyClear::~KeyClear",
+          "line": 406,
+          "symbolId": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerCli.cpp:406:definition:16347"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerAuth.cpp",
+          "name": "cred::KeyZero::~KeyZero",
+          "line": 508,
+          "symbolId": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerAuth.cpp:508:definition:18445"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerHttpUseCase.cpp",
+          "name": "cred::SecretZero::~SecretZero",
+          "line": 403,
+          "symbolId": "src/pipeline/L3_3-Proxy/L4_3_2-BrokerHttpUseCase.cpp:403:definition:21620"
+        }
+      ],
+      "interface": "class StringWipeScope { public: explicit StringWipeScope(std::string&) noexcept; ~StringWipeScope() noexcept; StringWipeScope(const StringWipeScope&)=delete; StringWipeScope& operator=(const StringWipeScope&)=delete; }; 只存引用，析构清零当时size字节，不clear。",
+      "owner": "src/pipeline/L2-Common/L2_2-Platform.h/.cpp；实现Windows SecureZeroMemory，非Windows保持当前std::fill等效退化。",
+      "migration": [
+        "先核对四个调用所在target均已有Platform链接，禁止为复用强加UI链接。",
+        "用scope guard替代四个本地struct，构造点保持原位置，字符串所有者必须活得更久。",
+        "保留CLI upsert.secret的独立清理；Git ClearSecret同时clear，暂不迁移。",
+        "不扩大到无关Buffer/JSON副本，单独审阅异常路径的其它副本。"
+      ],
+      "preserve": [
+        "不复制秘密，不移动引用所有者；删除copy/move避免双重生命周期。",
+        "析构保持字符串size，不改变后续输出行为。",
+        "不承诺擦除临时副本、capacity或全部系统内存。",
+        "非Windows保留现有行为，不把本次重构当编译器抗优化安全提升证明。"
+      ],
+      "tests": [
+        "合成哨兵正常离开/异常展开/空串/作用域内重新赋值后，原字符串size不变且内容全零。",
+        "链接检查四个现有target，不构造真实认证请求。",
+        "现有Broker认证与HTTP用例错误退出路径。"
+      ],
+      "dependencies": [
+        "需要链接图确认和独立秘密副本审计，不能只按相同析构合并。"
+      ]
+    }
+  ],
+  "limitations": [
+    "本文件未修改任何产品代码，所有proposal均待实施。",
+    "组级判定是共同部分的判定，不等于组内全部函数可两两替换。",
+    "没有重跑编译和产品测试；tests字段是实施后必须运行的验证计划。",
+    "未执行真实账号、ACL、provider、安装、提交或推送。",
+    "全量粗筛分派184对，仅优先20对已逐对核对，剩余164对仍待审。"
+  ],
+  "pairReviewCoverage": {
+    "assigned": 184,
+    "reviewed": 20,
+    "pending": 164,
+    "selection": "父代理分派的第一批高结构相似候选；不是全量184对审结。"
+  },
+  "crossReviews": [
+    {
+      "proposal": "RT01",
+      "verdict": "partial",
+      "reason": "总体可复用，但当前设计签名缺少stdin重定向模式：Account三种Mode均RedirectStandardInput=true，ReferencePrepare未重定向而继承stdin。若通用helper对Reference也重定向/关闭EOF就不是等价替换。增加显式RedirectInput参数，或仅在调用者创建StartInfo后传入。保持原无超时等待、双管道异步排空、非零退出+ok=false仍可返回JSON、稳定错误前缀。写入闭包必须避免任何输出进入PowerShell成功流，秘密BSTR/byte[]继续原作用域finally清零。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_2-DesktopRuntime.ps1",
+          "line": 12,
+          "detail": "Account显式重定向stdin；20-26行Store写入后清零，随后关闭stdin。"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_2-DesktopRuntime.ps1",
+          "line": 37,
+          "detail": "ReferencePrepare只重定向stdout/stderr，不重定向stdin；两调用不能仅靠WriteInput=null区分。"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_2-DesktopRuntime.ps1",
+          "line": 43,
+          "detail": "无超时WaitForExit；非零exit且ok=true才抛failed，ok=false结构化领域拒绝保持返回。"
+        }
+      ]
+    },
+    {
+      "proposal": "RT02",
+      "verdict": "partial",
+      "reason": "同意以现有WIL资源owner替代手写Handle/CloseHandle，不能合并停止策略。必须先capture GetLastError再发生reset/自动析构，明确转移点，不把伪句柄或借用句柄接管。Gateway析构/20秒超时仍TerminateProcess；Workspace析构/45秒仅停止观察且运行中结果文件保留，Apply无超时。宿主确有vendor include且无core/ui链接，可保持独立编译。",
+      "evidence": [
+        {
+          "file": "src/vendor/wil/resource.h",
+          "line": 2689,
+          "detail": "unique_hfile为INVALID_HANDLE_VALUE无效值，unique_handle为NULL无效值，不能混用。"
+        },
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_3-GatewayController.cpp",
+          "line": 45,
+          "detail": "析构显式TerminateProcess，Poll超20秒同样终止并关闭观察句柄。"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.cpp",
+          "line": 37,
+          "detail": "析构有进程时只关闭句柄，不删未完成结果。Poll Apply无限等待，其余45秒停止观察但不杀进程。"
+        },
+        {
+          "file": "CMakeLists.txt",
+          "line": 139,
+          "detail": "CredWorkspaceHost已有src/vendor include，仅链接Windows系统库；WIL头无需引入core/ui链接。"
+        }
+      ]
+    },
+    {
+      "proposal": "RT03",
+      "verdict": "uncertain",
+      "reason": "显式环境块是独立并发行为改进，不能算成等价复用完成。赞成保持单独设计和测试，尤其不存在/空值、驱动器变量、用户令牌环境来源及敏感副本清零；目前不应与RT01/RT02打包宣称纯重构。",
+      "evidence": [
+        {
+          "file": "src/pipeline/L3_3-Proxy/L4_3_2-Broker.cpp",
+          "line": 225,
+          "detail": "现有SaveEnv/RestoreEnv暂改进程全局环境，改成显式子进程块会改变其他线程观察。"
+        },
+        {
+          "file": "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceHost.cpp",
+          "line": 212,
+          "detail": "StartWindow属于受管登录会话和单独环境来源，不能直接套Broker的环境继承假设。"
+        }
+      ]
+    }
+  ],
+  "reviewSnapshot": {
+    "docs/guide/function-index.json": "dc79a9cdf95e641bf048ed8bb137cbd49589053579e3dab660bf4d97db1a5be2",
+    "docs/guide/reuse-candidates.json": "42170ae0219039c0a4461526d944152d329087224b0c68ea200396541c03c71c"
+  }
+}

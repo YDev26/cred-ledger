@@ -1,0 +1,1484 @@
+{
+  "version": 2,
+  "inputs": {
+    "docs/guide/sources.json": "d3708fcd9c0740b53036f57f8aa85a814227fb4e79a2d015751b7dcd81fc6503",
+    "scripts/dev/generate-guide.mjs": "59466d6e33c24ceb6bb05ffbbf42814426e7eaae607e7dbc343ae38c1bc746ae",
+    "scripts/dev/guide-template.html": "1a3fc4e77f55ccdc2eb652a3c4f541fd46130764cc677f2fbb09c31bb880dc99",
+    "docs/guide/learning.md": "f5636f78be8c9a46e6959ef7d985bde56774fb81407c86fe4d18bb4392907172",
+    "docs/README.zh-CN.md": "016173b7124907c4f637f8c82a2814159fef15e54d721c21f617c01279504daf",
+    "docs/design/CRED-CONFIRMED-DESIGN.md": "64308bac540569be3ca6ec48146af0b79e337dcb3a582f41c106554e371339c9",
+    "docs/design/data/CRED-FOLDER-CONTRACT-DESIGN.md": "3a2377521cea0282da5142e47c4ff83f27415cb4c57a67ebf9e8194f50d3a1e8",
+    "src/INDEX_1.md": "5392d365c2015d64d788e3d03060d3b691446782877102756b5351d3fc591bae",
+    "docs/design/engineering/CRED-FUNCTION-REUSE-MAP.md": "0b6deb422792d7009caf1701be0216edd1198b7321b018b1a8b5748f6a49ee50",
+    "docs/design/engineering/CRED-FUNCTION-AUDIT.md": "3deb9551b45b768a4d3f8de2372f7f73ef8a4e11ea98cb551d0f6a1e526a5d55",
+    "docs/design/engineering/CRED-FUNCTION-SIMILARITY.md": "67afe1006e5bc01f7d8b47936b53d1b9133e1737c38c4b4fae0b7349dba703a9",
+    "docs/design/engineering/CRED-REUSE-REPLACEMENT-PLAN.md": "d119b209a414a33e2901e4a750b7f7c3108128bda4991f9b5d30cffe29e01633",
+    "docs/design/engineering/CRED-REUSE-EXECUTION-SPEC.md": "72fd1706808128c2cb2abddd9ff721cfb4ec2b5ec70d76d60ec7b1d7e1fcfbd8",
+    "docs/manuals/CRED-JSONL-CONTRACT-REFERENCE.md": "f8a988469df6c51ecc12ea3068b014973e96dbea8a35f15e1fbb943757c1767b",
+    "docs/design/engineering/CRED-DESIGN-REFERENCE-CATALOG.md": "6cd5a6af7dc7b44171f1ef25697e9fbe4d7b7d8a9e18bf59180576ff0d62bf61",
+    "docs/log/STATUS.md": "da2ea6e319eaef7d39320b3ca977df2ad38f439b85bd0fa4bf1794358278a00b",
+    "docs/manuals/CRED-JSONL-PERMISSIONS-DIRECTORY-1.md": "f53e64482396dcfd32fe7c4789da606f3a782feb276ca6bd0070426443f7ae74",
+    "docs/design/engineering/CRED-CONFIGURATION-OWNERSHIP.md": "39018e3bac6cc8f3da8c0fbeba9241eb498f1b9f099ee48a4fb97e7f9557b72e",
+    "docs/design/access/CRED-BROKER-v0.md": "42d03286e246646468717458f0c2cb2266326a2d7fa674a207b738e2399d9918",
+    "docs/design/access/CRED-BROKER-HTTP-RPC.md": "1a04b8c9a392c45d9ffdde0a094fce6e1eaedcf0d010585a8b8f6b5d20541c2e",
+    "docs/manuals/CRED-AI-INTEGRATION.md": "41351cd1ca12e0d595ade4b8da13439d305b4c2115d62307c569e678eb5ca81d",
+    "docs/manuals/CRED-JSONL-PROXY-GIT.md": "566a055729c69a960594d5670a090e46fb7626fe9a96e6cd0498da949c5ddcc1",
+    "docs/manuals/CRED-DEV-MANUAL.md": "7d702838e77703fae6db5883dce24805ffe21ef144e4009e010bae5426f9eca0",
+    "docs/design/ui/CRED-JSONL-WORKSPACE-DESIGN.md": "5d6aaeb47bad843a156acaecc7cdff7ecbe15c996d6638a36caf50d660002efc",
+    "docs/design/engineering/CRED-AI-DESKTOP-PROVISIONING.md": "90778e545bf9f80791768236a9365db57cae97cb1ac6b439cda2afb51be98d9f",
+    "docs/manuals/CRED-WINDOWS-DISTRIBUTION.md": "0f89990681800e0ea42dec9ce55eb422688eb6d6bde29ac2113b1d9ea505baac",
+    "docs/manuals/CRED-PROJECT-OVERVIEW.md": "7581891ed21f581a1dbd562b9ad04a15ea416c952633045eb4d386eb11c74e52",
+    "docs/manuals/CRED-USER-MANUAL.md": "f6621410cb42a5138b1c27105c797b564bb245139b2a222327451793dad63847",
+    "docs/manuals/CRED-USER-QUICKSTART.en.md": "2b1a6d509f25e8648e19347a1ee0dfab7e6281652bc6442838e44abfbe78a3d7",
+    "docs/manuals/CRED-ADMIN-MANUAL.md": "a144a7afc1a3b8d3265287bf56d1414a2bc70a0bbc4ab6f639b52758fcf04087"
+  },
+  "sourceFiles": {
+    "src/pipeline/L0-Pre/L0-AuthCli.cpp": "a833a2ac5c68c79ce1ea2a397c42eda1cdddac35cfd1a7ab69f7c4a214af3949",
+    "src/pipeline/L0-Pre/L0-AuthCli.h": "95ef3cc52ee8e24e9498247d4271028ad047d2c8dfc34dcdf2326153d12039f3",
+    "src/pipeline/L0-Pre/L0-Cli.cpp": "8548d232023dd52b8ed79a058940f0af9892fe19327dd0953d9c4c84bd7c7507",
+    "src/pipeline/L0-Pre/L0-Gui.cpp": "0592a917a0bca20d7e357fa5d04d437c4e56f2b50e4ab2d2abc01696ed5daaf6",
+    "src/pipeline/L1-Core/L1-Events.h": "04a31c34a38ef9498270bcc6876488d860d9e591fbc314bdc2188a88cfb6e253",
+    "src/pipeline/L1-Core/L1-GitTypes.h": "047cf6593ea832ae6e263979670b1c906d31bc8e1f387f45729d402bff9a7933",
+    "src/pipeline/L1-Core/L1-GrantEvaluation.cpp": "2362aff0b7000d2f956a17ab3b3191847a091e2dcc38e9b6f79a8aa8ac879022",
+    "src/pipeline/L1-Core/L1-GrantEvaluation.h": "673504aafa9e236c8343aabfc79234b386996a2aaf54dcc3f5eac02c2d0b6000",
+    "src/pipeline/L1-Core/L1-GrantTypes.h": "7169639202e1567d676fd829264b573850667abd5261126fcd9db410bcd713a5",
+    "src/pipeline/L1-Core/L1-GrantVocabulary.h": "68b4c37a5f0b0395a448cbd4112c4a84d903d82de31fe1733993b567cf05485d",
+    "src/pipeline/L1-Core/L1-HttpTransport.h": "20c0f9c166644aaed584e851cebe3e8b4f0489429c5ad8473c009843399beeb3",
+    "src/pipeline/L1-Core/L1-ModelPolicy.h": "267d4657e1b3250123a0ff6915db1ad2295a723fe27e056867974a8673f34f0d",
+    "src/pipeline/L1-Core/L1-ProxyState.cpp": "a32ab2fce24a1d80eaf92787b73a0e29154de12521312a340d6c05b74b000efd",
+    "src/pipeline/L1-Core/L1-ProxyState.h": "2d99afd34493012f96f233a02f76def6af56b17f9eaed5326c98fe09e040e3bb",
+    "src/pipeline/L1-Core/L1-Result.h": "7510d5a3c1e8244b3e422b89f3fe4bf0f1d30342e0c65d4dcce16b2371556824",
+    "src/pipeline/L1-Core/L1-StreamRedactor.cpp": "a98d2e658cb8446b94ea17abdbc272903049450160e56cdb642722c4cc3714f0",
+    "src/pipeline/L1-Core/L1-StreamRedactor.h": "fe1ccec4fc80e0e217cce448dfd271ae736b3ea548ff23fbea5d8eeed02837c6",
+    "src/pipeline/L1-Core/L1-Text.h": "a9bb91b1e4045843be3abf5ab50c60946207cb82e826db159acaaffaf159f647",
+    "src/pipeline/L1-Core/L1-Utc.cpp": "f024a7f5f91e3c02fb6a60183d94615a481f77e21d25a5015dd3386ccff573af",
+    "src/pipeline/L1-Core/L1-Utc.h": "0fb000f2a99810f7daacb7e06a853869ea81caa8e62731d467a461b7a8f0be0a",
+    "src/pipeline/L2-Common/L2_1-AuditView.cpp": "00e2ffb6f078286bfc8fc2edcc787e30f0c3ca1820599675d9a63a6c4b1eea84",
+    "src/pipeline/L2-Common/L2_1-AuditView.h": "409ff37262f465cee389351e259218f536854ea3640c48ce6ac50b2d9de635d2",
+    "src/pipeline/L2-Common/L2_1-EditCommands.cpp": "75c6dc954ca659b3a6d69f53dec92d7a4ca88cd4fc4bb791f6c583503baa5a99",
+    "src/pipeline/L2-Common/L2_1-EditCommands.h": "c7fa09e915eecac72d330aa2171cb8d69addf1d98150332ec8ce1679fa52917c",
+    "src/pipeline/L2-Common/L2_1-EditorDraft.cpp": "01f1605295196637154a805542f76001ebe8d1f09950899b5d534df2652bf4b0",
+    "src/pipeline/L2-Common/L2_1-EditorDraft.h": "5edff2a7960042910c2f0a45c7335baca9d45e53369375d41e44085dd6264e58",
+    "src/pipeline/L2-Common/L2_1-FolderAudit.cpp": "f03f2e05623e75efb1bba2aefa3ad4429df4c3496b0a38fa8e3f5080cccfcf82",
+    "src/pipeline/L2-Common/L2_1-FolderAudit.h": "d17b5d255167793dc6d25320b188dcafd405541e2d5a3231eeb48ce0618096da",
+    "src/pipeline/L2-Common/L2_1-FolderModel.cpp": "0ebccd55165bb1aed1421fc3f55295c6e867c41d1b702c193a1cabfd59f31012",
+    "src/pipeline/L2-Common/L2_1-FolderModel.h": "4929ededf627bb7fda5bf650af22129bfa37689e5ae9d019b7d4fb8737bbcc89",
+    "src/pipeline/L2-Common/L2_1-FolderProjection.cpp": "baa3dc56b15b72c38b1b0c477c632e8306dd391c63d4b975d1ca9bb68d1d09fe",
+    "src/pipeline/L2-Common/L2_1-FolderRepository.cpp": "850e79a4eac7a2e59eaf87be4432a4d51a3680c782bb1153a43f6589fd703f38",
+    "src/pipeline/L2-Common/L2_1-FolderRepository.h": "ba5bac82cfb6454dffd83a3781980539fe3213565481991fbf6734bc65e2c6e6",
+    "src/pipeline/L2-Common/L2_1-FolderSupport.cpp": "39043085c1fb3602a01c5ffe1c45b356c9934cbf5a64abc5dd34652719421637",
+    "src/pipeline/L2-Common/L2_1-FolderSupport.h": "eeae20614bb39de121cdbe29a5d28badcba26d8f8eb7058737c3376979765ec0",
+    "src/pipeline/L2-Common/L2_1-JsonlReader.cpp": "74289c057ba44470811df4e886c9df3dd9c4a5ad9eec24fefde2b77397af20ad",
+    "src/pipeline/L2-Common/L2_1-JsonlReader.h": "7b24bc52939f55850ba1772fd0296c3c6f412ba4dcdb61fb5f8f775cb904ad2a",
+    "src/pipeline/L2-Common/L2_1-NetworkView.cpp": "68091dd5b11003cc29b3c52ff0cd8a618c99a60ae806571e7d9a23c610aaa480",
+    "src/pipeline/L2-Common/L2_1-NetworkView.h": "c929de344cbb3a0dd3c992423217bcc100a8eefd36a872017cba9b42541c7c09",
+    "src/pipeline/L2-Common/L2_1-SnapshotQuery.cpp": "ab8d3f3a5ba527183c7953efb346979812861ddf7aef0067f75455696dc7237f",
+    "src/pipeline/L2-Common/L2_1-SnapshotQuery.h": "b8409426a00f7cd5d08d738bdcfdc619e90746bf2686418d2783944e95b9a17d",
+    "src/pipeline/L2-Common/L2_2-AppContext.cpp": "2f2ab61609e4be2940d60030b8fd79d6a02ae020cebaf4b3f49e2ea657e4c187",
+    "src/pipeline/L2-Common/L2_2-AppContext.h": "a0e5b450a19dfe5005374fca3a98d8c81561fd6be8bea563f0f02f41d61cb96f",
+    "src/pipeline/L2-Common/L2_2-ChildEnvironment.h": "b82fdf38e4e383693a3b7bef2a49da386010bcc77e4687390013a5ac91dd6816",
+    "src/pipeline/L2-Common/L2_2-CliSupport.cpp": "bd3a7e88ac7c7c98a0df65672a3f5817c81f2f4a47169c6c5bbe15184f11997a",
+    "src/pipeline/L2-Common/L2_2-CliSupport.h": "2bade1112fa72533d6f806a8eea15485b943612748b0596e93f63b1ee58b191f",
+    "src/pipeline/L2-Common/L2_2-Log.cpp": "e1b7097d5db38ebe85bb40dd21fa893b24f9cc62b80d5ac850b9fdba02f1ff33",
+    "src/pipeline/L2-Common/L2_2-Log.h": "e8d6cd6106361ca334b0e6101b23fb11afab9743f10be8803b913cc4fb3c023d",
+    "src/pipeline/L2-Common/L2_2-Platform.cpp": "9a8a4484e7a5ae6b00e313e7d67670da13d46ebd83a0db4105f59fb848dfe38a",
+    "src/pipeline/L2-Common/L2_2-Platform.h": "7fc47ec9b2ae630fda0cb38f421a98d27ca713f50297275fb2a0f1d44dd73a6c",
+    "src/pipeline/L2-Common/L2_2-SecretWipe.h": "9b52ebfb13017701d64d37cc31afac7482b5a49d36910d0977617147be1ab020",
+    "src/pipeline/L2-Common/L2_2-pch_core.h": "51a58123446e134d17a4fd7909075e76a2dee60174ac82c1e4a4c921e785ae2f",
+    "src/pipeline/L2-Common/L2_2-pch_ui.h": "4176e5c6c47471e8a6be80fb97236729f3307ccb8b79f6289cc490c8574e3bd5",
+    "src/pipeline/L2-Common/L2_3-AppActions.cpp": "658f4735d0bbcc9b77dd382d12212d6856dca316d50d1fc42c82f842c7012468",
+    "src/pipeline/L2-Common/L2_3-AppActions.h": "764eb685efac7c4caf9f18de8dca92220eeaf02a1ce1d35e745699403543c3ed",
+    "src/pipeline/L2-Common/L2_3-AppCommands.h": "7486e8c13da477932142dcbe5ffb4f7e1321f67d2d07e0a45d1e77e3285aea1a",
+    "src/pipeline/L2-Common/L2_3-AppIcon.cpp": "f6fece5b9d5aed667b975404e24932b46616e94da536b42dcfdfcfe8ea2e7415",
+    "src/pipeline/L2-Common/L2_3-AppIcon.h": "0c382536749fea6a6e4e22c7370e7a7fe15d2f83fd344ae1750a827db1d64351",
+    "src/pipeline/L2-Common/L2_3-AuditDialog.cpp": "ef280787d062bf72920cefaf1249f21eb0f265c3b9131d0d52df7c8ac6dabb9b",
+    "src/pipeline/L2-Common/L2_3-AuditDialog.h": "536e5ce2ad46d45f048305284ebaf4dd93c2738cec37b8906a74cf3665eaab6c",
+    "src/pipeline/L2-Common/L2_3-FieldDialog.cpp": "0b59133073aed33e5732d5c431e95ac21ee8ce437ba3116b71296585d175827f",
+    "src/pipeline/L2-Common/L2_3-FieldDialog.h": "463781a3e5d24f55657198e807ae710bcf02110bd25348ea2f49e0476b3980b9",
+    "src/pipeline/L2-Common/L2_3-FolderDialogs.h": "b08cd3e5162adc018c1be0569fde95096d4e4ee09743d22104879c58286cf277",
+    "src/pipeline/L2-Common/L2_3-FolderPicker.cpp": "634751b6b8805070237e6e6c97e498e3c425f0f1a0281f74706ec01eac70a675",
+    "src/pipeline/L2-Common/L2_3-FolderPicker.h": "f5faf895e519b6568f81221d215eba5154be87dd283aa19c924e15bef1b96250",
+    "src/pipeline/L2-Common/L2_3-UiControls.cpp": "65b8b541f56147768554d34b19fe8b59e6c419aa8ecc21b0be1d30e2c54ec470",
+    "src/pipeline/L2-Common/L2_3-UiControls.h": "541a6f922cb515ee45a141883643551804626733b46d384189e0af705c4a10f0",
+    "src/pipeline/L2-Common/L2_3-UiDialogSupport.h": "aa96c12292624be965cade126d8e4df2cae56deb1f7cdadae4ae2e6b4e733206",
+    "src/pipeline/L2-Common/L2_3-UiDpi.cpp": "c99c1338a70df5b14418974341b56328ff773b25995d7178477289cea4d25326",
+    "src/pipeline/L2-Common/L2_3-UiFilePicker.cpp": "df55fef83dffd07ca52712aa8df91811532c78fee1724073a404b9c891f1c28d",
+    "src/pipeline/L2-Common/L2_3-UiFilePicker.h": "e83caa67c2ea7aa4592c5c01c3e46bc5c0a5e5e83a0f78038df630e9f51cbc88",
+    "src/pipeline/L2-Common/L2_3-UiLayers.h": "33e9342a195566576b87652c2f07a3eeba467fa13a4820f984aa48a8b14618d1",
+    "src/pipeline/L2-Common/L2_3-UiLocale.cpp": "387303588c9a263883a9d917318f99c2b4f37a1f39d3673f9c4645b04333e6d0",
+    "src/pipeline/L2-Common/L2_3-UiLocale.h": "5724364da5d757e02a56a1f74138f0bbfe788e393e77568268c25d05128841c7",
+    "src/pipeline/L2-Common/L2_3-UiModal.cpp": "2d2193e535922b55e985ef68d950552c63a4f5189c8e0376da258c7e8015aeef",
+    "src/pipeline/L2-Common/L2_3-UiModal.h": "5ab37eb8b139ddf3906b6f84d5d5cdf3da6a9fb8cc4a4275bdc92444b6959b3f",
+    "src/pipeline/L2-Common/L2_3-UiReadTask.h": "586aba5bfb0a6cafb0fe01d01338335a0aa705aa0cce1e3ac309e1b2e319211d",
+    "src/pipeline/L2-Common/L2_3-UiTheme.cpp": "f622137400a5a829f43fcad981a18c34367169dc81e66c6349048f9109deb5ac",
+    "src/pipeline/L2-Common/L2_3-UiTheme.h": "9ffba09a8e85c72cdfc459106dcce73cf3c991749f89f9aaaa96ffd3ab4c5600",
+    "src/pipeline/L2-Common/L2_3-UserPreferences.h": "601c88b32324005e87f951b293bd8be7f7c808959c5b3ccef39f053a17d9ba31",
+    "src/pipeline/L2-Common/L2_3-WorkspaceAdapter.h": "f214ccb89c2f0683065840dcd90b8fdd51b00620f203e43f81440262ab227e7a",
+    "src/pipeline/L2-Common/L2_3-WorkspaceContract.cpp": "d03b5ab68c174d1b5c259dc09fa710631b9fe87de9b13fa56bdd87ec3b2174b2",
+    "src/pipeline/L2-Common/L2_3-WorkspaceContract.h": "e0fe40cb6a360d1ff525e58fcb4083a76cf1108bf03bfecebfbc34927c7b6f4d",
+    "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp": "4d25269e80b2bf6295d4efe53d5dcc1faaf28d4d7fb8f89c66bc0b5aa7b17a0e",
+    "src/pipeline/L2-Common/L2_3-WorkspaceFields.h": "5b131a7e06d4741c48c1ab0b7459b462d028b183c6ba366f7cb27a9f9c0f9178",
+    "src/pipeline/L2-Common/L2_3-WorkspaceSession.h": "de344d85b386240e8aac6d8445179e149c311004aa849637fbe299479f0c0a26",
+    "src/pipeline/L2-Common/L2_3-WorkspaceUi.cpp": "918f769966d2fe4f4e92fb8c9fab45dca60361fe9e49f5c77749a1f8dd8cc7f7",
+    "src/pipeline/L2-Common/L2_3-WorkspaceUi.h": "c5bfaa14b950426482b0a02090bcefac2d29d19d43adb7971d648441b3c5aa83",
+    "src/pipeline/L2-Common/assets/CredLedger.rc": "75028849f60420f744c81c5f53cd1b113e4da38141e497e850284f67d56b3e53",
+    "src/pipeline/L2-Common/assets/resource.h": "2fae7f8609b49923144b6f36e46fcb6deb8e01c7e0e7a612abf309bdf5957999",
+    "src/pipeline/L3_1-Credentials/L4_1_1-AuthResolver.cpp": "5adb980e190adbc01b518d7d2919bdc7dbba20b9484c4136ea17e0cbf0e2bd0b",
+    "src/pipeline/L3_1-Credentials/L4_1_1-AuthResolver.h": "0a079da813a9dc623f48614a0ac4228cf868679022443ea05a4c03145b5284f8",
+    "src/pipeline/L3_1-Credentials/L4_1_1-FolderValidation.cpp": "c5f22fad0e3b06f30fb37cf20bade680954400fb0ce53a24273bd23a948a66d4",
+    "src/pipeline/L3_1-Credentials/L4_1_1-FolderValidation.h": "a4d424d99e6f5ff486dc8a8b0cef36be0c27127c22d7b017683b603fffd19cd6",
+    "src/pipeline/L3_1-Credentials/L4_1_2-EntityWrite.cpp": "6fa8a63bf65c8ce11a7a975d8180f176afbaad0fc1d15972ad333dcc284d5ac0",
+    "src/pipeline/L3_1-Credentials/L4_1_2-EntityWrite.h": "c64d2e475f39c9e7f96eeadb44d2870ec77caabfface86eaccd6f69b48f4163c",
+    "src/pipeline/L3_1-Credentials/L4_1_3-FolderCommands.h": "e7de18c1ddcc2c9895b9e51d97cb8562861b1a74217331ba54f7c2c2c2316efa",
+    "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp": "620e0330349ef9fc884d0fb7f8f9ef661c5d28624914a6b91bc5170e21c115eb",
+    "src/pipeline/L3_1-Credentials/L4_1_3-FolderLayout.cpp": "fcf51dda032fb2615a268d8c094247ea7a7b9ea5a1ac4fedd042e5ea49682c6e",
+    "src/pipeline/L3_1-Credentials/L4_1_3-FolderLayout.h": "1be70c304f504f8add52881b7a435dbfe4f3fddb57e8f004cae02481e6c0b937",
+    "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp": "0e954fabd9e8e8fac2fa4426be88d271e782cac5db87b2a1b50a4f3cb1d65e34",
+    "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.h": "2ebbe9f91e52d8f6f8eaf1901d4c2182745904d5df48ce1375e261c9159f62c4",
+    "src/pipeline/L3_1-Credentials/L4_1_3-FolderViewLayout.cpp": "e7b82d9858455dc37f03ffc48c1c929ef7d5057ff8655bece99f31781a1baacf",
+    "src/pipeline/L3_1-Credentials/L4_1_3-FolderViewState.h": "ae6eaaf77978da695c04caf5ee22b874cfaae058aafc78c7c7719c0bc9489895",
+    "src/pipeline/L3_1-Credentials/L4_1_3-HistoryDialog.cpp": "2a5de9027716057856fc73e48ff19bdefa19efd6e751427df0d8f1aca4088e20",
+    "src/pipeline/L3_1-Credentials/L4_1_3-NetworkDialog.cpp": "486ea550e0e902a67a3bd80f5d15af6327bbe76f8a7eaf64666695e747dbf6f2",
+    "src/pipeline/L3_1-Credentials/L4_1_3-RawDialog.cpp": "836f76fc86b50b93fc415d50e2619c13a1abdbeb32b260c518897459b7ca3309",
+    "src/pipeline/L3_1-Credentials/L4_1_3-RecordDialog.cpp": "3dd43c36633786b84d1005dfc6c39d2033a80c97a59463211cca3919056c6cb2",
+    "src/pipeline/L3_2-Permissions/L4_2_1-AiBindings.cpp": "b57beb650543e86746b32174d738ee14b6ed7d34e28416b0476b59efac9ed300",
+    "src/pipeline/L3_2-Permissions/L4_2_1-AiBindings.h": "dadba917b69c148193d0571aa27ef6983a9b34b271e0b27994eccf17d829ff0b",
+    "src/pipeline/L3_2-Permissions/L4_2_1-Grants.cpp": "8f130a3bbccbe9ea63c790ce2f245d10530a6d629f37c2508eacb05da5fd8f35",
+    "src/pipeline/L3_2-Permissions/L4_2_1-Grants.h": "1a02f4c7dce38a4a3dafaf5b0952536b7bb1057c046030dca7cb3189d6568839",
+    "src/pipeline/L3_2-Permissions/L4_2_1-Placements.cpp": "efb4c528e542de87d409083a30652e697b059dcfe89a891ab0e3518fa2750f25",
+    "src/pipeline/L3_2-Permissions/L4_2_1-Placements.h": "0d75eed366c26e0ae20fc54efd049e15be504a86b0a6bd1bc46568d7d1d6584f",
+    "src/pipeline/L3_2-Permissions/L4_2_1-RouteReadiness.cpp": "84c74343a468b05a8a5936a191f1ac3d78b46461c3318689a024c2b842c2f65a",
+    "src/pipeline/L3_2-Permissions/L4_2_1-RouteReadiness.h": "60aa5e569da65bd0cba66d84bdf9add4036a39b04d697e7b696f8bf407c74ba1",
+    "src/pipeline/L3_2-Permissions/L4_2_2-GrantUseCase.cpp": "68e42391b5fb8ae26fb18382575352c0a6a9f7690cf852d71e26e31725a590cf",
+    "src/pipeline/L3_2-Permissions/L4_2_2-GrantUseCase.h": "559c940c769e6e6fffbf8655244f2ebb87f28e66eb3f1e408a34e307002d2529",
+    "src/pipeline/L3_2-Permissions/L4_2_2-GrantWrite.cpp": "ed86cccd423e65d8b8372b94d08d990a3bad1b582a042aa7f0705bfbdcf05887",
+    "src/pipeline/L3_2-Permissions/L4_2_2-GrantWrite.h": "7b4736cba62a033d9b190252bc588e65a95f1d753d798ed79bdd596848af07ff",
+    "src/pipeline/L3_2-Permissions/L4_2_2-HumanGrant.cpp": "a6c236898fb8bcd37ad08688969e15b2177884911bee865ca55d4b5893d0d9e6",
+    "src/pipeline/L3_2-Permissions/L4_2_2-HumanGrant.h": "9c70da160118d9c0ec20168b0096139e1de97a68a797779b92636e7f3a6fca03",
+    "src/pipeline/L3_2-Permissions/L4_2_3-AiHttpDialog.cpp": "f5dba386c3145998b1c644c139def61c7b0a0769be625837017fb358b7ba92f5",
+    "src/pipeline/L3_2-Permissions/L4_2_3-GrantScopeDialog.cpp": "8a8804c6c7b7f564ef73b60ac75df196eb1ac131e5c8d6cc2bc93a0ca09121b5",
+    "src/pipeline/L3_2-Permissions/L4_2_3-GrantScopeDialog.h": "218c349f5fd2bc0de3952e3a8548b38a6159aace0ccb14d9719124a4a1e954d3",
+    "src/pipeline/L3_2-Permissions/L4_2_3-IssuanceNavigation.cpp": "0827165e4eb3bf7158ef8bc2ba935a91110072601cffed7cbe52b2a945045606",
+    "src/pipeline/L3_2-Permissions/L4_2_3-IssuanceNavigation.h": "48f032b2228aba3fcbfeba1a7cee227510bc4939fd4b6ab94354f340d168f093",
+    "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp": "4bc47f2b90b15bec8391e445b55604ebf1c28f2b6dab2368b344aa0a82742cb9",
+    "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.h": "ee5cb449b29071decfb25eea689d5b44717f994d9fac19d03f02914917135d5b",
+    "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDuration.h": "67f9c4d91ebc79fae7c410ece76bf3c2cb2c7bd3329700eabba9d4136da93519",
+    "src/pipeline/L3_2-Permissions/L4_2_3-PermissionForms.cpp": "d1b9aa93cbefb8bcd37f1cfaef1c8d724b33d60bb479cc4da871407ba736fd82",
+    "src/pipeline/L3_2-Permissions/L4_2_3-PermissionForms.h": "5fb5fb544d51a828c005905cf9193398f049a623a6020e4c24a999ccb083888a",
+    "src/pipeline/L3_2-Permissions/L4_2_3-PermissionHelp.cpp": "f5c6ab7d08cfd8305032d075e145bee62ae6b027831b26244db661465667bbb3",
+    "src/pipeline/L3_2-Permissions/L4_2_3-PermissionHelp.h": "ccd78ad7d6cab1535b06f94de52136fb64460ba4b64f9a3deab8fda077a85774",
+    "src/pipeline/L3_2-Permissions/L4_2_3-PermissionProjection.cpp": "f639dc612635b98bd51dd94b94acc544be5f1aabcdd18659873f23a24b7b51eb",
+    "src/pipeline/L3_2-Permissions/L4_2_3-PermissionProjection.h": "043e33bbc23264434a1e79deb838da93ea9b860fb27b997ac4526179dd24b463",
+    "src/pipeline/L3_2-Permissions/L4_2_3-RouteRequirementDialog.cpp": "2a5312f60ec6926ae6ad5dfb9de888f08aeb4382da28bd06d8577779e512c5d1",
+    "src/pipeline/L3_2-Permissions/L4_2_3-RouteRequirementDialog.h": "50d81706858f59af60c6a9f603694ba5a2506bb33712183e97a33ce021049647",
+    "src/pipeline/L3_3-Proxy/L4_3_1-GatewayConfig.cpp": "b0564e01cc1e603eb04df622137a890077b258949d0de6974754d64a1f3cc0fe",
+    "src/pipeline/L3_3-Proxy/L4_3_1-GatewayConfig.h": "c5428d2b81ad85a6d9195ffd60673a55c6b6ad7a049992b7efa59b2e6657e87a",
+    "src/pipeline/L3_3-Proxy/L4_3_1-HttpAccessPolicy.cpp": "b7bba65d4b82a52407a04444045f6e045d05e871dc57401c2f5a9c955243446e",
+    "src/pipeline/L3_3-Proxy/L4_3_1-HttpAccessPolicy.h": "19ced89b636ae9901bbef709867715e958f4e9355ad2feb06817eae815b05f50",
+    "src/pipeline/L3_3-Proxy/L4_3_1-HttpTransportPolicy.h": "e4f343196e1d96c774baf935641e73145237f9c1e409382e9a1c2d9a5c2524c2",
+    "src/pipeline/L3_3-Proxy/L4_3_1-ServiceApi.cpp": "e964eb2dcf62201713ee938ddbd9b1fba2455ac6aa50a11b7906d841edf927ae",
+    "src/pipeline/L3_3-Proxy/L4_3_1-ServiceApi.h": "81e4acb458bedd582ace8201ff29e0321f79550abbf0e796a54cc35af2c48828",
+    "src/pipeline/L3_3-Proxy/L4_3_2-Broker.cpp": "ba322f93200df0e36105e0d19e4cd35d1262d9dad5c11f156df885cd3b902a98",
+    "src/pipeline/L3_3-Proxy/L4_3_2-Broker.h": "2da7eab6d70c4a5726840f9d104bda78b9830b50c28e47a97fd89abb8ba3f8ac",
+    "src/pipeline/L3_3-Proxy/L4_3_2-BrokerAuth.cpp": "1071e2432eb2ecc5ceb506700ada5939a3176ff3c9ea7dd70907f72e4137fd45",
+    "src/pipeline/L3_3-Proxy/L4_3_2-BrokerAuth.h": "7815663c7e5d70a3379dae643e598044048a2ac79242586c5794f9cfa026d1cd",
+    "src/pipeline/L3_3-Proxy/L4_3_2-BrokerCli.cpp": "b088e7082583fedf6fa6eaec24843a2da20d5c187791de385d9dcc0e475719a8",
+    "src/pipeline/L3_3-Proxy/L4_3_2-BrokerCli.h": "12307c88d24cc5dbfa3491a78ed06bb3421790c7e499ce9a5dd1af1d008ab372",
+    "src/pipeline/L3_3-Proxy/L4_3_2-BrokerHttpUseCase.cpp": "843185c589c29e73b4dd47bc61f4a54d2f935a6610d4f2f07ed5cd7deefd6903",
+    "src/pipeline/L3_3-Proxy/L4_3_2-BrokerHttpUseCase.h": "65da6e1f90a66c0d1234eda8778860b8944b3f82a231bf4773c1efea9cb00d74",
+    "src/pipeline/L3_3-Proxy/L4_3_2-BrokerProtocol.h": "7fd7bc4ce76de1a4fadfcc5419ad52ac55e5b20d5bde9e164f68d3881cd449bb",
+    "src/pipeline/L3_3-Proxy/L4_3_2-BrokerStream.h": "05f071be4e356a78c5d1ab0d11694d5a45a4277d8dd42897cf0c2d6dc52c263b",
+    "src/pipeline/L3_3-Proxy/L4_3_2-Gateway.mjs": "2b5cf16dc40bc23a9744598a48e4bec0a7926c4a7bc235a44b0f6334df2a2740",
+    "src/pipeline/L3_3-Proxy/L4_3_2-GatewayAuthorization.mjs": "5d2646ddb61c74f190d8a6a1938392034c857d0cab39a20e18a9e0e50da2db8f",
+    "src/pipeline/L3_3-Proxy/L4_3_2-GatewayConfig.mjs": "8dc908eeba33f5666dd952dbbec8dee67cc9731fad6cc4f750d266c17061da8c",
+    "src/pipeline/L3_3-Proxy/L4_3_2-GatewayModelPolicy.mjs": "35e9a92253dc829092de50b399ed62a93e6d1e843f882573dbedba43150eb9b7",
+    "src/pipeline/L3_3-Proxy/L4_3_2-GatewayPreparation.mjs": "b8a78df4e97754ab6f616ec6a5dc48d8b3a779219079f69b19941eea5896512f",
+    "src/pipeline/L3_3-Proxy/L4_3_2-GatewayReferences.mjs": "44eb40d44fa192c77ac78c575b7c012df0e868dde8fbe63fda9e1096cba34dde",
+    "src/pipeline/L3_3-Proxy/L4_3_2-GatewayRequest.mjs": "854a70380c93bcf4b734f3eec30481a38378db9ac07ca7905afa5aa261e6abb2",
+    "src/pipeline/L3_3-Proxy/L4_3_2-GatewayResponse.mjs": "a5254407c32982697b3fce5ff7e899d52b38838decba3a720b7217a7e6e5d2f3",
+    "src/pipeline/L3_3-Proxy/L4_3_2-GatewayResponseRedactor.mjs": "ee5326fdfd38bf19bbfcb81a3cce233b977c455d5f89e2da4f0d2da13e7930e6",
+    "src/pipeline/L3_3-Proxy/L4_3_2-GatewaySnapshot.mjs": "023d812cc79cc6a465ff4bee2d674d3de796c7933428bbcf5f1967dd55e50206",
+    "src/pipeline/L3_3-Proxy/L4_3_2-GatewayTransport.mjs": "b5b056f01c986c361c31c4439b927c862fbffd9f88bd1ada8046d4dca156c942",
+    "src/pipeline/L3_3-Proxy/L4_3_2-WinHttpTransport.cpp": "356b754ad7be3f1572484672125e54bce0e38b52d5793146df38fdfd2e03b259",
+    "src/pipeline/L3_3-Proxy/L4_3_2-WinHttpTransport.h": "ceec313715c97c77e96438739dc1348f7b2454488c54202fdf5dd6f7446d025a",
+    "src/pipeline/L3_3-Proxy/L4_3_3-GatewayController.cpp": "80ddc6fe695cef8650dad42ab8ec7c3bdd505e2ea3a81e4ff427aac51b2fdf34",
+    "src/pipeline/L3_3-Proxy/L4_3_3-GatewayController.h": "05249fdc1a713b18343070ac6d83049ddad15d5ff42202093c8ac7744dcdce1e",
+    "src/pipeline/L3_3-Proxy/L4_3_3-GatewayProcess.ps1": "035ab9bf98492f6e1ad032783148b1d53c4fc5b19b8648d5f299d29211319d3f",
+    "src/pipeline/L3_3-Proxy/L4_3_3-ProxyRuntime.cpp": "0bbcbac9fc581d1f3bacbc7ee119731d665508c15263142f97ab1629e694efd5",
+    "src/pipeline/L3_3-Proxy/L4_3_3-ProxyRuntime.h": "be74d172584f5228f9206c8a0ec60bd0e5f05aa5ac5e2baffda8a35f18c79fe2",
+    "src/pipeline/L3_3-Proxy/L4_3_4-AiAccessTray.cpp": "53ba3499faf8afa9065e6c7ca29cd3543c0c6d6696a3608048987dbbaa01e5ef",
+    "src/pipeline/L3_3-Proxy/L4_3_4-AiAccessTray.h": "49ee5613f14b36337edd36578929b609e7e607829b4655e563d8b8f52afd3b93",
+    "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.cpp": "b225bab3ef7e8fe2c3dc5717b061fb848bb08a616c01e4d332855ee828cc4a3f",
+    "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.h": "e48b74bb3de3aff9ee0f520f9b113db138a599920ba6f2e270a5fd5e6422916d",
+    "src/pipeline/L3_3-Proxy/L4_3_4-GatewayEditor.cpp": "8b1dcfd23a4c46c01f10c49b19794414aa3f3b0eee85d70321c9443fd8e3d3ff",
+    "src/pipeline/L3_3-Proxy/L4_3_4-GatewayEditor.h": "b8bd8fb06e2f946796e659787150e8a27eeb9bd6796fa79a06d1820843e69887",
+    "src/pipeline/L3_3-Proxy/L4_3_4-ProxyProjection.cpp": "3f80ba0e08ae79101944c2b00499be562d199459c595c2532fffc35fd3cb0158",
+    "src/pipeline/L3_3-Proxy/L4_3_4-ProxyProjection.h": "b08fc88dcec5de17fdf95cd33681aa85a82de63da63fe19e1d797c346843f9ef",
+    "src/pipeline/L3_3-Proxy/L4_3_4-ServiceApiDialog.cpp": "e530c3cb72ac74a46e78e706fdc51d6fa217cfba5c092b88d3d0bac5050e6cf5",
+    "src/pipeline/L3_4-Git/L4_4_1-GitUseCase.cpp": "85d09758a4c04a319a4f2a14ff4226514fa30d102589f58a03331f4324714aeb",
+    "src/pipeline/L3_4-Git/L4_4_1-GitUseCase.h": "30c6065e609502bf819b8d5e7b9580c16edaf6901144eff8eb1addc18fdac0ec",
+    "src/pipeline/L3_4-Git/L4_4_1-HostPolicy.cpp": "95b966695c409f30cbf8ffe1c565734330cb7c2fcaa2a66cff179af3c0cfda75",
+    "src/pipeline/L3_4-Git/L4_4_1-HostPolicy.h": "d836d49a8967ade9d5a0af1020a959f756748cd06c4921edd296e494bbdaf22b",
+    "src/pipeline/L3_4-Git/L4_4_2-GitConfig.cpp": "abe6ac2f039b8f7c5a3ed9f824e461d963dddc7c5146256f44cdd89c00776d44",
+    "src/pipeline/L3_4-Git/L4_4_2-GitConfig.h": "25c3395a084feb8650111ae702af237b7d103e3a542634f45c10d68052fccf4f",
+    "src/pipeline/L3_4-Git/L4_4_2-GitCredential.cpp": "4f17b6884ea4fd7d75a2a5d510e50b153b46430bebc642b2e65b6518ddfe1ab6",
+    "src/pipeline/L3_4-Git/L4_4_2-GitCredential.h": "d083fa0087b5482398fb62f5d9c31d26a9abade74f6a7bfd475cf940cfe4eb5e",
+    "src/pipeline/L3_4-Git/L4_4_2-SshKey.cpp": "7c05205dc33b4297e5726223318514bc34ddfde8dc1bd05a1e7fd2cb9e2d74d0",
+    "src/pipeline/L3_4-Git/L4_4_2-SshKey.h": "7d2aadab36895cbf7a41d6e0ecc5f6aeb431d79180123d750e9c8cccdb3b57fd",
+    "src/pipeline/L3_4-Git/L4_4_3-GitHelperUi.cpp": "8e865a5d3127582bd55c1caa9e400dcf90b0963324840fc7cfe8b090c040f124",
+    "src/pipeline/L3_4-Git/L4_4_3-GitHelperUi.h": "a2a8a0625204a98394b2ebbcbb9daca8e055bdf61877c8817b7dd1d27b151c18",
+    "src/pipeline/L3_4-Git/L4_4_3-GitProjection.cpp": "0411f344c20c02da25e709a8e48f17e5233abd4cd84c4f1c2fa2701b79aaa43e",
+    "src/pipeline/L3_4-Git/L4_4_3-GitProjection.h": "7aa0bc21ceb71d36b59f95f0f38e847f53d9196648a357394fe974a1c6518a6f",
+    "src/pipeline/L3_5-Preferences/L4_5_1-UserConfig.cpp": "56c26de4129f4d74d0c6d416224f2b31869a40562016554542657140aa1d9441",
+    "src/pipeline/L3_5-Preferences/L4_5_1-UserConfig.h": "b2391ec012762bc4a7df22171a90d95eb7eafe79df18434273d548d4cfd38c83",
+    "src/pipeline/L3_5-Preferences/L4_5_2-UserSettingsPage.cpp": "3adfc1a897d35e2e5c68355e562c3de745912fbab4f752177ba841e25d76d688",
+    "src/pipeline/L3_5-Preferences/L4_5_2-UserSettingsPage.h": "214ff3d74bccf30bf5476457fdd43688c3c82aca527d84d2c25adfa64eb55578",
+    "src/pipeline/L3_6-Isolation/L4_6_1-DesktopAccount.cpp": "9d8307bbb97a7b1d997dddb8b4b31e65eaa723ee816c954551db9c714348e987",
+    "src/pipeline/L3_6-Isolation/L4_6_1-DesktopAccount.h": "4e75ad1ae05eeebc0e1a3eb1a9f2a69f7f86ae592055c60c30fc2ff9fab5924e",
+    "src/pipeline/L3_6-Isolation/L4_6_1-IsolationSetup.cpp": "6664d6f2fe9e2767c3dde8a91265ff96728bd6a44001cb8c8403ece0e046b110",
+    "src/pipeline/L3_6-Isolation/L4_6_1-IsolationSetup.h": "2fdf8e19733324e0cc35616d353c1f6321bd96a0cacd87327d79b78ad04a77fe",
+    "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.cpp": "83bea67771ffe70307f8b4b0df00fc913bb389a028a215d21cbf341537110474",
+    "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.h": "32c560a5967bc168fdb1245c4a2e6095751f4e30f7ffdad97c5aa6ee6b845685",
+    "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp": "0ac67e2cc381a9a9dfb80d7c18f34b7683d31c9f0a41f7b25a2bd6a6d2d85abf",
+    "src/pipeline/L3_6-Isolation/L4_6_2-DesktopRuntime.ps1": "0b4f342f2c3b4891159bb4459b7f02938762327c8c17a72412b42a2f4eb470d8",
+    "src/pipeline/L3_6-Isolation/L4_6_2-IsolationApply.ps1": "a6ffb7aa95ea33f5b6c5d696ecafc4a0cddbf8b5c61d8714a1e72070ed165d23",
+    "src/pipeline/L3_6-Isolation/L4_6_3-IsolatedClient.ps1": "22898623657cb7a0cf7e3a51093d4c6b8efc974326ab90474ba7905e6350dc94",
+    "src/pipeline/L3_6-Isolation/L4_6_3-ManagedWorkspace.ps1": "638e24d49a8e0d739d9ad0f24e9be2c23e7d06ebfe7d4f13e55d7e2053bdccb2",
+    "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceHost.cpp": "5b298ff6b88854efb015c97deddc9a1f1f13795b8b753b14584d34e3d13d3593",
+    "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceRuntime.ps1": "dac2ea77ae7faaa3f83858ebbbe30098b6d438166297cf6da2f43ffa4e7a13f3",
+    "src/pipeline/L5-Workspace/L5-AppWindow.cpp": "47150f3027bf241b645348610960c05204a98345ecf83f32b7d2a6155b651803",
+    "src/pipeline/L5-Workspace/L5-AppWindow.h": "518650e6af94d441ddfe1b8c6e9c774c027fef26f45db296ab737afcca309996",
+    "src/pipeline/L5-Workspace/L5-InitializationGuide.cpp": "3071d4f31ad206dcd28e0d031b6146056c165d7d6120019a482a0bbeb30b9e5a",
+    "src/pipeline/L5-Workspace/L5-InitializationGuide.h": "c788f1960886a061bc745e8a9b1ed879d79f854d52214d131c6cfdcc4ed0e1d4",
+    "src/pipeline/L5-Workspace/L5-WelcomeUi.cpp": "c5497aad7fc5be372ac195e62cd0b0f9f225580d8cf951f503f17856da748b21",
+    "src/pipeline/L5-Workspace/L5-WelcomeUi.h": "abdf865cda721a4c6b41b8011bba3a9ef27e464a339168f3b44f5b0bdd9da5d2",
+    "src/pipeline/L5-Workspace/L5-WorkspaceSeed.cpp": "f430f133de23d5f23e2fe906711f31e310a0f055287fe8faff7fe72544db63a1",
+    "src/pipeline/L5-Workspace/L5-WorkspaceSeed.h": "b371bfad2c7b582a7084d0b15e1de77e8242f8e045c018e6e56eba7151e93b90"
+  },
+  "statistics": {
+    "files": 221,
+    "lines": 31047,
+    "dataLines": 954
+  },
+  "productData": {
+    "src/pipeline/L2-Common/assets/ai_workspace.jsonl": "3d088015a515f992d164aa77a6f730919ae4fd2a520a38c6cd6ba93e6709ed75",
+    "src/pipeline/L2-Common/assets/credential_management.jsonl": "385067053ab1709593d1004748f7cf39b84c25692776430b47a8fa0382bdeadc",
+    "src/pipeline/L2-Common/assets/credential_proxy.jsonl": "41946f4347f7eca827607c329d0f90a47e8143af3ce0ad95ff0312c65227f351",
+    "src/pipeline/L2-Common/assets/credential_proxy/folder-contract.jsonl": "f8349ad71757bdb576f1cd02c50eea8699d0844084be1ce3e9b0eb3e11d582e5",
+    "src/pipeline/L2-Common/assets/credential_proxy/proxy.jsonl": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "src/pipeline/L2-Common/assets/git_assistant.jsonl": "226f2dc410b7d6816954aa8abf09c7e97e3ce3121ac70a952454c639755c0ec3",
+    "src/pipeline/L2-Common/assets/git_assistant/folder-contract.jsonl": "3d249b0b1eeb8da635797c75174f7c3193745c0030d503e99741d17bc01830c3",
+    "src/pipeline/L2-Common/assets/git_assistant/helpers.jsonl": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+    "src/pipeline/L2-Common/assets/git_templates.jsonl": "ada67078cbf9652d446a84ec5de349006c59fc5e960101dad1b815f1a38c5fe4",
+    "src/pipeline/L2-Common/assets/permissions_management/definition.jsonl": "2b50aaecb0e7307a5219e1e3b031be2bbfaffd82cd0961ce14a74a441f92306f",
+    "src/pipeline/L2-Common/assets/permissions_management/folder-contract.jsonl": "56a18830780b6ec1927726edccdbec78fb3cd2fbb0b71a374adb9323930d55b9",
+    "src/pipeline/L2-Common/assets/setup-guide.jsonl": "c6de2592bae8f0a7aafc5c536961d442fc9a62985f33657ac4da90e502392b66",
+    "src/pipeline/L2-Common/assets/ui_text.jsonl": "49a74665e4a77dd661816d980a21592e01fbde77a2ab7c5d72f1c4cb4abd1cf9",
+    "src/pipeline/L2-Common/assets/user_config.jsonl": "9b867f28d28f255aa90b73bffeee102f5c8256b1109f3c212c884bae28591cc8",
+    "src/pipeline/L2-Common/assets/user_settings.jsonl": "217ea4d3fd130d4b9f08d429ea3e98796baca6351b9d1d989d19e4ba7398c3a4",
+    "src/pipeline/L2-Common/assets/workspace.jsonl": "a3db887fffdf8605dcd1b3c2a4140e8e0c433d8f841fbdb6939243d7dd6cecf7"
+  },
+  "reviewFiles": {
+    "src/pipeline/L0-Pre/L0-AuthCli.cpp": {
+      "sha256": "a833a2ac5c68c79ce1ea2a397c42eda1cdddac35cfd1a7ab69f7c4a214af3949",
+      "hashMode": "normalized-text",
+      "lines": 160
+    },
+    "src/pipeline/L0-Pre/L0-AuthCli.h": {
+      "sha256": "95ef3cc52ee8e24e9498247d4271028ad047d2c8dfc34dcdf2326153d12039f3",
+      "hashMode": "normalized-text",
+      "lines": 39
+    },
+    "src/pipeline/L0-Pre/L0-Cli.cpp": {
+      "sha256": "8548d232023dd52b8ed79a058940f0af9892fe19327dd0953d9c4c84bd7c7507",
+      "hashMode": "normalized-text",
+      "lines": 1083
+    },
+    "src/pipeline/L0-Pre/L0-Gui.cpp": {
+      "sha256": "0592a917a0bca20d7e357fa5d04d437c4e56f2b50e4ab2d2abc01696ed5daaf6",
+      "hashMode": "normalized-text",
+      "lines": 73
+    },
+    "src/pipeline/L1-Core/L1-Events.h": {
+      "sha256": "04a31c34a38ef9498270bcc6876488d860d9e591fbc314bdc2188a88cfb6e253",
+      "hashMode": "normalized-text",
+      "lines": 62
+    },
+    "src/pipeline/L1-Core/L1-GitTypes.h": {
+      "sha256": "047cf6593ea832ae6e263979670b1c906d31bc8e1f387f45729d402bff9a7933",
+      "hashMode": "normalized-text",
+      "lines": 21
+    },
+    "src/pipeline/L1-Core/L1-GrantEvaluation.cpp": {
+      "sha256": "2362aff0b7000d2f956a17ab3b3191847a091e2dcc38e9b6f79a8aa8ac879022",
+      "hashMode": "normalized-text",
+      "lines": 342
+    },
+    "src/pipeline/L1-Core/L1-GrantEvaluation.h": {
+      "sha256": "673504aafa9e236c8343aabfc79234b386996a2aaf54dcc3f5eac02c2d0b6000",
+      "hashMode": "normalized-text",
+      "lines": 17
+    },
+    "src/pipeline/L1-Core/L1-GrantTypes.h": {
+      "sha256": "7169639202e1567d676fd829264b573850667abd5261126fcd9db410bcd713a5",
+      "hashMode": "normalized-text",
+      "lines": 146
+    },
+    "src/pipeline/L1-Core/L1-GrantVocabulary.h": {
+      "sha256": "68b4c37a5f0b0395a448cbd4112c4a84d903d82de31fe1733993b567cf05485d",
+      "hashMode": "normalized-text",
+      "lines": 16
+    },
+    "src/pipeline/L1-Core/L1-HttpTransport.h": {
+      "sha256": "20c0f9c166644aaed584e851cebe3e8b4f0489429c5ad8473c009843399beeb3",
+      "hashMode": "normalized-text",
+      "lines": 60
+    },
+    "src/pipeline/L1-Core/L1-ModelPolicy.h": {
+      "sha256": "267d4657e1b3250123a0ff6915db1ad2295a723fe27e056867974a8673f34f0d",
+      "hashMode": "normalized-text",
+      "lines": 17
+    },
+    "src/pipeline/L1-Core/L1-ProxyState.cpp": {
+      "sha256": "a32ab2fce24a1d80eaf92787b73a0e29154de12521312a340d6c05b74b000efd",
+      "hashMode": "normalized-text",
+      "lines": 54
+    },
+    "src/pipeline/L1-Core/L1-ProxyState.h": {
+      "sha256": "2d99afd34493012f96f233a02f76def6af56b17f9eaed5326c98fe09e040e3bb",
+      "hashMode": "normalized-text",
+      "lines": 28
+    },
+    "src/pipeline/L1-Core/L1-Result.h": {
+      "sha256": "7510d5a3c1e8244b3e422b89f3fe4bf0f1d30342e0c65d4dcce16b2371556824",
+      "hashMode": "normalized-text",
+      "lines": 92
+    },
+    "src/pipeline/L1-Core/L1-StreamRedactor.cpp": {
+      "sha256": "a98d2e658cb8446b94ea17abdbc272903049450160e56cdb642722c4cc3714f0",
+      "hashMode": "normalized-text",
+      "lines": 66
+    },
+    "src/pipeline/L1-Core/L1-StreamRedactor.h": {
+      "sha256": "fe1ccec4fc80e0e217cce448dfd271ae736b3ea548ff23fbea5d8eeed02837c6",
+      "hashMode": "normalized-text",
+      "lines": 38
+    },
+    "src/pipeline/L1-Core/L1-Text.h": {
+      "sha256": "a9bb91b1e4045843be3abf5ab50c60946207cb82e826db159acaaffaf159f647",
+      "hashMode": "normalized-text",
+      "lines": 35
+    },
+    "src/pipeline/L1-Core/L1-Utc.cpp": {
+      "sha256": "f024a7f5f91e3c02fb6a60183d94615a481f77e21d25a5015dd3386ccff573af",
+      "hashMode": "normalized-text",
+      "lines": 63
+    },
+    "src/pipeline/L1-Core/L1-Utc.h": {
+      "sha256": "0fb000f2a99810f7daacb7e06a853869ea81caa8e62731d467a461b7a8f0be0a",
+      "hashMode": "normalized-text",
+      "lines": 12
+    },
+    "src/pipeline/L2-Common/L2_1-AuditView.cpp": {
+      "sha256": "00e2ffb6f078286bfc8fc2edcc787e30f0c3ca1820599675d9a63a6c4b1eea84",
+      "hashMode": "normalized-text",
+      "lines": 177
+    },
+    "src/pipeline/L2-Common/L2_1-AuditView.h": {
+      "sha256": "409ff37262f465cee389351e259218f536854ea3640c48ce6ac50b2d9de635d2",
+      "hashMode": "normalized-text",
+      "lines": 42
+    },
+    "src/pipeline/L2-Common/L2_1-EditCommands.cpp": {
+      "sha256": "75c6dc954ca659b3a6d69f53dec92d7a4ca88cd4fc4bb791f6c583503baa5a99",
+      "hashMode": "normalized-text",
+      "lines": 93
+    },
+    "src/pipeline/L2-Common/L2_1-EditCommands.h": {
+      "sha256": "c7fa09e915eecac72d330aa2171cb8d69addf1d98150332ec8ce1679fa52917c",
+      "hashMode": "normalized-text",
+      "lines": 33
+    },
+    "src/pipeline/L2-Common/L2_1-EditorDraft.cpp": {
+      "sha256": "01f1605295196637154a805542f76001ebe8d1f09950899b5d534df2652bf4b0",
+      "hashMode": "normalized-text",
+      "lines": 51
+    },
+    "src/pipeline/L2-Common/L2_1-EditorDraft.h": {
+      "sha256": "5edff2a7960042910c2f0a45c7335baca9d45e53369375d41e44085dd6264e58",
+      "hashMode": "normalized-text",
+      "lines": 41
+    },
+    "src/pipeline/L2-Common/L2_1-FolderAudit.cpp": {
+      "sha256": "f03f2e05623e75efb1bba2aefa3ad4429df4c3496b0a38fa8e3f5080cccfcf82",
+      "hashMode": "normalized-text",
+      "lines": 69
+    },
+    "src/pipeline/L2-Common/L2_1-FolderAudit.h": {
+      "sha256": "d17b5d255167793dc6d25320b188dcafd405541e2d5a3231eeb48ce0618096da",
+      "hashMode": "normalized-text",
+      "lines": 44
+    },
+    "src/pipeline/L2-Common/L2_1-FolderModel.cpp": {
+      "sha256": "0ebccd55165bb1aed1421fc3f55295c6e867c41d1b702c193a1cabfd59f31012",
+      "hashMode": "normalized-text",
+      "lines": 1107
+    },
+    "src/pipeline/L2-Common/L2_1-FolderModel.h": {
+      "sha256": "4929ededf627bb7fda5bf650af22129bfa37689e5ae9d019b7d4fb8737bbcc89",
+      "hashMode": "normalized-text",
+      "lines": 266
+    },
+    "src/pipeline/L2-Common/L2_1-FolderProjection.cpp": {
+      "sha256": "baa3dc56b15b72c38b1b0c477c632e8306dd391c63d4b975d1ca9bb68d1d09fe",
+      "hashMode": "normalized-text",
+      "lines": 642
+    },
+    "src/pipeline/L2-Common/L2_1-FolderRepository.cpp": {
+      "sha256": "850e79a4eac7a2e59eaf87be4432a4d51a3680c782bb1153a43f6589fd703f38",
+      "hashMode": "normalized-text",
+      "lines": 28
+    },
+    "src/pipeline/L2-Common/L2_1-FolderRepository.h": {
+      "sha256": "ba5bac82cfb6454dffd83a3781980539fe3213565481991fbf6734bc65e2c6e6",
+      "hashMode": "normalized-text",
+      "lines": 26
+    },
+    "src/pipeline/L2-Common/L2_1-FolderSupport.cpp": {
+      "sha256": "39043085c1fb3602a01c5ffe1c45b356c9934cbf5a64abc5dd34652719421637",
+      "hashMode": "normalized-text",
+      "lines": 186
+    },
+    "src/pipeline/L2-Common/L2_1-FolderSupport.h": {
+      "sha256": "eeae20614bb39de121cdbe29a5d28badcba26d8f8eb7058737c3376979765ec0",
+      "hashMode": "normalized-text",
+      "lines": 43
+    },
+    "src/pipeline/L2-Common/L2_1-JsonlReader.cpp": {
+      "sha256": "74289c057ba44470811df4e886c9df3dd9c4a5ad9eec24fefde2b77397af20ad",
+      "hashMode": "normalized-text",
+      "lines": 26
+    },
+    "src/pipeline/L2-Common/L2_1-JsonlReader.h": {
+      "sha256": "7b24bc52939f55850ba1772fd0296c3c6f412ba4dcdb61fb5f8f775cb904ad2a",
+      "hashMode": "normalized-text",
+      "lines": 30
+    },
+    "src/pipeline/L2-Common/L2_1-NetworkView.cpp": {
+      "sha256": "68091dd5b11003cc29b3c52ff0cd8a618c99a60ae806571e7d9a23c610aaa480",
+      "hashMode": "normalized-text",
+      "lines": 355
+    },
+    "src/pipeline/L2-Common/L2_1-NetworkView.h": {
+      "sha256": "c929de344cbb3a0dd3c992423217bcc100a8eefd36a872017cba9b42541c7c09",
+      "hashMode": "normalized-text",
+      "lines": 72
+    },
+    "src/pipeline/L2-Common/L2_1-SnapshotQuery.cpp": {
+      "sha256": "ab8d3f3a5ba527183c7953efb346979812861ddf7aef0067f75455696dc7237f",
+      "hashMode": "normalized-text",
+      "lines": 60
+    },
+    "src/pipeline/L2-Common/L2_1-SnapshotQuery.h": {
+      "sha256": "b8409426a00f7cd5d08d738bdcfdc619e90746bf2686418d2783944e95b9a17d",
+      "hashMode": "normalized-text",
+      "lines": 36
+    },
+    "src/pipeline/L2-Common/L2_2-AppContext.cpp": {
+      "sha256": "2f2ab61609e4be2940d60030b8fd79d6a02ae020cebaf4b3f49e2ea657e4c187",
+      "hashMode": "normalized-text",
+      "lines": 27
+    },
+    "src/pipeline/L2-Common/L2_2-AppContext.h": {
+      "sha256": "a0e5b450a19dfe5005374fca3a98d8c81561fd6be8bea563f0f02f41d61cb96f",
+      "hashMode": "normalized-text",
+      "lines": 26
+    },
+    "src/pipeline/L2-Common/L2_2-ChildEnvironment.h": {
+      "sha256": "b82fdf38e4e383693a3b7bef2a49da386010bcc77e4687390013a5ac91dd6816",
+      "hashMode": "normalized-text",
+      "lines": 49
+    },
+    "src/pipeline/L2-Common/L2_2-CliSupport.cpp": {
+      "sha256": "bd3a7e88ac7c7c98a0df65672a3f5817c81f2f4a47169c6c5bbe15184f11997a",
+      "hashMode": "normalized-text",
+      "lines": 55
+    },
+    "src/pipeline/L2-Common/L2_2-CliSupport.h": {
+      "sha256": "2bade1112fa72533d6f806a8eea15485b943612748b0596e93f63b1ee58b191f",
+      "hashMode": "normalized-text",
+      "lines": 42
+    },
+    "src/pipeline/L2-Common/L2_2-Log.cpp": {
+      "sha256": "e1b7097d5db38ebe85bb40dd21fa893b24f9cc62b80d5ac850b9fdba02f1ff33",
+      "hashMode": "normalized-text",
+      "lines": 258
+    },
+    "src/pipeline/L2-Common/L2_2-Log.h": {
+      "sha256": "e8d6cd6106361ca334b0e6101b23fb11afab9743f10be8803b913cc4fb3c023d",
+      "hashMode": "normalized-text",
+      "lines": 60
+    },
+    "src/pipeline/L2-Common/L2_2-Platform.cpp": {
+      "sha256": "9a8a4484e7a5ae6b00e313e7d67670da13d46ebd83a0db4105f59fb848dfe38a",
+      "hashMode": "normalized-text",
+      "lines": 304
+    },
+    "src/pipeline/L2-Common/L2_2-Platform.h": {
+      "sha256": "7fc47ec9b2ae630fda0cb38f421a98d27ca713f50297275fb2a0f1d44dd73a6c",
+      "hashMode": "normalized-text",
+      "lines": 68
+    },
+    "src/pipeline/L2-Common/L2_2-SecretWipe.h": {
+      "sha256": "9b52ebfb13017701d64d37cc31afac7482b5a49d36910d0977617147be1ab020",
+      "hashMode": "normalized-text",
+      "lines": 16
+    },
+    "src/pipeline/L2-Common/L2_2-pch_core.h": {
+      "sha256": "51a58123446e134d17a4fd7909075e76a2dee60174ac82c1e4a4c921e785ae2f",
+      "hashMode": "normalized-text",
+      "lines": 59
+    },
+    "src/pipeline/L2-Common/L2_2-pch_ui.h": {
+      "sha256": "4176e5c6c47471e8a6be80fb97236729f3307ccb8b79f6289cc490c8574e3bd5",
+      "hashMode": "normalized-text",
+      "lines": 60
+    },
+    "src/pipeline/L2-Common/L2_3-AppActions.cpp": {
+      "sha256": "658f4735d0bbcc9b77dd382d12212d6856dca316d50d1fc42c82f842c7012468",
+      "hashMode": "normalized-text",
+      "lines": 51
+    },
+    "src/pipeline/L2-Common/L2_3-AppActions.h": {
+      "sha256": "764eb685efac7c4caf9f18de8dca92220eeaf02a1ce1d35e745699403543c3ed",
+      "hashMode": "normalized-text",
+      "lines": 20
+    },
+    "src/pipeline/L2-Common/L2_3-AppCommands.h": {
+      "sha256": "7486e8c13da477932142dcbe5ffb4f7e1321f67d2d07e0a45d1e77e3285aea1a",
+      "hashMode": "normalized-text",
+      "lines": 14
+    },
+    "src/pipeline/L2-Common/L2_3-AppIcon.cpp": {
+      "sha256": "f6fece5b9d5aed667b975404e24932b46616e94da536b42dcfdfcfe8ea2e7415",
+      "hashMode": "normalized-text",
+      "lines": 36
+    },
+    "src/pipeline/L2-Common/L2_3-AppIcon.h": {
+      "sha256": "0c382536749fea6a6e4e22c7370e7a7fe15d2f83fd344ae1750a827db1d64351",
+      "hashMode": "normalized-text",
+      "lines": 13
+    },
+    "src/pipeline/L2-Common/L2_3-AuditDialog.cpp": {
+      "sha256": "ef280787d062bf72920cefaf1249f21eb0f265c3b9131d0d52df7c8ac6dabb9b",
+      "hashMode": "normalized-text",
+      "lines": 142
+    },
+    "src/pipeline/L2-Common/L2_3-AuditDialog.h": {
+      "sha256": "536e5ce2ad46d45f048305284ebaf4dd93c2738cec37b8906a74cf3665eaab6c",
+      "hashMode": "normalized-text",
+      "lines": 9
+    },
+    "src/pipeline/L2-Common/L2_3-FieldDialog.cpp": {
+      "sha256": "0b59133073aed33e5732d5c431e95ac21ee8ce437ba3116b71296585d175827f",
+      "hashMode": "normalized-text",
+      "lines": 728
+    },
+    "src/pipeline/L2-Common/L2_3-FieldDialog.h": {
+      "sha256": "463781a3e5d24f55657198e807ae710bcf02110bd25348ea2f49e0476b3980b9",
+      "hashMode": "normalized-text",
+      "lines": 29
+    },
+    "src/pipeline/L2-Common/L2_3-FolderDialogs.h": {
+      "sha256": "b08cd3e5162adc018c1be0569fde95096d4e4ee09743d22104879c58286cf277",
+      "hashMode": "normalized-text",
+      "lines": 44
+    },
+    "src/pipeline/L2-Common/L2_3-FolderPicker.cpp": {
+      "sha256": "634751b6b8805070237e6e6c97e498e3c425f0f1a0281f74706ec01eac70a675",
+      "hashMode": "normalized-text",
+      "lines": 89
+    },
+    "src/pipeline/L2-Common/L2_3-FolderPicker.h": {
+      "sha256": "f5faf895e519b6568f81221d215eba5154be87dd283aa19c924e15bef1b96250",
+      "hashMode": "normalized-text",
+      "lines": 17
+    },
+    "src/pipeline/L2-Common/L2_3-UiControls.cpp": {
+      "sha256": "65b8b541f56147768554d34b19fe8b59e6c419aa8ecc21b0be1d30e2c54ec470",
+      "hashMode": "normalized-text",
+      "lines": 329
+    },
+    "src/pipeline/L2-Common/L2_3-UiControls.h": {
+      "sha256": "541a6f922cb515ee45a141883643551804626733b46d384189e0af705c4a10f0",
+      "hashMode": "normalized-text",
+      "lines": 72
+    },
+    "src/pipeline/L2-Common/L2_3-UiDialogSupport.h": {
+      "sha256": "aa96c12292624be965cade126d8e4df2cae56deb1f7cdadae4ae2e6b4e733206",
+      "hashMode": "normalized-text",
+      "lines": 34
+    },
+    "src/pipeline/L2-Common/L2_3-UiDpi.cpp": {
+      "sha256": "c99c1338a70df5b14418974341b56328ff773b25995d7178477289cea4d25326",
+      "hashMode": "normalized-text",
+      "lines": 130
+    },
+    "src/pipeline/L2-Common/L2_3-UiFilePicker.cpp": {
+      "sha256": "df55fef83dffd07ca52712aa8df91811532c78fee1724073a404b9c891f1c28d",
+      "hashMode": "normalized-text",
+      "lines": 49
+    },
+    "src/pipeline/L2-Common/L2_3-UiFilePicker.h": {
+      "sha256": "e83caa67c2ea7aa4592c5c01c3e46bc5c0a5e5e83a0f78038df630e9f51cbc88",
+      "hashMode": "normalized-text",
+      "lines": 10
+    },
+    "src/pipeline/L2-Common/L2_3-UiLayers.h": {
+      "sha256": "33e9342a195566576b87652c2f07a3eeba467fa13a4820f984aa48a8b14618d1",
+      "hashMode": "normalized-text",
+      "lines": 57
+    },
+    "src/pipeline/L2-Common/L2_3-UiLocale.cpp": {
+      "sha256": "387303588c9a263883a9d917318f99c2b4f37a1f39d3673f9c4645b04333e6d0",
+      "hashMode": "normalized-text",
+      "lines": 53
+    },
+    "src/pipeline/L2-Common/L2_3-UiLocale.h": {
+      "sha256": "5724364da5d757e02a56a1f74138f0bbfe788e393e77568268c25d05128841c7",
+      "hashMode": "normalized-text",
+      "lines": 16
+    },
+    "src/pipeline/L2-Common/L2_3-UiModal.cpp": {
+      "sha256": "2d2193e535922b55e985ef68d950552c63a4f5189c8e0376da258c7e8015aeef",
+      "hashMode": "normalized-text",
+      "lines": 227
+    },
+    "src/pipeline/L2-Common/L2_3-UiModal.h": {
+      "sha256": "5ab37eb8b139ddf3906b6f84d5d5cdf3da6a9fb8cc4a4275bdc92444b6959b3f",
+      "hashMode": "normalized-text",
+      "lines": 27
+    },
+    "src/pipeline/L2-Common/L2_3-UiReadTask.h": {
+      "sha256": "586aba5bfb0a6cafb0fe01d01338335a0aa705aa0cce1e3ac309e1b2e319211d",
+      "hashMode": "normalized-text",
+      "lines": 107
+    },
+    "src/pipeline/L2-Common/L2_3-UiTheme.cpp": {
+      "sha256": "f622137400a5a829f43fcad981a18c34367169dc81e66c6349048f9109deb5ac",
+      "hashMode": "normalized-text",
+      "lines": 251
+    },
+    "src/pipeline/L2-Common/L2_3-UiTheme.h": {
+      "sha256": "9ffba09a8e85c72cdfc459106dcce73cf3c991749f89f9aaaa96ffd3ab4c5600",
+      "hashMode": "normalized-text",
+      "lines": 81
+    },
+    "src/pipeline/L2-Common/L2_3-UserPreferences.h": {
+      "sha256": "601c88b32324005e87f951b293bd8be7f7c808959c5b3ccef39f053a17d9ba31",
+      "hashMode": "normalized-text",
+      "lines": 8
+    },
+    "src/pipeline/L2-Common/L2_3-WorkspaceAdapter.h": {
+      "sha256": "f214ccb89c2f0683065840dcd90b8fdd51b00620f203e43f81440262ab227e7a",
+      "hashMode": "normalized-text",
+      "lines": 29
+    },
+    "src/pipeline/L2-Common/L2_3-WorkspaceContract.cpp": {
+      "sha256": "d03b5ab68c174d1b5c259dc09fa710631b9fe87de9b13fa56bdd87ec3b2174b2",
+      "hashMode": "normalized-text",
+      "lines": 134
+    },
+    "src/pipeline/L2-Common/L2_3-WorkspaceContract.h": {
+      "sha256": "e0fe40cb6a360d1ff525e58fcb4083a76cf1108bf03bfecebfbc34927c7b6f4d",
+      "hashMode": "normalized-text",
+      "lines": 52
+    },
+    "src/pipeline/L2-Common/L2_3-WorkspaceFields.cpp": {
+      "sha256": "4d25269e80b2bf6295d4efe53d5dcc1faaf28d4d7fb8f89c66bc0b5aa7b17a0e",
+      "hashMode": "normalized-text",
+      "lines": 272
+    },
+    "src/pipeline/L2-Common/L2_3-WorkspaceFields.h": {
+      "sha256": "5b131a7e06d4741c48c1ab0b7459b462d028b183c6ba366f7cb27a9f9c0f9178",
+      "hashMode": "normalized-text",
+      "lines": 62
+    },
+    "src/pipeline/L2-Common/L2_3-WorkspaceSession.h": {
+      "sha256": "de344d85b386240e8aac6d8445179e149c311004aa849637fbe299479f0c0a26",
+      "hashMode": "normalized-text",
+      "lines": 51
+    },
+    "src/pipeline/L2-Common/L2_3-WorkspaceUi.cpp": {
+      "sha256": "918f769966d2fe4f4e92fb8c9fab45dca60361fe9e49f5c77749a1f8dd8cc7f7",
+      "hashMode": "normalized-text",
+      "lines": 83
+    },
+    "src/pipeline/L2-Common/L2_3-WorkspaceUi.h": {
+      "sha256": "c5bfaa14b950426482b0a02090bcefac2d29d19d43adb7971d648441b3c5aa83",
+      "hashMode": "normalized-text",
+      "lines": 37
+    },
+    "src/pipeline/L2-Common/assets/CredLedger.ico": {
+      "sha256": "60fe8ffcccaa9d77e5cc6bc0b15f5f23fe7c35a9154353da2631c8095a2e2982",
+      "hashMode": "bytes",
+      "lines": null
+    },
+    "src/pipeline/L2-Common/assets/CredLedger.rc": {
+      "sha256": "75028849f60420f744c81c5f53cd1b113e4da38141e497e850284f67d56b3e53",
+      "hashMode": "normalized-text",
+      "lines": 17
+    },
+    "src/pipeline/L2-Common/assets/CredLedger.svg": {
+      "sha256": "0a59e20e6f913f2a4f0bdec4ce86a11d346d57b3b53e5d6c707287bcd32b39c9",
+      "hashMode": "normalized-text",
+      "lines": 7
+    },
+    "src/pipeline/L2-Common/assets/CredLedgerProxy.ico": {
+      "sha256": "b92ee12407d3b97d4df86e46011d5d17a76192312c5f6fb0065cbb98a05f16e0",
+      "hashMode": "bytes",
+      "lines": null
+    },
+    "src/pipeline/L2-Common/assets/ai_workspace.jsonl": {
+      "sha256": "3d088015a515f992d164aa77a6f730919ae4fd2a520a38c6cd6ba93e6709ed75",
+      "hashMode": "normalized-text",
+      "lines": 2
+    },
+    "src/pipeline/L2-Common/assets/credential_management.jsonl": {
+      "sha256": "385067053ab1709593d1004748f7cf39b84c25692776430b47a8fa0382bdeadc",
+      "hashMode": "normalized-text",
+      "lines": 9
+    },
+    "src/pipeline/L2-Common/assets/credential_proxy.jsonl": {
+      "sha256": "41946f4347f7eca827607c329d0f90a47e8143af3ce0ad95ff0312c65227f351",
+      "hashMode": "normalized-text",
+      "lines": 48
+    },
+    "src/pipeline/L2-Common/assets/credential_proxy/folder-contract.jsonl": {
+      "sha256": "f8349ad71757bdb576f1cd02c50eea8699d0844084be1ce3e9b0eb3e11d582e5",
+      "hashMode": "normalized-text",
+      "lines": 2
+    },
+    "src/pipeline/L2-Common/assets/credential_proxy/proxy.jsonl": {
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "hashMode": "normalized-text",
+      "lines": 1
+    },
+    "src/pipeline/L2-Common/assets/git_assistant.jsonl": {
+      "sha256": "226f2dc410b7d6816954aa8abf09c7e97e3ce3121ac70a952454c639755c0ec3",
+      "hashMode": "normalized-text",
+      "lines": 23
+    },
+    "src/pipeline/L2-Common/assets/git_assistant/folder-contract.jsonl": {
+      "sha256": "3d249b0b1eeb8da635797c75174f7c3193745c0030d503e99741d17bc01830c3",
+      "hashMode": "normalized-text",
+      "lines": 2
+    },
+    "src/pipeline/L2-Common/assets/git_assistant/helpers.jsonl": {
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "hashMode": "normalized-text",
+      "lines": 1
+    },
+    "src/pipeline/L2-Common/assets/git_templates.jsonl": {
+      "sha256": "ada67078cbf9652d446a84ec5de349006c59fc5e960101dad1b815f1a38c5fe4",
+      "hashMode": "normalized-text",
+      "lines": 2
+    },
+    "src/pipeline/L2-Common/assets/permissions_management/definition.jsonl": {
+      "sha256": "2b50aaecb0e7307a5219e1e3b031be2bbfaffd82cd0961ce14a74a441f92306f",
+      "hashMode": "normalized-text",
+      "lines": 54
+    },
+    "src/pipeline/L2-Common/assets/permissions_management/folder-contract.jsonl": {
+      "sha256": "56a18830780b6ec1927726edccdbec78fb3cd2fbb0b71a374adb9323930d55b9",
+      "hashMode": "normalized-text",
+      "lines": 3
+    },
+    "src/pipeline/L2-Common/assets/resource.h": {
+      "sha256": "2fae7f8609b49923144b6f36e46fcb6deb8e01c7e0e7a612abf309bdf5957999",
+      "hashMode": "normalized-text",
+      "lines": 6
+    },
+    "src/pipeline/L2-Common/assets/setup-guide.jsonl": {
+      "sha256": "c6de2592bae8f0a7aafc5c536961d442fc9a62985f33657ac4da90e502392b66",
+      "hashMode": "normalized-text",
+      "lines": 26
+    },
+    "src/pipeline/L2-Common/assets/ui_text.jsonl": {
+      "sha256": "49a74665e4a77dd661816d980a21592e01fbde77a2ab7c5d72f1c4cb4abd1cf9",
+      "hashMode": "normalized-text",
+      "lines": 766
+    },
+    "src/pipeline/L2-Common/assets/user_config.jsonl": {
+      "sha256": "9b867f28d28f255aa90b73bffeee102f5c8256b1109f3c212c884bae28591cc8",
+      "hashMode": "normalized-text",
+      "lines": 2
+    },
+    "src/pipeline/L2-Common/assets/user_settings.jsonl": {
+      "sha256": "217ea4d3fd130d4b9f08d429ea3e98796baca6351b9d1d989d19e4ba7398c3a4",
+      "hashMode": "normalized-text",
+      "lines": 7
+    },
+    "src/pipeline/L2-Common/assets/workspace.jsonl": {
+      "sha256": "a3db887fffdf8605dcd1b3c2a4140e8e0c433d8f841fbdb6939243d7dd6cecf7",
+      "hashMode": "normalized-text",
+      "lines": 6
+    },
+    "src/pipeline/L3_1-Credentials/L4_1_1-AuthResolver.cpp": {
+      "sha256": "5adb980e190adbc01b518d7d2919bdc7dbba20b9484c4136ea17e0cbf0e2bd0b",
+      "hashMode": "normalized-text",
+      "lines": 160
+    },
+    "src/pipeline/L3_1-Credentials/L4_1_1-AuthResolver.h": {
+      "sha256": "0a079da813a9dc623f48614a0ac4228cf868679022443ea05a4c03145b5284f8",
+      "hashMode": "normalized-text",
+      "lines": 59
+    },
+    "src/pipeline/L3_1-Credentials/L4_1_1-FolderValidation.cpp": {
+      "sha256": "c5f22fad0e3b06f30fb37cf20bade680954400fb0ce53a24273bd23a948a66d4",
+      "hashMode": "normalized-text",
+      "lines": 336
+    },
+    "src/pipeline/L3_1-Credentials/L4_1_1-FolderValidation.h": {
+      "sha256": "a4d424d99e6f5ff486dc8a8b0cef36be0c27127c22d7b017683b603fffd19cd6",
+      "hashMode": "normalized-text",
+      "lines": 32
+    },
+    "src/pipeline/L3_1-Credentials/L4_1_2-EntityWrite.cpp": {
+      "sha256": "6fa8a63bf65c8ce11a7a975d8180f176afbaad0fc1d15972ad333dcc284d5ac0",
+      "hashMode": "normalized-text",
+      "lines": 939
+    },
+    "src/pipeline/L3_1-Credentials/L4_1_2-EntityWrite.h": {
+      "sha256": "c64d2e475f39c9e7f96eeadb44d2870ec77caabfface86eaccd6f69b48f4163c",
+      "hashMode": "normalized-text",
+      "lines": 116
+    },
+    "src/pipeline/L3_1-Credentials/L4_1_3-FolderCommands.h": {
+      "sha256": "e7de18c1ddcc2c9895b9e51d97cb8562861b1a74217331ba54f7c2c2c2316efa",
+      "hashMode": "normalized-text",
+      "lines": 42
+    },
+    "src/pipeline/L3_1-Credentials/L4_1_3-FolderController.cpp": {
+      "sha256": "620e0330349ef9fc884d0fb7f8f9ef661c5d28624914a6b91bc5170e21c115eb",
+      "hashMode": "normalized-text",
+      "lines": 383
+    },
+    "src/pipeline/L3_1-Credentials/L4_1_3-FolderLayout.cpp": {
+      "sha256": "fcf51dda032fb2615a268d8c094247ea7a7b9ea5a1ac4fedd042e5ea49682c6e",
+      "hashMode": "normalized-text",
+      "lines": 57
+    },
+    "src/pipeline/L3_1-Credentials/L4_1_3-FolderLayout.h": {
+      "sha256": "1be70c304f504f8add52881b7a435dbfe4f3fddb57e8f004cae02481e6c0b937",
+      "hashMode": "normalized-text",
+      "lines": 25
+    },
+    "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.cpp": {
+      "sha256": "0e954fabd9e8e8fac2fa4426be88d271e782cac5db87b2a1b50a4f3cb1d65e34",
+      "hashMode": "normalized-text",
+      "lines": 1256
+    },
+    "src/pipeline/L3_1-Credentials/L4_1_3-FolderUi.h": {
+      "sha256": "2ebbe9f91e52d8f6f8eaf1901d4c2182745904d5df48ce1375e261c9159f62c4",
+      "hashMode": "normalized-text",
+      "lines": 42
+    },
+    "src/pipeline/L3_1-Credentials/L4_1_3-FolderViewLayout.cpp": {
+      "sha256": "e7b82d9858455dc37f03ffc48c1c929ef7d5057ff8655bece99f31781a1baacf",
+      "hashMode": "normalized-text",
+      "lines": 86
+    },
+    "src/pipeline/L3_1-Credentials/L4_1_3-FolderViewState.h": {
+      "sha256": "ae6eaaf77978da695c04caf5ee22b874cfaae058aafc78c7c7719c0bc9489895",
+      "hashMode": "normalized-text",
+      "lines": 127
+    },
+    "src/pipeline/L3_1-Credentials/L4_1_3-HistoryDialog.cpp": {
+      "sha256": "2a5de9027716057856fc73e48ff19bdefa19efd6e751427df0d8f1aca4088e20",
+      "hashMode": "normalized-text",
+      "lines": 140
+    },
+    "src/pipeline/L3_1-Credentials/L4_1_3-NetworkDialog.cpp": {
+      "sha256": "486ea550e0e902a67a3bd80f5d15af6327bbe76f8a7eaf64666695e747dbf6f2",
+      "hashMode": "normalized-text",
+      "lines": 380
+    },
+    "src/pipeline/L3_1-Credentials/L4_1_3-RawDialog.cpp": {
+      "sha256": "836f76fc86b50b93fc415d50e2619c13a1abdbeb32b260c518897459b7ca3309",
+      "hashMode": "normalized-text",
+      "lines": 143
+    },
+    "src/pipeline/L3_1-Credentials/L4_1_3-RecordDialog.cpp": {
+      "sha256": "3dd43c36633786b84d1005dfc6c39d2033a80c97a59463211cca3919056c6cb2",
+      "hashMode": "normalized-text",
+      "lines": 41
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_1-AiBindings.cpp": {
+      "sha256": "b57beb650543e86746b32174d738ee14b6ed7d34e28416b0476b59efac9ed300",
+      "hashMode": "normalized-text",
+      "lines": 397
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_1-AiBindings.h": {
+      "sha256": "dadba917b69c148193d0571aa27ef6983a9b34b271e0b27994eccf17d829ff0b",
+      "hashMode": "normalized-text",
+      "lines": 45
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_1-Grants.cpp": {
+      "sha256": "8f130a3bbccbe9ea63c790ce2f245d10530a6d629f37c2508eacb05da5fd8f35",
+      "hashMode": "normalized-text",
+      "lines": 710
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_1-Grants.h": {
+      "sha256": "1a02f4c7dce38a4a3dafaf5b0952536b7bb1057c046030dca7cb3189d6568839",
+      "hashMode": "normalized-text",
+      "lines": 35
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_1-Placements.cpp": {
+      "sha256": "efb4c528e542de87d409083a30652e697b059dcfe89a891ab0e3518fa2750f25",
+      "hashMode": "normalized-text",
+      "lines": 30
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_1-Placements.h": {
+      "sha256": "0d75eed366c26e0ae20fc54efd049e15be504a86b0a6bd1bc46568d7d1d6584f",
+      "hashMode": "normalized-text",
+      "lines": 26
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_1-RouteReadiness.cpp": {
+      "sha256": "84c74343a468b05a8a5936a191f1ac3d78b46461c3318689a024c2b842c2f65a",
+      "hashMode": "normalized-text",
+      "lines": 42
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_1-RouteReadiness.h": {
+      "sha256": "60aa5e569da65bd0cba66d84bdf9add4036a39b04d697e7b696f8bf407c74ba1",
+      "hashMode": "normalized-text",
+      "lines": 22
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_2-GrantUseCase.cpp": {
+      "sha256": "68e42391b5fb8ae26fb18382575352c0a6a9f7690cf852d71e26e31725a590cf",
+      "hashMode": "normalized-text",
+      "lines": 94
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_2-GrantUseCase.h": {
+      "sha256": "559c940c769e6e6fffbf8655244f2ebb87f28e66eb3f1e408a34e307002d2529",
+      "hashMode": "normalized-text",
+      "lines": 43
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_2-GrantWrite.cpp": {
+      "sha256": "ed86cccd423e65d8b8372b94d08d990a3bad1b582a042aa7f0705bfbdcf05887",
+      "hashMode": "normalized-text",
+      "lines": 504
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_2-GrantWrite.h": {
+      "sha256": "7b4736cba62a033d9b190252bc588e65a95f1d753d798ed79bdd596848af07ff",
+      "hashMode": "normalized-text",
+      "lines": 79
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_2-HumanGrant.cpp": {
+      "sha256": "a6c236898fb8bcd37ad08688969e15b2177884911bee865ca55d4b5893d0d9e6",
+      "hashMode": "normalized-text",
+      "lines": 57
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_2-HumanGrant.h": {
+      "sha256": "9c70da160118d9c0ec20168b0096139e1de97a68a797779b92636e7f3a6fca03",
+      "hashMode": "normalized-text",
+      "lines": 13
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_3-AiHttpDialog.cpp": {
+      "sha256": "f5dba386c3145998b1c644c139def61c7b0a0769be625837017fb358b7ba92f5",
+      "hashMode": "normalized-text",
+      "lines": 257
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_3-GrantScopeDialog.cpp": {
+      "sha256": "8a8804c6c7b7f564ef73b60ac75df196eb1ac131e5c8d6cc2bc93a0ca09121b5",
+      "hashMode": "normalized-text",
+      "lines": 232
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_3-GrantScopeDialog.h": {
+      "sha256": "218c349f5fd2bc0de3952e3a8548b38a6159aace0ccb14d9719124a4a1e954d3",
+      "hashMode": "normalized-text",
+      "lines": 18
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_3-IssuanceNavigation.cpp": {
+      "sha256": "0827165e4eb3bf7158ef8bc2ba935a91110072601cffed7cbe52b2a945045606",
+      "hashMode": "normalized-text",
+      "lines": 56
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_3-IssuanceNavigation.h": {
+      "sha256": "48f032b2228aba3fcbfeba1a7cee227510bc4939fd4b6ab94354f340d168f093",
+      "hashMode": "normalized-text",
+      "lines": 10
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.cpp": {
+      "sha256": "4bc47f2b90b15bec8391e445b55604ebf1c28f2b6dab2368b344aa0a82742cb9",
+      "hashMode": "normalized-text",
+      "lines": 755
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDialog.h": {
+      "sha256": "ee5cb449b29071decfb25eea689d5b44717f994d9fac19d03f02914917135d5b",
+      "hashMode": "normalized-text",
+      "lines": 17
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_3-PermissionDuration.h": {
+      "sha256": "67f9c4d91ebc79fae7c410ece76bf3c2cb2c7bd3329700eabba9d4136da93519",
+      "hashMode": "normalized-text",
+      "lines": 57
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_3-PermissionForms.cpp": {
+      "sha256": "d1b9aa93cbefb8bcd37f1cfaef1c8d724b33d60bb479cc4da871407ba736fd82",
+      "hashMode": "normalized-text",
+      "lines": 282
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_3-PermissionForms.h": {
+      "sha256": "5fb5fb544d51a828c005905cf9193398f049a623a6020e4c24a999ccb083888a",
+      "hashMode": "normalized-text",
+      "lines": 21
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_3-PermissionHelp.cpp": {
+      "sha256": "f5c6ab7d08cfd8305032d075e145bee62ae6b027831b26244db661465667bbb3",
+      "hashMode": "normalized-text",
+      "lines": 88
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_3-PermissionHelp.h": {
+      "sha256": "ccd78ad7d6cab1535b06f94de52136fb64460ba4b64f9a3deab8fda077a85774",
+      "hashMode": "normalized-text",
+      "lines": 29
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_3-PermissionProjection.cpp": {
+      "sha256": "f639dc612635b98bd51dd94b94acc544be5f1aabcdd18659873f23a24b7b51eb",
+      "hashMode": "normalized-text",
+      "lines": 171
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_3-PermissionProjection.h": {
+      "sha256": "043e33bbc23264434a1e79deb838da93ea9b860fb27b997ac4526179dd24b463",
+      "hashMode": "normalized-text",
+      "lines": 19
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_3-RouteRequirementDialog.cpp": {
+      "sha256": "2a5312f60ec6926ae6ad5dfb9de888f08aeb4382da28bd06d8577779e512c5d1",
+      "hashMode": "normalized-text",
+      "lines": 67
+    },
+    "src/pipeline/L3_2-Permissions/L4_2_3-RouteRequirementDialog.h": {
+      "sha256": "50d81706858f59af60c6a9f603694ba5a2506bb33712183e97a33ce021049647",
+      "hashMode": "normalized-text",
+      "lines": 11
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_1-GatewayConfig.cpp": {
+      "sha256": "b0564e01cc1e603eb04df622137a890077b258949d0de6974754d64a1f3cc0fe",
+      "hashMode": "normalized-text",
+      "lines": 233
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_1-GatewayConfig.h": {
+      "sha256": "c5428d2b81ad85a6d9195ffd60673a55c6b6ad7a049992b7efa59b2e6657e87a",
+      "hashMode": "normalized-text",
+      "lines": 50
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_1-HttpAccessPolicy.cpp": {
+      "sha256": "b7bba65d4b82a52407a04444045f6e045d05e871dc57401c2f5a9c955243446e",
+      "hashMode": "normalized-text",
+      "lines": 164
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_1-HttpAccessPolicy.h": {
+      "sha256": "19ced89b636ae9901bbef709867715e958f4e9355ad2feb06817eae815b05f50",
+      "hashMode": "normalized-text",
+      "lines": 42
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_1-HttpTransportPolicy.h": {
+      "sha256": "e4f343196e1d96c774baf935641e73145237f9c1e409382e9a1c2d9a5c2524c2",
+      "hashMode": "normalized-text",
+      "lines": 20
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_1-ServiceApi.cpp": {
+      "sha256": "e964eb2dcf62201713ee938ddbd9b1fba2455ac6aa50a11b7906d841edf927ae",
+      "hashMode": "normalized-text",
+      "lines": 838
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_1-ServiceApi.h": {
+      "sha256": "81e4acb458bedd582ace8201ff29e0321f79550abbf0e796a54cc35af2c48828",
+      "hashMode": "normalized-text",
+      "lines": 105
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_2-Broker.cpp": {
+      "sha256": "ba322f93200df0e36105e0d19e4cd35d1262d9dad5c11f156df885cd3b902a98",
+      "hashMode": "normalized-text",
+      "lines": 758
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_2-Broker.h": {
+      "sha256": "2da7eab6d70c4a5726840f9d104bda78b9830b50c28e47a97fd89abb8ba3f8ac",
+      "hashMode": "normalized-text",
+      "lines": 53
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_2-BrokerAuth.cpp": {
+      "sha256": "1071e2432eb2ecc5ceb506700ada5939a3176ff3c9ea7dd70907f72e4137fd45",
+      "hashMode": "normalized-text",
+      "lines": 630
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_2-BrokerAuth.h": {
+      "sha256": "7815663c7e5d70a3379dae643e598044048a2ac79242586c5794f9cfa026d1cd",
+      "hashMode": "normalized-text",
+      "lines": 74
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_2-BrokerCli.cpp": {
+      "sha256": "b088e7082583fedf6fa6eaec24843a2da20d5c187791de385d9dcc0e475719a8",
+      "hashMode": "normalized-text",
+      "lines": 485
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_2-BrokerCli.h": {
+      "sha256": "12307c88d24cc5dbfa3491a78ed06bb3421790c7e499ce9a5dd1af1d008ab372",
+      "hashMode": "normalized-text",
+      "lines": 15
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_2-BrokerHttpUseCase.cpp": {
+      "sha256": "843185c589c29e73b4dd47bc61f4a54d2f935a6610d4f2f07ed5cd7deefd6903",
+      "hashMode": "normalized-text",
+      "lines": 433
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_2-BrokerHttpUseCase.h": {
+      "sha256": "65da6e1f90a66c0d1234eda8778860b8944b3f82a231bf4773c1efea9cb00d74",
+      "hashMode": "normalized-text",
+      "lines": 33
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_2-BrokerProtocol.h": {
+      "sha256": "7fd7bc4ce76de1a4fadfcc5419ad52ac55e5b20d5bde9e164f68d3881cd449bb",
+      "hashMode": "normalized-text",
+      "lines": 63
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_2-BrokerStream.h": {
+      "sha256": "05f071be4e356a78c5d1ab0d11694d5a45a4277d8dd42897cf0c2d6dc52c263b",
+      "hashMode": "normalized-text",
+      "lines": 15
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_2-Gateway.mjs": {
+      "sha256": "2b5cf16dc40bc23a9744598a48e4bec0a7926c4a7bc235a44b0f6334df2a2740",
+      "hashMode": "normalized-text",
+      "lines": 247
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_2-GatewayAuthorization.mjs": {
+      "sha256": "5d2646ddb61c74f190d8a6a1938392034c857d0cab39a20e18a9e0e50da2db8f",
+      "hashMode": "normalized-text",
+      "lines": 165
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_2-GatewayConfig.mjs": {
+      "sha256": "8dc908eeba33f5666dd952dbbec8dee67cc9731fad6cc4f750d266c17061da8c",
+      "hashMode": "normalized-text",
+      "lines": 75
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_2-GatewayModelPolicy.mjs": {
+      "sha256": "35e9a92253dc829092de50b399ed62a93e6d1e843f882573dbedba43150eb9b7",
+      "hashMode": "normalized-text",
+      "lines": 5
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_2-GatewayPreparation.mjs": {
+      "sha256": "b8a78df4e97754ab6f616ec6a5dc48d8b3a779219079f69b19941eea5896512f",
+      "hashMode": "normalized-text",
+      "lines": 68
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_2-GatewayReferences.mjs": {
+      "sha256": "44eb40d44fa192c77ac78c575b7c012df0e868dde8fbe63fda9e1096cba34dde",
+      "hashMode": "normalized-text",
+      "lines": 38
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_2-GatewayRequest.mjs": {
+      "sha256": "854a70380c93bcf4b734f3eec30481a38378db9ac07ca7905afa5aa261e6abb2",
+      "hashMode": "normalized-text",
+      "lines": 85
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_2-GatewayResponse.mjs": {
+      "sha256": "a5254407c32982697b3fce5ff7e899d52b38838decba3a720b7217a7e6e5d2f3",
+      "hashMode": "normalized-text",
+      "lines": 56
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_2-GatewayResponseRedactor.mjs": {
+      "sha256": "ee5326fdfd38bf19bbfcb81a3cce233b977c455d5f89e2da4f0d2da13e7930e6",
+      "hashMode": "normalized-text",
+      "lines": 22
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_2-GatewaySnapshot.mjs": {
+      "sha256": "023d812cc79cc6a465ff4bee2d674d3de796c7933428bbcf5f1967dd55e50206",
+      "hashMode": "normalized-text",
+      "lines": 85
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_2-GatewayTransport.mjs": {
+      "sha256": "b5b056f01c986c361c31c4439b927c862fbffd9f88bd1ada8046d4dca156c942",
+      "hashMode": "normalized-text",
+      "lines": 42
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_2-WinHttpTransport.cpp": {
+      "sha256": "356b754ad7be3f1572484672125e54bce0e38b52d5793146df38fdfd2e03b259",
+      "hashMode": "normalized-text",
+      "lines": 276
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_2-WinHttpTransport.h": {
+      "sha256": "ceec313715c97c77e96438739dc1348f7b2454488c54202fdf5dd6f7446d025a",
+      "hashMode": "normalized-text",
+      "lines": 19
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_3-GatewayController.cpp": {
+      "sha256": "80ddc6fe695cef8650dad42ab8ec7c3bdd505e2ea3a81e4ff427aac51b2fdf34",
+      "hashMode": "normalized-text",
+      "lines": 84
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_3-GatewayController.h": {
+      "sha256": "05249fdc1a713b18343070ac6d83049ddad15d5ff42202093c8ac7744dcdce1e",
+      "hashMode": "normalized-text",
+      "lines": 43
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_3-GatewayProcess.ps1": {
+      "sha256": "035ab9bf98492f6e1ad032783148b1d53c4fc5b19b8648d5f299d29211319d3f",
+      "hashMode": "normalized-text",
+      "lines": 148
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_3-ProxyRuntime.cpp": {
+      "sha256": "0bbcbac9fc581d1f3bacbc7ee119731d665508c15263142f97ab1629e694efd5",
+      "hashMode": "normalized-text",
+      "lines": 116
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_3-ProxyRuntime.h": {
+      "sha256": "be74d172584f5228f9206c8a0ec60bd0e5f05aa5ac5e2baffda8a35f18c79fe2",
+      "hashMode": "normalized-text",
+      "lines": 62
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_4-AiAccessTray.cpp": {
+      "sha256": "53ba3499faf8afa9065e6c7ca29cd3543c0c6d6696a3608048987dbbaa01e5ef",
+      "hashMode": "normalized-text",
+      "lines": 32
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_4-AiAccessTray.h": {
+      "sha256": "49ee5613f14b36337edd36578929b609e7e607829b4655e563d8b8f52afd3b93",
+      "hashMode": "normalized-text",
+      "lines": 34
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.cpp": {
+      "sha256": "b225bab3ef7e8fe2c3dc5717b061fb848bb08a616c01e4d332855ee828cc4a3f",
+      "hashMode": "normalized-text",
+      "lines": 288
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_4-GatewayDialog.h": {
+      "sha256": "e48b74bb3de3aff9ee0f520f9b113db138a599920ba6f2e270a5fd5e6422916d",
+      "hashMode": "normalized-text",
+      "lines": 18
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_4-GatewayEditor.cpp": {
+      "sha256": "8b1dcfd23a4c46c01f10c49b19794414aa3f3b0eee85d70321c9443fd8e3d3ff",
+      "hashMode": "normalized-text",
+      "lines": 209
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_4-GatewayEditor.h": {
+      "sha256": "b8bd8fb06e2f946796e659787150e8a27eeb9bd6796fa79a06d1820843e69887",
+      "hashMode": "normalized-text",
+      "lines": 21
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_4-ProxyProjection.cpp": {
+      "sha256": "3f80ba0e08ae79101944c2b00499be562d199459c595c2532fffc35fd3cb0158",
+      "hashMode": "normalized-text",
+      "lines": 99
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_4-ProxyProjection.h": {
+      "sha256": "b08fc88dcec5de17fdf95cd33681aa85a82de63da63fe19e1d797c346843f9ef",
+      "hashMode": "normalized-text",
+      "lines": 16
+    },
+    "src/pipeline/L3_3-Proxy/L4_3_4-ServiceApiDialog.cpp": {
+      "sha256": "e530c3cb72ac74a46e78e706fdc51d6fa217cfba5c092b88d3d0bac5050e6cf5",
+      "hashMode": "normalized-text",
+      "lines": 418
+    },
+    "src/pipeline/L3_4-Git/L4_4_1-GitUseCase.cpp": {
+      "sha256": "85d09758a4c04a319a4f2a14ff4226514fa30d102589f58a03331f4324714aeb",
+      "hashMode": "normalized-text",
+      "lines": 30
+    },
+    "src/pipeline/L3_4-Git/L4_4_1-GitUseCase.h": {
+      "sha256": "30c6065e609502bf819b8d5e7b9580c16edaf6901144eff8eb1addc18fdac0ec",
+      "hashMode": "normalized-text",
+      "lines": 25
+    },
+    "src/pipeline/L3_4-Git/L4_4_1-HostPolicy.cpp": {
+      "sha256": "95b966695c409f30cbf8ffe1c565734330cb7c2fcaa2a66cff179af3c0cfda75",
+      "hashMode": "normalized-text",
+      "lines": 80
+    },
+    "src/pipeline/L3_4-Git/L4_4_1-HostPolicy.h": {
+      "sha256": "d836d49a8967ade9d5a0af1020a959f756748cd06c4921edd296e494bbdaf22b",
+      "hashMode": "normalized-text",
+      "lines": 21
+    },
+    "src/pipeline/L3_4-Git/L4_4_2-GitConfig.cpp": {
+      "sha256": "abe6ac2f039b8f7c5a3ed9f824e461d963dddc7c5146256f44cdd89c00776d44",
+      "hashMode": "normalized-text",
+      "lines": 370
+    },
+    "src/pipeline/L3_4-Git/L4_4_2-GitConfig.h": {
+      "sha256": "25c3395a084feb8650111ae702af237b7d103e3a542634f45c10d68052fccf4f",
+      "hashMode": "normalized-text",
+      "lines": 46
+    },
+    "src/pipeline/L3_4-Git/L4_4_2-GitCredential.cpp": {
+      "sha256": "4f17b6884ea4fd7d75a2a5d510e50b153b46430bebc642b2e65b6518ddfe1ab6",
+      "hashMode": "normalized-text",
+      "lines": 137
+    },
+    "src/pipeline/L3_4-Git/L4_4_2-GitCredential.h": {
+      "sha256": "d083fa0087b5482398fb62f5d9c31d26a9abade74f6a7bfd475cf940cfe4eb5e",
+      "hashMode": "normalized-text",
+      "lines": 51
+    },
+    "src/pipeline/L3_4-Git/L4_4_2-SshKey.cpp": {
+      "sha256": "7c05205dc33b4297e5726223318514bc34ddfde8dc1bd05a1e7fd2cb9e2d74d0",
+      "hashMode": "normalized-text",
+      "lines": 339
+    },
+    "src/pipeline/L3_4-Git/L4_4_2-SshKey.h": {
+      "sha256": "7d2aadab36895cbf7a41d6e0ecc5f6aeb431d79180123d750e9c8cccdb3b57fd",
+      "hashMode": "normalized-text",
+      "lines": 65
+    },
+    "src/pipeline/L3_4-Git/L4_4_3-GitHelperUi.cpp": {
+      "sha256": "8e865a5d3127582bd55c1caa9e400dcf90b0963324840fc7cfe8b090c040f124",
+      "hashMode": "normalized-text",
+      "lines": 130
+    },
+    "src/pipeline/L3_4-Git/L4_4_3-GitHelperUi.h": {
+      "sha256": "a2a8a0625204a98394b2ebbcbb9daca8e055bdf61877c8817b7dd1d27b151c18",
+      "hashMode": "normalized-text",
+      "lines": 13
+    },
+    "src/pipeline/L3_4-Git/L4_4_3-GitProjection.cpp": {
+      "sha256": "0411f344c20c02da25e709a8e48f17e5233abd4cd84c4f1c2fa2701b79aaa43e",
+      "hashMode": "normalized-text",
+      "lines": 82
+    },
+    "src/pipeline/L3_4-Git/L4_4_3-GitProjection.h": {
+      "sha256": "7aa0bc21ceb71d36b59f95f0f38e847f53d9196648a357394fe974a1c6518a6f",
+      "hashMode": "normalized-text",
+      "lines": 11
+    },
+    "src/pipeline/L3_5-Preferences/L4_5_1-UserConfig.cpp": {
+      "sha256": "56c26de4129f4d74d0c6d416224f2b31869a40562016554542657140aa1d9441",
+      "hashMode": "normalized-text",
+      "lines": 58
+    },
+    "src/pipeline/L3_5-Preferences/L4_5_1-UserConfig.h": {
+      "sha256": "b2391ec012762bc4a7df22171a90d95eb7eafe79df18434273d548d4cfd38c83",
+      "hashMode": "normalized-text",
+      "lines": 11
+    },
+    "src/pipeline/L3_5-Preferences/L4_5_2-UserSettingsPage.cpp": {
+      "sha256": "3adfc1a897d35e2e5c68355e562c3de745912fbab4f752177ba841e25d76d688",
+      "hashMode": "normalized-text",
+      "lines": 91
+    },
+    "src/pipeline/L3_5-Preferences/L4_5_2-UserSettingsPage.h": {
+      "sha256": "214ff3d74bccf30bf5476457fdd43688c3c82aca527d84d2c25adfa64eb55578",
+      "hashMode": "normalized-text",
+      "lines": 9
+    },
+    "src/pipeline/L3_6-Isolation/L4_6_1-DesktopAccount.cpp": {
+      "sha256": "9d8307bbb97a7b1d997dddb8b4b31e65eaa723ee816c954551db9c714348e987",
+      "hashMode": "normalized-text",
+      "lines": 205
+    },
+    "src/pipeline/L3_6-Isolation/L4_6_1-DesktopAccount.h": {
+      "sha256": "4e75ad1ae05eeebc0e1a3eb1a9f2a69f7f86ae592055c60c30fc2ff9fab5924e",
+      "hashMode": "normalized-text",
+      "lines": 20
+    },
+    "src/pipeline/L3_6-Isolation/L4_6_1-IsolationSetup.cpp": {
+      "sha256": "6664d6f2fe9e2767c3dde8a91265ff96728bd6a44001cb8c8403ece0e046b110",
+      "hashMode": "normalized-text",
+      "lines": 192
+    },
+    "src/pipeline/L3_6-Isolation/L4_6_1-IsolationSetup.h": {
+      "sha256": "2fdf8e19733324e0cc35616d353c1f6321bd96a0cacd87327d79b78ad04a77fe",
+      "hashMode": "normalized-text",
+      "lines": 17
+    },
+    "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.cpp": {
+      "sha256": "83bea67771ffe70307f8b4b0df00fc913bb389a028a215d21cbf341537110474",
+      "hashMode": "normalized-text",
+      "lines": 132
+    },
+    "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceController.h": {
+      "sha256": "32c560a5967bc168fdb1245c4a2e6095751f4e30f7ffdad97c5aa6ee6b845685",
+      "hashMode": "normalized-text",
+      "lines": 34
+    },
+    "src/pipeline/L3_6-Isolation/L4_6_1-WorkspaceModule.cpp": {
+      "sha256": "0ac67e2cc381a9a9dfb80d7c18f34b7683d31c9f0a41f7b25a2bd6a6d2d85abf",
+      "hashMode": "normalized-text",
+      "lines": 521
+    },
+    "src/pipeline/L3_6-Isolation/L4_6_2-DesktopRuntime.ps1": {
+      "sha256": "0b4f342f2c3b4891159bb4459b7f02938762327c8c17a72412b42a2f4eb470d8",
+      "hashMode": "normalized-text",
+      "lines": 67
+    },
+    "src/pipeline/L3_6-Isolation/L4_6_2-IsolationApply.ps1": {
+      "sha256": "a6ffb7aa95ea33f5b6c5d696ecafc4a0cddbf8b5c61d8714a1e72070ed165d23",
+      "hashMode": "normalized-text",
+      "lines": 285
+    },
+    "src/pipeline/L3_6-Isolation/L4_6_3-IsolatedClient.ps1": {
+      "sha256": "22898623657cb7a0cf7e3a51093d4c6b8efc974326ab90474ba7905e6350dc94",
+      "hashMode": "normalized-text",
+      "lines": 65
+    },
+    "src/pipeline/L3_6-Isolation/L4_6_3-ManagedWorkspace.ps1": {
+      "sha256": "638e24d49a8e0d739d9ad0f24e9be2c23e7d06ebfe7d4f13e55d7e2053bdccb2",
+      "hashMode": "normalized-text",
+      "lines": 93
+    },
+    "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceHost.cpp": {
+      "sha256": "5b298ff6b88854efb015c97deddc9a1f1f13795b8b753b14584d34e3d13d3593",
+      "hashMode": "normalized-text",
+      "lines": 394
+    },
+    "src/pipeline/L3_6-Isolation/L4_6_3-WorkspaceRuntime.ps1": {
+      "sha256": "dac2ea77ae7faaa3f83858ebbbe30098b6d438166297cf6da2f43ffa4e7a13f3",
+      "hashMode": "normalized-text",
+      "lines": 248
+    },
+    "src/pipeline/L5-Workspace/L5-AppWindow.cpp": {
+      "sha256": "47150f3027bf241b645348610960c05204a98345ecf83f32b7d2a6155b651803",
+      "hashMode": "normalized-text",
+      "lines": 894
+    },
+    "src/pipeline/L5-Workspace/L5-AppWindow.h": {
+      "sha256": "518650e6af94d441ddfe1b8c6e9c774c027fef26f45db296ab737afcca309996",
+      "hashMode": "normalized-text",
+      "lines": 23
+    },
+    "src/pipeline/L5-Workspace/L5-InitializationGuide.cpp": {
+      "sha256": "3071d4f31ad206dcd28e0d031b6146056c165d7d6120019a482a0bbeb30b9e5a",
+      "hashMode": "normalized-text",
+      "lines": 149
+    },
+    "src/pipeline/L5-Workspace/L5-InitializationGuide.h": {
+      "sha256": "c788f1960886a061bc745e8a9b1ed879d79f854d52214d131c6cfdcc4ed0e1d4",
+      "hashMode": "normalized-text",
+      "lines": 22
+    },
+    "src/pipeline/L5-Workspace/L5-WelcomeUi.cpp": {
+      "sha256": "c5497aad7fc5be372ac195e62cd0b0f9f225580d8cf951f503f17856da748b21",
+      "hashMode": "normalized-text",
+      "lines": 337
+    },
+    "src/pipeline/L5-Workspace/L5-WelcomeUi.h": {
+      "sha256": "abdf865cda721a4c6b41b8011bba3a9ef27e464a339168f3b44f5b0bdd9da5d2",
+      "hashMode": "normalized-text",
+      "lines": 14
+    },
+    "src/pipeline/L5-Workspace/L5-WorkspaceSeed.cpp": {
+      "sha256": "f430f133de23d5f23e2fe906711f31e310a0f055287fe8faff7fe72544db63a1",
+      "hashMode": "normalized-text",
+      "lines": 149
+    },
+    "src/pipeline/L5-Workspace/L5-WorkspaceSeed.h": {
+      "sha256": "b371bfad2c7b582a7084d0b15e1de77e8242f8e045c018e6e56eba7151e93b90",
+      "hashMode": "normalized-text",
+      "lines": 23
+    }
+  },
+  "reviewSnapshot": "65ff1d97b3efa6a8a9332f2e0b3a281947cb5af0007a5a46af7e29bad61be359"
+}
